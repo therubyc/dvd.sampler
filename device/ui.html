@@ -1,0 +1,169 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Machine DNA — UI study</title><style>body{margin:0;padding:24px;background:#d4d6cc}main{max-width:1200px;margin:auto}i[data-lucide]{font-style:normal;font-size:20px}i[data-lucide=save]:before{content:"▣"}i[data-lucide=rotate-ccw]:before{content:"↻"}i[data-lucide=dices]:before{content:"⚄"}@media(max-width:500px){body{padding:12px}}</style><main><style>
+#md-field { --shell:#e5e5df;--ink:#242621;--key:#eeeee8;--line:#c7c8bf;--orange:#ff6318;--screen:#1b1e1a;--paper:#efefe7;--blue:#89bacb;--yellow:#f7ba39;color:var(--ink);font:14px 'Arial',sans-serif; }
+#md-field * { box-sizing:border-box; }
+#md-field button,#md-field input,#md-field select { font:inherit;color:inherit; }
+#md-field button { cursor:pointer; }
+#md-field button:focus-visible,#md-field input:focus-visible,#md-field select:focus-visible { outline:3px solid #247fd1;outline-offset:4px; }
+#md-field .unit { background:var(--shell);border:1px solid #b9bbb1;border-radius:14px;box-shadow:inset 0 1px #fff,inset 0 -4px #c6c8bd; padding:0 22px 19px; }
+#md-field header { display:flex;align-items:center;height:63px;border-bottom:1px solid var(--line);gap:12px;margin-bottom:22px; }
+#md-field .led { width:15px;height:15px;border-radius:50%;background:var(--orange);border:1px solid #ad3f09; }
+#md-field h2 { font-size:22px;letter-spacing:-1px;font-weight:600;margin:0;line-height:1; }
+#md-field .edition { font:11px 'Consolas',monospace;letter-spacing:1px;color:#65685d;margin-left:8px; }
+#md-field .top-actions { display:flex;gap:12px;margin-left:auto; }
+#md-field .icon-button { display:grid;place-items:center;width:28px;height:28px;background:transparent;border:0;padding:4px; }
+#md-field .icon-button svg { width:20px;height:20px; }
+#md-field .power { width:17px;height:17px;border:1.8px solid var(--ink);border-radius:50%;display:block;position:relative; }
+#md-field .power:after { content:'';position:absolute;width:2px;height:9px;background:var(--ink);left:6px;top:-3px;box-shadow:0 0 0 3px var(--shell); }
+#md-field .main { display:grid;grid-template-columns:30% 1fr;gap:24px;align-items:start; }
+#md-field .voices { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
+#md-field .pad { border:1px solid #c9cbc2;border-radius:5px;box-shadow:0 2px 0 #b2b5a9,inset 0 1px #fff;background:var(--key);height:108px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:8px 0; }
+#md-field .pad[aria-pressed=true] { background:var(--orange);border-color:#ed5912;box-shadow:0 2px 0 #b74910,inset 0 1px #ff9553; }
+#md-field .pad-symbol { height:25px;width:26px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:500;line-height:1; }
+#md-field .pad-code { font:12px 'Consolas',monospace;font-weight:bold; }
+#md-field .pad-symbol.circle { border-radius:50%;background:var(--ink);width:22px;height:22px;margin:1.5px 2px; }
+#md-field .pad-symbol.square { background:var(--ink);height:15px;width:15px;margin:5px; }
+#md-field .pad-symbol.bars { background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 9px);width:23px;height:22px;margin:1.5px; }
+#md-field .pad-symbol.open { background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 9px);width:23px;height:22px;margin:1.5px;transform:skewY(-12deg); }
+#md-field .pad-symbol.triangle { width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:22px solid var(--ink);margin:1.5px 1px; }
+#md-field .pad-symbol.dome { background:var(--ink);border-radius:25px 25px 0 0;width:26px;height:15px;margin:5px 0; }
+#md-field .pad:disabled { opacity:.38;cursor:default;box-shadow:none; }
+#md-field .voice-meta { display:flex;justify-content:space-between;font:11px 'Consolas',monospace;color:#65685d;margin-top:14px; }
+#md-field .modules { display:grid;grid-template-columns:repeat(5,minmax(0,1fr)); }
+#md-field .module { min-width:0;text-align:center;position:relative;--color:var(--paper); }
+#md-field .display { height:112px;background:var(--screen);padding:14px 7px 10px;color:var(--color);position:relative; }
+#md-field .module:first-child .display { border-radius:6px 0 0 6px; }
+#md-field .module:last-child .display { border-radius:0 6px 6px 0; }
+#md-field .module:not(:last-child) .display:after { content:'';position:absolute;right:0;top:14px;bottom:13px;width:1px;background:#484d43; }
+#md-field .graph { width:100%;height:59px;display:block;overflow:visible; }
+#md-field .meter { height:8px;background:transparent;margin:11px 12px 0;display:flex;justify-content:center;gap:3px; }
+#md-field .meter span { width:8px;height:8px;flex:0 0 8px;background:transparent;border:1px solid #d0d0c8;border-radius:1px; }
+#md-field .meter span.lit { background:var(--color);border-color:var(--color); }
+#md-field .display-label { position:absolute;bottom:8px;left:0;right:0;font:9px 'Consolas',monospace;letter-spacing:1.3px;color:#c8cdc0; }
+#md-field .meter { margin-top:5px;margin-bottom:16px; }
+#md-field .control { padding:16px 5px 0; }
+#md-field .dial-wrap { width:69px;height:69px;position:relative;margin:0 auto 12px; }
+#md-field .dial { border-radius:50%;position:absolute;inset:0;background:var(--key);border:1px solid #c4c6bc;box-shadow:inset 0 1px 0 #fff,0 2px 0 #b4b7aa;transform:rotate(var(--angle)); }
+#md-field .dial:after { content:'';position:absolute;width:5px;height:16px;background:var(--color);border-radius:2px;top:7px;left:31px; }
+#md-field .module:nth-child(2) .dial:after,#md-field .module:nth-child(5) .dial:after { box-shadow:0 0 0 1px #91978a; }
+#md-field input[type=range] { opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:none; }
+#md-field .dial-wrap:focus-within { outline:2px solid #247fd1;outline-offset:5px;border-radius:50%; }
+#md-field .label { display:block;font-size:12px;font-weight:600;letter-spacing:.2px; }
+#md-field output { display:block;margin-top:5px;font:13px 'Consolas',monospace;font-variant-numeric:tabular-nums;color:#666a5d; }
+#md-field footer { border-top:2px solid var(--orange);margin-top:22px;padding-top:15px;display:flex;align-items:center;gap:14px;min-height:50px; }
+#md-field .flat-button { height:33px;border:1px solid #bfc2b6;border-radius:4px;background:var(--key);box-shadow:0 1px 0 #b0b4a6;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px;font:11px 'Consolas',monospace; }
+#md-field .flat-button svg { width:16px;height:16px; }
+#md-field .routing-label { display:flex;align-items:center;gap:8px;font:11px 'Consolas',monospace;flex:1; }
+#md-field .routing-label select { background:transparent;border:0;min-width:0;width:100%;font:11px 'Consolas',monospace; }
+#md-field .seed-label { display:flex;align-items:center;gap:10px;font:11px 'Consolas',monospace;border-left:1px solid #afb4a3;padding-left:15px; }
+#md-field input[type=number] { width:83px;border:0;border-radius:3px;color:var(--paper);background:var(--screen);padding:8px 10px;font:13px 'Consolas',monospace; }
+#md-field .humanize { font:11px 'Consolas',monospace;display:flex;align-items:center;gap:6px;white-space:nowrap; }
+#md-field input[type=checkbox] { accent-color:var(--orange);width:16px;height:16px; }
+#md-field .notice { font:11px 'Consolas',monospace;display:flex;justify-content:space-between;gap:10px;color:#75796d;padding:10px 1px 0; }
+#md-field .unit.is-bypassed .modules { opacity:.4; }
+#md-field .unit.is-bypassed .led { background:#858d79;border-color:#69735d; }
+@media(max-width:780px) { #md-field .unit{padding:0 15px 16px}#md-field .main{grid-template-columns:1fr;gap:22px}#md-field .voices{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}#md-field .pad{height:80px;gap:12px}#md-field .voice-meta{margin-top:10px}#md-field footer{flex-wrap:wrap;gap:12px}#md-field .routing-label{flex-basis:65%}#md-field .edition{display:none}#md-field .display{height:114px}#md-field .dial-wrap{width:65px;height:65px}#md-field .dial:after{left:29px} }
+@media(max-width:460px) { #md-field h2{font-size:19px}#md-field header{gap:8px}#md-field .top-actions{gap:5px}#md-field .voices{grid-template-columns:repeat(4,minmax(0,1fr))}#md-field .pad{height:72px;gap:8px}#md-field .modules{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}#md-field .display{border-radius:3px!important}#md-field .display-label{font-size:9px}#md-field .routing-label{flex-basis:100%}#md-field .seed-label{padding-left:0;border-left:0}#md-field footer{gap:9px}#md-field .notice{flex-direction:column} }
+</style>
+<style>
+#md-field .routing-label{display:flex;gap:6px}#md-field .mapping-panel{padding:14px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font:11px Consolas,monospace}#md-field .mapping-panel[hidden]{display:none}#md-field .mapping-panel input{width:54px}#md-field .mapping-panel input[type=checkbox]{width:16px}#md-field .mapping-panel label{display:flex;align-items:center;gap:5px}#md-field .mapping-panel select{max-width:160px}#md-field .edit-button{display:none}
+@media(max-height:230px){
+html,body{margin:0!important;padding:0!important;overflow:hidden!important}main{max-width:none!important}#md-field .unit{height:169px;border-radius:0;padding:8px 12px 6px;box-shadow:none;border:0}#md-field header,#md-field .voice-meta,#md-field .notice,#md-field .mapping-panel{display:none}#md-field .main{display:grid;grid-template-columns:24% 1fr;gap:14px;height:120px}#md-field .voices{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#md-field .pad{height:56px;gap:4px;padding:3px}#md-field .pad-symbol,#md-field .pad-symbol svg{width:24px;height:24px}#md-field .pad-code{font-size:10px}#md-field .modules{grid-template-columns:repeat(5,minmax(0,1fr))}#md-field .display{height:62px;padding:5px 6px}#md-field .graph{height:29px}#md-field .meter{height:6px;margin:4px 0 0;gap:3px}#md-field .meter span{width:6px;height:6px;flex-basis:6px}#md-field .display-label{font-size:8px;bottom:3px}#md-field .control{padding:4px 2px 0}#md-field .dial-wrap{width:31px;height:31px;margin:0 auto 1px}#md-field .dial:after{width:3px;height:8px;top:3px;left:13px}#md-field .label{font-size:10px}#md-field output{font-size:10px;margin-top:0}#md-field footer{margin-top:7px;padding-top:5px;border-top-width:1px;min-height:22px;gap:10px;flex-wrap:nowrap}#md-field .flat-button{height:22px;font-size:10px;padding:0 8px}#md-field .seed-label,#md-field .humanize{font-size:10px;gap:6px}#md-field .seed-label{padding-left:10px}#md-field input[type=number]{width:69px;padding:4px;font-size:11px}#md-field .routing-label{flex:1;flex-basis:auto;font-size:10px;min-width:0}#md-field .humanize input{width:13px;height:13px}#md-field .edit-button{display:flex}#md-field .map-state{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+</style><div id="md-field" aria-label="Machine DNA interface design">
+  <div class="unit">
+    <header>
+      <span class="led" aria-hidden="true"></span><h2>Machine DNA</h2><span class="edition">BEHAVIOR ENGINE</span>
+      <div class="top-actions">
+        <button class="icon-button" type="button" data-action="save" aria-label="Einstellungen merken"><i data-lucide="save" aria-hidden="true"></i></button>
+        <button class="icon-button" type="button" data-action="reset" aria-label="Regler zurücksetzen"><i data-lucide="rotate-ccw" aria-hidden="true"></i></button>
+        <button class="icon-button" type="button" data-action="bypass" aria-label="Bypass" aria-pressed="false"><span class="power" aria-hidden="true"></span></button>
+      </div>
+    </header>
+    <div class="main">
+      <section aria-label="Voice-Auswahl">
+        <div class="voices">
+          <button class="pad" data-voice="0" aria-pressed="true" aria-label="Kick"><span class="pad-symbol drum-glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor"><path d="M7 4h16l5 7v10l-6 6H9l-5-6V11zm3 4-3 4v8l4 4h10l4-4v-8l-4-4z" fill-rule="evenodd"/><path d="M13 11h6l3 4v5l-4 2h-5l-3-4v-4zM2 15h3v4H2zm25 0h3v4h-3zM12 27h8v3h-8z"/></svg></span><span class="pad-code">BD</span></button>
+          <button class="pad" data-voice="1" aria-pressed="false" aria-label="Snare"><span class="pad-symbol drum-glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor"><path d="m7 6 20-5 1 3L8 9zM3 11h26v4H3zm2 6h22v8H5zm3 2v4h3v-4zm6 0v4h3v-4zm6 0v4h3v-4zM3 27h26v3H3z" fill-rule="evenodd"/><path d="M1 17h3v6H1zm27 0h3v6h-3z"/></svg></span><span class="pad-code">SD</span></button>
+          <button class="pad" data-voice="2" aria-pressed="false" aria-label="Closed Hi-Hat"><span class="pad-symbol drum-glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor"><path d="M14 2h4v7h-4zM4 10h24v3H4zM1 15h30v3H1zM4 20h24v3H4zM14 24h4v6h-4zM7 25h3v3H7zm15 0h3v3h-3z"/></svg></span><span class="pad-code">CH</span></button>
+          <button class="pad" data-voice="3" aria-pressed="false" aria-label="Open Hi-Hat"><span class="pad-symbol drum-glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor"><path d="M14 1h4v6h-4zM5 4l3-1 3 5-3 2zm19-1 3 1-3 6-3-2zM6 10h20v3H6zM1 15h30v3H1zM6 22h20v3H6zM14 26h4v5h-4zM1 7l3-1 2 4-3 1zm27-1 3 1-2 4-3-1z"/></svg></span><span class="pad-code">OH</span></button>
+          <button class="pad" data-voice="4" aria-pressed="false" aria-label="Clap"><span class="pad-symbol drum-glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor"><path d="m1 9 3-2 8 8-2 3zm5-6 3-1 7 12-3 2zm8-2h3v13h-3zm10 1 3 2-7 12-3-2zm5 6 2 3-8 8-3-3zM9 18h13v3h4v5l-5 5H11l-5-5v-5h3z"/></svg></span><span class="pad-code">CP</span></button>
+          <button class="pad" data-voice="5" aria-pressed="false" aria-label="Tom"><span class="pad-symbol drum-glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor"><path d="M7 3h18l5 5v7l-4 3-2 10H8L6 18l-4-3V8zm2 4L6 9v3l3 2h14l3-2V9l-3-2z" fill-rule="evenodd"/><path d="M12 9h8v3h-8zM10 28h3v3h-3zm9 0h3v3h-3z"/></svg></span><span class="pad-code">TOM</span></button>
+          <button class="pad" data-voice="6" aria-pressed="false" aria-label="Percussion"><span class="pad-symbol drum-glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor"><path d="m21 2 9 9-16 17-9-9zm0 5L10 19l4 4 11-12z" fill-rule="evenodd"/><path d="m17 11 3-3 4 4-3 3zm-5 5 3-3 4 4-3 3zM1 3h3v5H1zm5 0h3v3H6zM1 11h3v3H1zM24 25h3v5h-3zm5-4h3v3h-3z"/></svg></span><span class="pad-code">PERC</span></button>
+          <button class="pad" disabled aria-label="FX – für später vorgesehen"><span class="pad-symbol drum-glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor"><path d="M13 1h6v7l5-5 4 4-5 5h8v6h-8l5 5-4 4-5-5v9h-6v-9l-5 5-4-4 5-5H1v-6h8L4 7l4-4 5 5zm0 11v7h6v-7z" fill-rule="evenodd"/></svg></span><span class="pad-code">FX</span></button>
+        </div>
+        <div class="voice-meta"><span data-selected>Kick</span><span>single voice</span></div>
+      </section>
+      <section class="modules" aria-label="DNA-Parameter"></section>
+    </div>
+    <footer><button class="flat-button edit-button" data-action="editor" type="button">EDIT</button>
+      <div class="routing-label"><button class="flat-button" data-action="routing" type="button">ROUTING</button><span class="map-state">Decay: nicht verbunden</span></div>
+      <label class="seed-label">SEED<input type="number" min="1" max="16777215" value="4287" aria-label="Seed"></label>
+      <button class="flat-button" type="button" data-action="random" aria-label="Neuer Seed"><i data-lucide="dices" aria-hidden="true"></i><span>seed</span></button>
+      <label class="humanize"><input type="checkbox" checked>HUMANIZE</label>
+      <button class="flat-button" type="button" data-action="reset">RESET</button>
+    </footer>
+    <div class="mapping-panel" hidden>
+      <button class="flat-button" data-action="auto">Auto Decay</button><button class="flat-button" data-action="selected">Use selected Decay</button><button class="flat-button" data-action="scan">Scan / Console</button><button class="flat-button" data-action="unmap">Unmap</button>
+      <label><input data-setting="mapping" type="checkbox">Mapping EIN</label>
+      <label>Note <input data-setting="note" type="number" min="-1" max="127" value="36"></label><label>Channel <input data-setting="channel" type="number" min="0" max="16" value="0"></label><label>Accent ab <input data-setting="threshold" type="number" min="1" max="127" value="100"></label>
+    </div>
+  </div>
+  <div class="notice"><span>Machine DNA v0.2 · M4L MIDI Effect</span><span data-status role="status" aria-live="polite">Browser-Vorschau · keine Audioverbindung</span></div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('md-field');
+const names=['Kick','Snare','Closed HH','Open HH','Clap','Tom','Perc'];
+const presets=[[180,.10,.045],[110,.14,.06],[65,.18,.08],[240,.22,.07],[130,.12,.05],[210,.16,.055],[100,.20,.09]];
+const state={preset:0,amount:.18,memory:380,decay:.16,accent:.08,drift:.05,seed:4287,bypass:0,note:36,channel:0,threshold:100,mapping:0};
+const keys=['amount','memory','decay','accent','drift'];
+const specs=[['depth','Depth','%',0,100,1,'--orange'],['memory','Memory','ms',20,1000,10,'--paper'],['decay','Decay','%',0,100,1,'--blue'],['accent','Accent','%',0,100,1,'--yellow'],['drift','Drift','%',0,100,1,'--paper']];
+let bound=false;
+function send(...args){if(bound)window.max.outlet(...args);}
+function set(name,value){if(!Object.hasOwn(state,name)||!Number.isFinite(Number(value)))return;state[name]=Number(value);render();}
+function control(name,value){if(!Number.isFinite(Number(value)))return;if(bound){send('control',name,Number(value));return;}if(name==='preset'){const p=presets[value];state.memory=p[0];state.decay=p[1];state.drift=p[2];}set(name,value);}
+const mods=root.querySelector('.modules');
+specs.forEach((s,i)=>{const div=document.createElement('div');div.className='module';div.style.setProperty('--color',i===4?'#c0c0bb':`var(${s[6]})`);div.innerHTML=`<div class="display"><svg class="graph" viewBox="0 0 100 58" role="img" aria-label="${s[1]}-Verlauf"></svg><div class="meter" aria-hidden="true">${'<span></span>'.repeat(7)}</div><span class="display-label">${s[1].toUpperCase()}</span></div><div class="control"><div class="dial-wrap"><div class="dial" aria-hidden="true"></div><input type="range" min="${s[3]}" max="${s[4]}" step="${s[5]}" aria-label="${s[1]}"></div><label class="label">${s[1]}</label><output></output></div>`;mods.append(div);div.querySelector('input').addEventListener('input',e=>{const v=Number(e.target.value);control(keys[i],i===1?v:v/100);});});
+function graph(i,v){
+const t=(v-specs[i][3])/(specs[i][4]-specs[i][3]);let s='';
+if(i===0){
+ for(let k=0;k<69;k++){const a=k*2.399963,r=(k<40?Math.sqrt(k)*2.1:9+(k*17)%23)*(0.85+t*.45),x=50+Math.cos(a)*r,y=28+Math.sin(a)*r*.91,z=k<40?2.2:1.65;
+ const pts=Array.from({length:6},(_,j)=>`${(x+Math.cos(j*Math.PI/3)*z).toFixed(2)},${(y+Math.sin(j*Math.PI/3)*z).toFixed(2)}`).join(' ');s+=`<polygon points="${pts}" fill="currentColor"/>`;}
+}
+if(i===1){
+ s='<path d="M44 4V1h12v3" fill="#a29d94" stroke="currentColor" stroke-width="1.2"/><path d="M35 6h30v47H35z" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+ const n=Math.max(1,Math.round(t*7));for(let k=0;k<n;k++)s+=`<rect x="38" y="${45-k*7}" width="24" height="5" fill="currentColor"/>`;
+}
+if(i===2){for(let k=0;k<15;k++){const h=44*Math.exp(-k/(3+t*5));s+=`<rect x="${5+k*6}" y="${51-h}" width="4.5" height="${h}" fill="currentColor"/>`;}}
+if(i===3){
+ s='<path d="M18 40 48 12" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="51" cy="10" r="8" fill="currentColor"/><path d="M12 48h76v7H12zM54 43h9l3 4H51zM54 48h10v3H54z" fill="currentColor"/>';
+ const rays=[[66,22,66,31],[73,24,70,33],[80,27,74,35],[85,33,77,38]];rays.forEach(a=>{s+=`<path d="M${a[0]} ${a[1]} ${a[2]} ${a[3]}" fill="none" stroke="currentColor" stroke-width="1.7"/>`;});
+}
+if(i===4){
+ const amp=0.8+t*2;const points=[[4,43],[12,43],[18,41],[23,35],[30,34],[35,36],[40,41],[49,42],[57,41],[63,41],[67,34],[71,26],[76,24],[82,24],[87,24],[92,24]].map(([x,y])=>`${x},${(43+(y-43)*amp).toFixed(2)}`);
+ s=`<polyline points="${points.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="87" y="${(43+(24-43)*amp-5).toFixed(2)}" width="10" height="10" fill="currentColor"/>`;
+}
+return s;}
+
+function render(){
+root.querySelectorAll('.pad[data-voice]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.preset)));root.querySelector('[data-selected]').textContent=names[state.preset];
+mods.querySelectorAll('.module').forEach((m,i)=>{const v=i===1?state.memory:state[keys[i]]*100,t=(v-specs[i][3])/(specs[i][4]-specs[i][3]);m.querySelector('input').value=v;m.querySelector('input').setAttribute('aria-valuetext',`${v} ${specs[i][2]}`);m.querySelector('.dial').style.setProperty('--angle',`${-135+t*270}deg`);m.querySelector('output').textContent=`${Number(v.toFixed(1))} ${specs[i][2]}`;m.querySelector('.graph').innerHTML=graph(i,v);m.querySelectorAll('.meter span').forEach((b,k)=>b.classList.toggle('lit',k<Math.max(1,Math.ceil(t*7))));});
+root.querySelector('.unit').classList.toggle('is-bypassed',!!state.bypass);root.querySelector('[data-action=bypass]').setAttribute('aria-pressed',String(!!state.bypass));root.querySelector('.humanize input').checked=!state.bypass;
+root.querySelector('.seed-label input').value=state.seed;root.querySelectorAll('[data-setting]').forEach(e=>{if(e.type==='checkbox')e.checked=!!state[e.dataset.setting];else e.value=state[e.dataset.setting];});
+}
+root.querySelectorAll('.pad[data-voice]').forEach((b,i)=>b.onclick=()=>control('preset',i));
+root.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{
+const a=b.dataset.action;
+if(a==='bypass'){control('bypass',state.bypass?0:1);return;}
+if(a==='random'){control('seed',1+Math.floor(Math.random()*16777215));return;}
+if(a==='routing'){root.querySelector('.mapping-panel').hidden=!root.querySelector('.mapping-panel').hidden;if(innerHeight<=230)send('action','editor');return;}
+if(a==='reset'&&!bound){root.querySelector('[data-status]').textContent='Vorschau: Sequenz-Reset. Regler bleiben erhalten.';return;}
+send('action',a);
+}));
+root.querySelector('.seed-label input').onchange=e=>control('seed',Math.max(1,Math.min(16777215,Math.round(Number(e.target.value)||4287))));
+root.querySelector('.humanize input').onchange=e=>control('bypass',e.target.checked?0:1);
+root.querySelectorAll('[data-setting]').forEach(e=>e.onchange=()=>control(e.dataset.setting,e.type==='checkbox'?Number(e.checked):Number(e.value)));
+function bind(){if(bound||!window.max?.bindInlet||!window.max?.outlet)return;bound=true;window.max.bindInlet('state',set);window.max.bindInlet('diag',(...parts)=>{const msg=parts.join(' ');root.querySelector('[data-status]').textContent=msg;root.querySelector('.map-state').textContent=msg;});send('ready');}
+render();bind();const retry=setInterval(()=>{bind();if(bound)clearInterval(retry);},250);setTimeout(()=>clearInterval(retry),5000);
+})();
+</script></main></html>

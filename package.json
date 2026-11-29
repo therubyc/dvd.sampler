@@ -1,0 +1,12 @@
+{
+  "name": "machine-dna",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Single-voice Max for Live MIDI behavior engine",
+  "scripts": {
+    "build": "python scripts/build.py",
+    "test": "node tests/legacy.cjs && node tests/controller.cjs",
+    "test:ui": "python tests/ui.py",
+    "package": "python scripts/package.py"
+  }
+}
