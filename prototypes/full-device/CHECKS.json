@@ -1,0 +1,46 @@
+{
+  "checks": [
+    "16 independently editable voices",
+    "ten recipes plus Off",
+    "per-pad DNA",
+    "recipe 1 finite and changes sound",
+    "recipe 2 finite and changes sound",
+    "recipe 3 finite and changes sound",
+    "recipe 4 finite and changes sound",
+    "recipe 5 finite and changes sound",
+    "recipe 6 finite and changes sound",
+    "recipe 7 finite and changes sound",
+    "recipe 8 finite and changes sound",
+    "recipe 9 finite and changes sound",
+    "recipe 10 finite and changes sound",
+    "five approved graphics",
+    "step toggles",
+    "offline audio has signal",
+    "offline peak below full scale"
+  ],
+  "peak": 0.18394196033477783,
+  "rms": 0.019517477645781864,
+  "seconds": 4.20952380952381,
+  "realtime": {
+    "playing": true,
+    "step": 5,
+    "audio": "running",
+    "mutedDuringCheck": true,
+    "panicClearedQueue": true,
+    "sampleImport": "demo.wav",
+    "layouts": [
+      {
+        "width": 740,
+        "scroll": 740
+      },
+      {
+        "width": 360,
+        "scroll": 345
+      },
+      {
+        "width": 320,
+        "scroll": 305
+      }
+    ]
+  }
+}
