@@ -1,3 +1,16 @@
+# Machine DNA — native VST3 0.3.0
+
+The `native/vst3` branch contains the new **Windows x64, 16-pad instrument**.
+
+[Download VST3 ZIP](native/dist/Machine-DNA-v0.3.0-Windows-x64.zip?raw=true) · [Installation and limitations](native/README.md) · [Build instructions](native/BUILD.md)
+
+![Actual VST3 editor](native/verification/editor.png)
+
+MIDI, DSP, DNA, sample playback and sequencing run natively. The approved visual editor is embedded in the binary. Actual VST3 loading, MIDI rendering, state and editor-to-host parameter checks passed; a complete Ableton Live session and musical acceptance are still open.
+
+The earlier M4L version is preserved below and on `main`; its installation instructions apply only to that version.
+
+---
 # Machine DNA v0.2
 
 Single-Voice Max-for-Live MIDI Effect für Ableton Live 12. Die neuen Voice-Icons und die fünf freigegebenen Display-Motive sind in einer bedienbaren Geräteoberfläche enthalten.

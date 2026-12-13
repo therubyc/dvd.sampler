@@ -1,0 +1,19 @@
+PASS native MIDI creates audio at specified sample offset
+PASS 16 native pads exposed
+PASS stable host parameters for pads, steps and globals
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS parameter state round-trip
+PASS sample test writer
+PASS sample import
+PASS sample embedded in host state and restored
+PASS native sequencer runs without editor
+Native processor checks passed

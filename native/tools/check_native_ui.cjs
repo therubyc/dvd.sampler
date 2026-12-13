@@ -1,0 +1,22 @@
+const fs=require('node:fs'),{spawn}=require('node:child_process');
+const path=require('node:path'); const build=path.resolve(process.argv[2]||'build/native'); const verification=path.resolve(__dirname,'../verification');
+const exe=build+'/MachineDNAProbe_artefacts/Release/MachineDNAProbe.exe';
+const bundle=build+'/MachineDNA_artefacts/Release/VST3/Machine DNA.vst3';
+const proc=spawn(exe,[bundle,'--ui'],{windowsHide:true,env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9226 --disable-gpu'},stdio:['ignore','pipe','pipe']});
+let log='';proc.stdout.on('data',d=>log+=d);proc.stderr.on('data',d=>log+=d);const exited=new Promise(r=>proc.on('exit',r));
+(async()=>{let ws;try{
+let target;for(let i=0;i<80;i++){try{const targets=await(await fetch('http://127.0.0.1:9226/json/list')).json();target=targets.find(t=>t.type==='page'&&t.url.includes('juce.backend'));if(target)break;}catch{}await new Promise(r=>setTimeout(r,120));}if(!target)throw Error('No WebView2 plugin page: '+log);
+ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true});});let id=0;const queue=new Map();const errors=[];
+ws.addEventListener('message',e=>{let v=JSON.parse(e.data);if(v.method==='Runtime.exceptionThrown')errors.push(v.params.exceptionDetails);if(v.id){const p=queue.get(v.id);if(p){queue.delete(v.id);v.error?p.reject(Error(JSON.stringify(v.error))):p.resolve(v.result);}}});
+const call=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;queue.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params}));});
+await call('Runtime.enable');const evaluate=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
+let ready=false;for(let i=0;i<30;i++){ready=await evaluate('typeof Native!=="undefined"&&Native.ready');if(ready)break;await new Promise(r=>setTimeout(r,100));}if(!ready)throw Error('Plugin UI never received native state');
+await evaluate('(()=>{const api=MachineDNADevicePrototype;api.select(0);const r=document.querySelectorAll(".module input");r[0].value=73;r[0].dispatchEvent(new Event("input"));r[1].value=720;r[1].dispatchEvent(new Event("input"));api.select(1);const d=document.querySelector(".module input");d.value=42;d.dispatchEvent(new Event("input"));api.select(0);api.playPad(0);return true;})()');
+await new Promise(r=>setTimeout(r,700));
+const state=await evaluate('JSON.stringify({depth:MachineDNADevicePrototype.pads[0].depth,memory:MachineDNADevicePrototype.pads[0].memory,otherDepth:MachineDNADevicePrototype.pads[1].depth,signal:document.getElementById("hit-info").textContent,native:Native.ready,browserAudio:!!ProtoAudio.context,frames:document.querySelectorAll(".graph").length})');const result=JSON.parse(state);
+if(Math.abs(result.depth-.73)>.002||Math.abs(result.otherDepth-.42)>.002||result.memory!==720||!result.native||result.browserAudio||result.frames!==5)throw Error('Native UI roundtrip mismatch '+state);
+if(errors.length)throw Error(JSON.stringify(errors));
+const shot=await call('Page.captureScreenshot',{format:'png'});fs.mkdirSync(verification,{recursive:true});fs.writeFileSync(verification+'/editor.png',Buffer.from(shot.data,'base64'));
+fs.writeFileSync(verification+'/UI-CHECK.json',JSON.stringify(result,null,2));console.log(state);
+ws.close();const code=await exited;console.log(log);fs.writeFileSync(verification+'/VST3-UI-LOG.txt',log);if(code!==0)throw Error('VST3 UI host exited '+code);
+}finally{ws?.close();proc.kill();}})().catch(e=>{console.error(e);console.error(log);process.exitCode=1;});
