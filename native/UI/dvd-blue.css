@@ -1,0 +1,55 @@
+/* Modern adaptation of therubyc/dvd.design, c83fb3a.
+   Keep Machine DNA's controls and display motifs; transfer colour roles only. */
+body{background:#c0c0c0}
+#machine{--shell:#e6e6e6;--key:#f4f4f4;--ink:#242424;--line:#b4b4b4;--orange:#aa0000;--blue:#00aaaa;--yellow:#ccaa00}
+#machine .unit{border-top:3px solid #0000aa}
+#machine .led{background:#aa0000;border-color:#870000}
+#machine .edition{color:#0000aa}
+#machine header:after{background:#0000aa}
+#machine .pad{--voice:#aa5500}
+#machine .pad:nth-child(8n+2),#machine .pad:nth-child(8n+5),#machine .pad:nth-child(8n+6){--voice:#aa00aa}
+#machine .pad:nth-child(8n+3),#machine .pad:nth-child(8n+4){--voice:#00aaaa}
+#machine .pad:nth-child(8n+7){--voice:#00aa00}
+#machine .pad:nth-child(8n+8){--voice:#5555ff}
+#machine .pad:not([aria-pressed=true]) .pad-symbol{color:#242424}
+#machine .pad[aria-pressed=true]{background:#aa0000;border-color:#aa0000;border-top-color:var(--voice);color:#fff;box-shadow:0 2px 0 #700000,inset 0 1px #ffffff50}
+#machine .recipe{background:#d0d0d0;border-color:#b4b4b4}
+#machine .step.on{background:#242424;border-color:#242424;color:#fff}
+#machine .step.accent{background:#aa0000;border-color:#aa0000;color:#fff}
+#machine .play{background:#aa0000;border-color:#870000;color:#fff}
+#machine .status{color:#0000aa;border-left:2px solid #0000aa;padding-left:9px}
+#machine .top-actions .life-button{color:#0000aa;border-color:#aaaaff}
+/* Preserve the approved display colours and their contrast on dark glass. */
+#machine .module:nth-child(1){--color:#ff6318!important}
+#machine .module:nth-child(2){--color:#efefe7!important}
+#machine .module:nth-child(3){--color:#89bacb!important}
+#machine .module:nth-child(4){--color:#f7ba39!important}
+/* Blue-led modern adaptation; keep the approved light knobs and pad geometry. */
+body{background:#12254f}
+.intro{color:#c4cee4}.intro strong{color:#f3f5fa}
+#machine{--shell:#294780;--key:#eeeee8;--ink:#f0f3f9;--line:#6278a3}
+#machine .unit{border-color:#1a3061;border-top-color:#0000aa;box-shadow:inset 0 1px #6d82ad,inset 0 -4px #20396a}
+#machine header{border-bottom-color:#6179a8}
+#machine header:after{background:#8da7e3}
+#machine h2{color:#fff}
+#machine .edition,#machine .audio-state{color:#c0d0f0}
+#machine .pad,#machine .flat-button,#machine select{color:#242b3b}
+#machine .pad[aria-pressed=true],#machine .play{color:#fff}
+#machine .pad:not([aria-pressed=true]) .pad-symbol{color:#242b3b}
+#machine .pad{border-right-color:#aab1bf;border-bottom-color:#aab1bf;border-left-color:#aab1bf;box-shadow:0 2px 0 #152c56,inset 0 1px #fff}
+#machine .dial{border-color:#b9c1ce;box-shadow:inset 0 1px #fff,0 2px 0 #162f5c}
+#machine output,#machine .source-controls output{color:#e1e9fa}
+#machine .voice-meta,#machine .source-head,#machine .section-line small,#machine .slot,#machine .flow,#machine .hit-stat,#machine .step-info,#machine .library-info{color:#b6c8ea}
+#machine .wave{background:#1b315e}
+#machine .recipe{background:#213a6d;border-color:#5872a1}
+#machine .color{border-left-color:#6278a3}
+#machine .below,#machine .source,#machine .sequencer{border-color:#6278a3}
+#machine select{background:#eeeee8;border-color:#acb8cc}
+#machine .step{color:#26354d}
+#machine .step.on{background:#97acd9;color:#13264b;border-color:#afc0e0}
+#machine .step.accent{background:#aa0000;color:#fff;border-color:#cf6d6d}
+#machine .status{color:#d8e3f7;border-left-color:#809cda}
+#machine .guide{color:#bdceec}
+#machine .guide-content{background:#213a6d;color:#e3eafa}
+#machine .top-actions .life-button{color:#0000aa;border-color:#aab8d5}
+#machine .transport input[type=number]{background:#182c54;color:#f5f7fb}

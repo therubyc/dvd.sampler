@@ -1,5 +1,5 @@
 Loaded VST3: Machine DNA instrument=1
-PASS actual binary MIDI render: energy=144.341 peak=0.122527
-PASS actual VST3 state roundtrip, 2652 parameters
+PASS actual binary MIDI render: energy=127.576 peak=0.103075
+PASS actual VST3 state roundtrip, 2653 parameters
 PASS actual VST3 editor -> host parameter roundtrip
 VST3 binary checks passed

@@ -7,6 +7,17 @@ const ProtoAudio={stop(){Native.send({type:'panic'});},get master(){return null;
 '''+s[b:]
 s=s.replace('M4L-Zielarchitektur; hier als Browser-Hörmodell.','Native VST3-Entwicklungsfassung · MIDI 36–51 oder Pads spielen.')
 s=s.replace('16 VOICE / INSTRUMENT STUDY','16 VOICE / NATIVE VST3')
+s=s.replace('</style>',(root/'native/UI/palette.css').read_text(encoding='utf8')+(root/'native/UI/dvd-blue.css').read_text(encoding='utf8')+'</style>',1)
+s=s.replace('nach dem Stimmenmix','Analog pro Stimme · Color im Master')
+s=s.replace('<button class="flat-button" id="reset">','<button class="flat-button life-button" id="living" title="Alle 16 Pads: DNA an, Depth 42 %, Decay 35 %, Drift 25 %, Analog 55 %. Andere Einstellungen bleiben erhalten.">LIVING KIT</button><button class="flat-button" id="reset">',1)
+s=s.replace('<div class="voice-meta">','<div class="library"><button class="flat-button" id="folder" title="Ordner inklusive Unterordner wählen und die 16 Pads automatisch befüllen">FOLDER…</button><select id="fill-mode" aria-label="Art der Ordnerbefüllung"><option value="match">Match voices</option><option value="random">Random</option></select><button class="flat-button" id="fill-folder" title="Aus dem zuletzt gewählten Ordner ein neues Kit laden; belegte Pads werden ersetzt">FILL 16</button><button class="flat-button" id="cancel-folder" hidden>STOP</button></div><span class="library-info" id="folder-info">Kein Ordner gewählt</span><div class="voice-meta">',1)
+s=s.replace("drive:3,mix:.22,output:-3}","drive:3,mix:.22,output:-3,analog:.35}")
+s=s.replace("[['mix','Mix',0,1,.01],['output','Output',-24,0,.5]]","[['mix','Mix',0,1,.01],['output','Output',-24,0,.5],['analog','Analog',0,1,.01]]")
+s=s.replace("for(const key of ['mix','output'])","for(const key of ['mix','output','analog'])")
+s=s.replace("key==='mix'?Math.round(app.color.mix*100)+' %':app.color.output+' dB'","key!=='output'?Math.round(app.color[key]*100)+' %':app.color.output+' dB'")
+s=s.replace("app.color[key]+' '","Number(app.color[key].toFixed(2))+' '")
+s=s.replace("app.color.output+' dB'","Number(app.color.output.toFixed(1))+' dB'")
+s=s.replace("showGuide();render();", "$('#living').onclick=()=>Native.send({type:'life'});$('#folder').onclick=()=>Native.send({type:'folder',mode:$('#fill-mode').value});$('#fill-folder').onclick=()=>Native.send({type:'fillFolder',mode:$('#fill-mode').value});$('#cancel-folder').onclick=()=>Native.send({type:'cancelFolder'});showGuide();render();",1)
 s=s.replace('<label>SWING','<label><input id="host-sync" type="checkbox">HOST SYNC</label><label>SWING',1)
 s=s.replace('Eigenes Samples','Eigene Samples').replace('Eigene Samples werden nur lokal geladen.','Native Audio-Engine wird verbunden …')
 s=s.replace('function render(){const p=', 'function render(){if(Native.ready&&!Native.applying)Native.push();const p=',1)
@@ -20,12 +31,16 @@ bridge='''
 app.host=false;
 const nativeKeys=['depth','memory','decay','accent','drift','pitch','length','start','level','dna','mutationOn','perhit','muted'];
 Native.push=()=>Native.send({type:'state',state:{pads:pads.map(p=>Object.fromEntries([...nativeKeys.map(k=>[k,p[k]]),['slots',p.slots],['steps',p.steps]])),bpm:app.bpm,swing:app.swing,seed:app.seed,host:app.host,color:app.color}});
+$('#fill-mode').onchange=()=>Native.send({type:'folderMode',mode:$('#fill-mode').value});
 $('#host-sync').onchange=e=>{app.host=e.target.checked;Native.push();};
+document.querySelector('[data-global=analog] input').title='Pro Stimme: leichte Verstimmung, Anschlag-, Filter- und Sättigungsunterschiede. Wirkt mit DNA und Depth, ab dem nächsten Schlag. 0 % schaltet diesen Anteil aus.';
+document.querySelectorAll('.module input').forEach((input,i)=>input.title=['Stärke der kontinuierlichen Gain-, Decay- und Drift-Variation. Auch bei gleichbleibender MIDI-Velocity.','Erholung der Stimme zwischen Schlägen in ms. Dichte Folgen verändern Anschlag und Hüllkurve.','Streuung der Hüllkurve pro Schlag; die absolute Länge steht unter SOURCE.','Zusätzlicher Akzent für MIDI-Velocity ab 100.','Zusammenhängende Schwankungen in Stimmung und Decay. Seed Reset startet dieselbe Folge neu.'][i]);
 if(Native.backend){Native.backend.addEventListener('mdState',snapshot=>{
  Native.applying=true;Native.ready=true;
  try{snapshot.pads.forEach((v,i)=>{const p=pads[i];for(const k of nativeKeys)if(k in v)p[k]=v[k];p.slots=v.slots;p.steps=v.steps;p.source={name:v.name,data:Float32Array.from(v.wave||[0,0]),sr:44100};});
  app.bpm=snapshot.bpm;app.swing=snapshot.swing;app.seed=snapshot.seed;app.host=!!snapshot.host;app.playing=!!snapshot.playing;app.color=snapshot.color;
  render();$('#host-sync').checked=app.host;$('#bpm').disabled=app.host;if(app.host)$('#bpm').value=Number(snapshot.tempo.toFixed(1));$('#audio-state').textContent='Native audio';$('#status').textContent=snapshot.status;$('#hit-info').textContent='Native engine · '+snapshot.triggers+' triggers';
+ $('#fill-mode').value=snapshot.fillMode||'match';$('#folder-info').textContent=snapshot.folder||'Kein Ordner gewählt';$('#folder-info').title=snapshot.status;for(const id of ['folder','fill-folder','load'])$('#'+id).disabled=!!snapshot.kitBusy;$('#cancel-folder').hidden=!snapshot.kitBusy;
  document.querySelectorAll('.step').forEach((b,i)=>b.classList.toggle('current',app.playing&&i===snapshot.step));
  }finally{Native.applying=false;}
  });Native.send({type:'ready'});

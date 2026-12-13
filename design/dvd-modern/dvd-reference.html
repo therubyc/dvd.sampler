@@ -1,0 +1,329 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Machine DNA — Full device prototype</title><style>
+#machine { --shell:#e5e5df;--ink:#242621;--key:#eeeee8;--line:#c7c8bf;--orange:#ff6318;--screen:#1b1e1a;--paper:#efefe7;--blue:#89bacb;--yellow:#f7ba39;color:var(--ink);font:14px 'Arial',sans-serif; }
+#machine * { box-sizing:border-box; }
+#machine button,#machine input,#machine select { font:inherit;color:inherit; }
+#machine button { cursor:pointer; }
+#machine button:focus-visible,#machine input:focus-visible,#machine select:focus-visible { outline:3px solid #247fd1;outline-offset:4px; }
+#machine .unit { background:var(--shell);border:1px solid #b9bbb1;border-radius:14px;box-shadow:inset 0 1px #fff,inset 0 -4px #c6c8bd; padding:0 22px 19px; }
+#machine header { display:flex;align-items:center;height:63px;border-bottom:1px solid var(--line);gap:12px;margin-bottom:22px; }
+#machine .led { width:15px;height:15px;border-radius:50%;background:var(--orange);border:1px solid #ad3f09; }
+#machine h2 { font-size:22px;letter-spacing:-1px;font-weight:600;margin:0;line-height:1; }
+#machine .edition { font:11px 'Consolas',monospace;letter-spacing:1px;color:#65685d;margin-left:8px; }
+#machine .top-actions { display:flex;gap:12px;margin-left:auto; }
+#machine .icon-button { display:grid;place-items:center;width:28px;height:28px;background:transparent;border:0;padding:4px; }
+#machine .icon-button svg { width:20px;height:20px; }
+#machine .power { width:17px;height:17px;border:1.8px solid var(--ink);border-radius:50%;display:block;position:relative; }
+#machine .power:after { content:'';position:absolute;width:2px;height:9px;background:var(--ink);left:6px;top:-3px;box-shadow:0 0 0 3px var(--shell); }
+#machine .main { display:grid;grid-template-columns:30% 1fr;gap:24px;align-items:start; }
+#machine .voices { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
+#machine .pad { border:1px solid #c9cbc2;border-radius:5px;box-shadow:0 2px 0 #b2b5a9,inset 0 1px #fff;background:var(--key);height:108px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:8px 0; }
+#machine .pad[aria-pressed=true] { background:var(--orange);border-color:#ed5912;box-shadow:0 2px 0 #b74910,inset 0 1px #ff9553; }
+#machine .pad-symbol { height:25px;width:26px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:500;line-height:1; }
+#machine .pad-code { font:12px 'Consolas',monospace;font-weight:bold; }
+#machine .pad-symbol.circle { border-radius:50%;background:var(--ink);width:22px;height:22px;margin:1.5px 2px; }
+#machine .pad-symbol.square { background:var(--ink);height:15px;width:15px;margin:5px; }
+#machine .pad-symbol.bars { background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 9px);width:23px;height:22px;margin:1.5px; }
+#machine .pad-symbol.open { background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 9px);width:23px;height:22px;margin:1.5px;transform:skewY(-12deg); }
+#machine .pad-symbol.triangle { width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:22px solid var(--ink);margin:1.5px 1px; }
+#machine .pad-symbol.dome { background:var(--ink);border-radius:25px 25px 0 0;width:26px;height:15px;margin:5px 0; }
+#machine .pad:disabled { opacity:.38;cursor:default;box-shadow:none; }
+#machine .voice-meta { display:flex;justify-content:space-between;font:11px 'Consolas',monospace;color:#65685d;margin-top:14px; }
+#machine .modules { display:grid;grid-template-columns:repeat(5,minmax(0,1fr)); }
+#machine .module { min-width:0;text-align:center;position:relative;--color:var(--paper); }
+#machine .display { height:112px;background:var(--screen);padding:14px 7px 10px;color:var(--color);position:relative; }
+#machine .module:first-child .display { border-radius:6px 0 0 6px; }
+#machine .module:last-child .display { border-radius:0 6px 6px 0; }
+#machine .module:not(:last-child) .display:after { content:'';position:absolute;right:0;top:14px;bottom:13px;width:1px;background:#484d43; }
+#machine .graph { width:100%;height:59px;display:block;overflow:visible; }
+#machine .meter { height:8px;background:transparent;margin:11px 12px 0;display:flex;justify-content:center;gap:3px; }
+#machine .meter span { width:8px;height:8px;flex:0 0 8px;background:transparent;border:1px solid #d0d0c8;border-radius:1px; }
+#machine .meter span.lit { background:var(--color);border-color:var(--color); }
+#machine .display-label { position:absolute;bottom:8px;left:0;right:0;font:9px 'Consolas',monospace;letter-spacing:1.3px;color:#c8cdc0; }
+#machine .meter { margin-top:5px;margin-bottom:16px; }
+#machine .control { padding:16px 5px 0; }
+#machine .dial-wrap { width:69px;height:69px;position:relative;margin:0 auto 12px; }
+#machine .dial { border-radius:50%;position:absolute;inset:0;background:var(--key);border:1px solid #c4c6bc;box-shadow:inset 0 1px 0 #fff,0 2px 0 #b4b7aa;transform:rotate(var(--angle)); }
+#machine .dial:after { content:'';position:absolute;width:5px;height:16px;background:var(--color);border-radius:2px;top:7px;left:31px; }
+#machine .module:nth-child(2) .dial:after,#machine .module:nth-child(5) .dial:after { box-shadow:0 0 0 1px #91978a; }
+#machine input[type=range] { opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:none; }
+#machine .dial-wrap:focus-within { outline:2px solid #247fd1;outline-offset:5px;border-radius:50%; }
+#machine .label { display:block;font-size:12px;font-weight:600;letter-spacing:.2px; }
+#machine output { display:block;margin-top:5px;font:13px 'Consolas',monospace;font-variant-numeric:tabular-nums;color:#666a5d; }
+#machine footer { border-top:2px solid var(--orange);margin-top:22px;padding-top:15px;display:flex;align-items:center;gap:14px;min-height:50px; }
+#machine .flat-button { height:33px;border:1px solid #bfc2b6;border-radius:4px;background:var(--key);box-shadow:0 1px 0 #b0b4a6;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px;font:11px 'Consolas',monospace; }
+#machine .flat-button svg { width:16px;height:16px; }
+#machine .routing-label { display:flex;align-items:center;gap:8px;font:11px 'Consolas',monospace;flex:1; }
+#machine .routing-label select { background:transparent;border:0;min-width:0;width:100%;font:11px 'Consolas',monospace; }
+#machine .seed-label { display:flex;align-items:center;gap:10px;font:11px 'Consolas',monospace;border-left:1px solid #afb4a3;padding-left:15px; }
+#machine input[type=number] { width:83px;border:0;border-radius:3px;color:var(--paper);background:var(--screen);padding:8px 10px;font:13px 'Consolas',monospace; }
+#machine .humanize { font:11px 'Consolas',monospace;display:flex;align-items:center;gap:6px;white-space:nowrap; }
+#machine input[type=checkbox] { accent-color:var(--orange);width:16px;height:16px; }
+#machine .notice { font:11px 'Consolas',monospace;display:flex;justify-content:space-between;gap:10px;color:#75796d;padding:10px 1px 0; }
+#machine .unit.is-bypassed .modules { opacity:.4; }
+#machine .unit.is-bypassed .led { background:#858d79;border-color:#69735d; }
+@media(max-width:780px) { #machine .unit{padding:0 15px 16px}#machine .main{grid-template-columns:1fr;gap:22px}#machine .voices{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}#machine .pad{height:80px;gap:12px}#machine .voice-meta{margin-top:10px}#machine footer{flex-wrap:wrap;gap:12px}#machine .routing-label{flex-basis:65%}#machine .edition{display:none}#machine .display{height:114px}#machine .dial-wrap{width:65px;height:65px}#machine .dial:after{left:29px} }
+@media(max-width:460px) { #machine h2{font-size:19px}#machine header{gap:8px}#machine .top-actions{gap:5px}#machine .voices{grid-template-columns:repeat(4,minmax(0,1fr))}#machine .pad{height:72px;gap:8px}#machine .modules{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}#machine .display{border-radius:3px!important}#machine .display-label{font-size:9px}#machine .routing-label{flex-basis:100%}#machine .seed-label{padding-left:0;border-left:0}#machine footer{gap:9px}#machine .notice{flex-direction:column} }
+
+body{margin:0;padding:24px;background:#d4d6cc;font-family:Arial,sans-serif}main{max-width:1220px;margin:auto}.intro{font-size:12px;color:#565c50;margin:0 2px 13px}.intro strong{color:#262a22;font-weight:600}
+#machine .unit{padding:0 22px 18px}#machine header{height:61px;margin-bottom:20px}#machine .edition{letter-spacing:.6px}#machine .top-actions{gap:7px;align-items:center}#machine .audio-state{font:11px Consolas,monospace;color:#59634d;margin-right:8px}#machine .main{grid-template-columns:25% 1fr;gap:22px}#machine .voices{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#machine .pad{height:73px;gap:8px;position:relative}#machine .pad-symbol,#machine .pad-symbol svg{width:26px;height:26px}#machine .pad-code{font-size:10px}#machine .pad-key{position:absolute;top:5px;left:6px;font:9px Consolas,monospace;opacity:.5}#machine .pad.is-muted{opacity:.42}#machine .pad.flash{box-shadow:inset 0 0 0 2px #f7bc3a}#machine .voice-meta{font-size:10px;margin-top:10px}#machine .display-label{font-size:9px}#machine .source{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}#machine .source-head{display:flex;align-items:center;gap:8px;font:11px Consolas,monospace}#machine .source-head strong{font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#machine .wave{height:42px;width:100%;margin:7px 0 5px;background:#d9dcd2;border-radius:3px;display:block}#machine .source-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#machine .source-controls label,#machine .small-field{font:10px Consolas,monospace;display:grid;gap:5px}#machine .source-controls label span,#machine .small-field span{display:flex;justify-content:space-between}#machine input[type=range].line-range{position:static;opacity:1;width:100%;height:13px;margin:0;accent-color:var(--orange);cursor:ew-resize}#machine .source-controls output{display:inline;margin:0;font:10px Consolas,monospace;color:#4f5945}#machine .section-line{display:flex;align-items:center;gap:8px;margin-bottom:12px;font:11px Consolas,monospace}#machine .section-line b{font-weight:500}#machine .section-line small{margin-left:auto;font:10px Consolas,monospace;color:#68715e}#machine .below{border-top:2px solid var(--orange);margin-top:19px;padding-top:16px;display:grid;grid-template-columns:1.55fr 1fr;gap:22px}#machine .mutations{display:grid;grid-template-columns:1fr 1fr;gap:12px}#machine .recipe{display:grid;grid-template-columns:1fr 1fr;gap:11px;background:#dcdfd4;border:1px solid #c8cdbf;border-radius:5px;padding:12px}#machine .recipe-head{display:flex;grid-column:span 2;align-items:center;gap:8px}#machine .slot{font:11px Consolas,monospace;color:#788267}#machine select{width:100%;min-width:0;border:1px solid #b6beaa;background:#eeeee7;border-radius:3px;padding:5px;font:11px Consolas,monospace}#machine .mini-wrap{display:grid;justify-items:center;gap:4px}#machine .mini-wrap .dial-wrap{width:43px;height:43px;margin:0 0 3px}#machine .mini-wrap .dial:after{left:19px;top:4px;height:11px;width:3px;background:var(--orange)}#machine .mini-wrap label{font:10px Consolas,monospace}#machine .mini-wrap output{font-size:10px;margin:0}#machine .toggles{display:flex;align-items:center;gap:14px;font:10px Consolas,monospace;margin-top:10px}#machine .toggles label{display:flex;align-items:center;gap:5px}#machine .toggles input{margin:0;width:13px;height:13px}#machine .color{border-left:1px solid #bfc6b4;padding-left:22px}#machine .color-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px}#machine .color-controls .mini-wrap .dial:after{background:var(--yellow)}#machine .color-bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}#machine .sequencer{border-top:1px solid #bfc5b5;margin-top:18px;padding-top:14px}#machine .transport{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:11px}#machine .transport label{display:flex;align-items:center;gap:7px;font:10px Consolas,monospace}#machine .transport input[type=number]{background:var(--screen);color:var(--paper);font:12px Consolas,monospace;width:62px;padding:6px}#machine .transport .seed-input{width:76px!important}#machine .play{background:var(--orange);border-color:#e35a16;min-width:83px;color:#171c13}#machine .transport .sequence-name{font:11px Consolas,monospace;margin-left:auto}#machine .steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}#machine .step{height:36px;border-radius:3px;background:#eeeee6;border:1px solid #b8c0ab;color:#5a654c;font:11px Consolas,monospace;position:relative}#machine .step:nth-child(4n+1){border-left:3px solid #aeb8a1}#machine .step.on{background:#242d20;color:#e1e6d6}#machine .step.accent{background:#f6b63e;color:#273020}#machine .step.current:after{position:absolute;content:'';bottom:-6px;left:4px;right:4px;height:3px;background:var(--orange)}#machine .step-info{display:flex;justify-content:space-between;margin-top:12px;gap:12px;align-items:center;font:10px Consolas,monospace;color:#6b755f}#machine .flow{font:10px Consolas,monospace;color:#758068}#machine .status{font:11px Consolas,monospace;min-height:14px;color:#67725a;margin:12px 0 0}#machine .guide{font:11px Consolas,monospace;color:#5f6956;margin:14px 3px}#machine .guide summary{cursor:pointer}#machine .guide-content{margin-top:12px;padding:12px;background:#e1e4d8;border-radius:3px}#machine .guide nav{display:flex;gap:8px;margin-bottom:10px}#machine .guide p{line-height:1.6;margin:0 0 10px}#machine .flat-button{height:28px;font-size:10px}#machine .meter{margin-left:7px;margin-right:7px}#machine .meter span{width:7px;height:7px;flex-basis:7px}#machine .hit-stat{font:10px Consolas,monospace;display:flex;justify-content:space-between;margin-top:10px;color:#6c7860}
+@media(max-width:980px){#machine .main{grid-template-columns:1fr}#machine .voices{grid-template-columns:repeat(8,1fr)}#machine .pad{height:67px}#machine .below{grid-template-columns:1fr}#machine .color{border-left:0;border-top:1px solid #c2c8b7;padding:15px 0 0}.intro{line-height:1.6}#machine .audio-state{display:none}}
+@media(max-width:600px){body{padding:10px}#machine .unit{padding:0 12px 14px}#machine .voices{grid-template-columns:repeat(4,1fr)}#machine .pad{height:63px}#machine header{height:54px}#machine .edition{display:none}#machine .modules{grid-template-columns:repeat(3,1fr);row-gap:14px}#machine .display-label{font-size:9px}#machine .source-controls{grid-template-columns:repeat(2,1fr)}#machine .mutations{grid-template-columns:1fr}#machine .steps{grid-template-columns:repeat(8,1fr);row-gap:12px}#machine .step-info{align-items:flex-start;flex-direction:column}#machine .transport .sequence-name{margin-left:0}#machine .flow{display:none}}
+/* dvd.drum palette; preserve Machine DNA geometry and original knobs. */
+body{background:#d1d3d0}
+#machine{--shell:#e2e4df;--key:#eeeee8;--ink:#272b28;--line:#c0c6be;--orange:#ca4b34;--blue:#77b2be;--yellow:#d7ad52}
+#machine .led{background:#485eaa;border-color:#354b8d}
+#machine .edition{color:#485e99}
+#machine header{border-bottom-color:#b9c1b6;position:relative}
+#machine header:after{position:absolute;content:'';bottom:-1px;left:0;width:54px;height:2px;background:#485eaa}
+#machine .pad{--voice:#b47b3f;border-top:3px solid var(--voice)}
+#machine .pad:nth-child(8n+2),#machine .pad:nth-child(8n+5),#machine .pad:nth-child(8n+6){--voice:#835e8c}
+#machine .pad:nth-child(8n+3),#machine .pad:nth-child(8n+4){--voice:#26868b}
+#machine .pad:nth-child(8n+7),#machine .pad:nth-child(8n+8){--voice:#708e43}
+#machine .pad:not([aria-pressed=true]) .pad-symbol{color:var(--voice)}
+#machine .pad[aria-pressed=true]{background:var(--voice);border-color:var(--voice);color:#fff;box-shadow:0 2px 0 #727d66,inset 0 1px #ffffff50}
+#machine .recipe{background:#dcded6;border-color:#c1c8b9}
+#machine .step.on{background:#485e99;border-color:#3e5187;color:#f1f3ea}
+#machine .step.accent{background:#b47b3f;border-color:#9c6c39;color:white}
+#machine .play{background:#ca4b34;border-color:#b4422f;color:white}
+#machine .library{display:flex;align-items:center;gap:6px;margin:12px 0 0;flex-wrap:wrap}
+#machine .library select{flex:1;min-width:100px;font-size:10px}
+#machine .library .flat-button{padding:0 8px}
+#machine .library-info{display:block;font:10px Consolas,monospace;color:#68715e;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#machine .library-info[title]{cursor:help}
+#machine button:disabled{opacity:.45;cursor:default}
+#machine [hidden]{display:none!important}
+#machine .color-bottom{grid-template-columns:repeat(3,minmax(0,1fr))}
+#machine .top-actions .life-button{color:#485e99;border-color:#a9b5ce}
+/* Modern adaptation of therubyc/dvd.design, c83fb3a.
+   Keep Machine DNA's controls and display motifs; transfer colour roles only. */
+body{background:#c0c0c0}
+#machine{--shell:#e6e6e6;--key:#f4f4f4;--ink:#242424;--line:#b4b4b4;--orange:#aa0000;--blue:#00aaaa;--yellow:#ccaa00}
+#machine .unit{border-top:3px solid #0000aa}
+#machine .led{background:#aa0000;border-color:#870000}
+#machine .edition{color:#0000aa}
+#machine header:after{background:#0000aa}
+#machine .pad{--voice:#aa5500}
+#machine .pad:nth-child(8n+2),#machine .pad:nth-child(8n+5),#machine .pad:nth-child(8n+6){--voice:#aa00aa}
+#machine .pad:nth-child(8n+3),#machine .pad:nth-child(8n+4){--voice:#00aaaa}
+#machine .pad:nth-child(8n+7){--voice:#00aa00}
+#machine .pad:nth-child(8n+8){--voice:#5555ff}
+#machine .pad:not([aria-pressed=true]) .pad-symbol{color:#242424}
+#machine .pad[aria-pressed=true]{background:#aa0000;border-color:#aa0000;border-top-color:var(--voice);color:#fff;box-shadow:0 2px 0 #700000,inset 0 1px #ffffff50}
+#machine .recipe{background:#d0d0d0;border-color:#b4b4b4}
+#machine .step.on{background:#242424;border-color:#242424;color:#fff}
+#machine .step.accent{background:#aa0000;border-color:#aa0000;color:#fff}
+#machine .play{background:#aa0000;border-color:#870000;color:#fff}
+#machine .status{color:#0000aa;border-left:2px solid #0000aa;padding-left:9px}
+#machine .top-actions .life-button{color:#0000aa;border-color:#aaaaff}
+/* Preserve the approved display colours and their contrast on dark glass. */
+#machine .module:nth-child(1){--color:#ff6318!important}
+#machine .module:nth-child(2){--color:#efefe7!important}
+#machine .module:nth-child(3){--color:#89bacb!important}
+#machine .module:nth-child(4){--color:#f7ba39!important}
+</style><main><p class="intro"><strong>Spielbarer Geräte-Prototyp.</strong> Fühlt sich Sample → DNA → Mutation → Color als ein Instrument an? Native VST3-Entwicklungsfassung · MIDI 36–51 oder Pads spielen.</p>
+<div id="machine"><div class="unit"><header><span class="led" aria-hidden="true"></span><h2>Machine DNA</h2><span class="edition">16 VOICE / NATIVE VST3</span><div class="top-actions"><span class="audio-state" id="audio-state">Audio aus</span><button class="flat-button life-button" id="living" title="Alle 16 Pads: DNA an, Depth 42 %, Decay 35 %, Drift 25 %, Analog 55 %. Andere Einstellungen bleiben erhalten.">LIVING KIT</button><button class="flat-button" id="reset">SEED RESET</button><button class="flat-button" id="panic" aria-label="Alle Stimmen stoppen">■</button></div></header>
+<div class="main"><section aria-label="16 Drum Pads"><div class="voices" id="pads"></div><div class="library"><button class="flat-button" id="folder" title="Ordner inklusive Unterordner wählen und die 16 Pads automatisch befüllen">FOLDER…</button><select id="fill-mode" aria-label="Art der Ordnerbefüllung"><option value="match">Match voices</option><option value="random">Random</option></select><button class="flat-button" id="fill-folder" title="Aus dem zuletzt gewählten Ordner ein neues Kit laden; belegte Pads werden ersetzt">FILL 16</button><button class="flat-button" id="cancel-folder" hidden>STOP</button></div><span class="library-info" id="folder-info">Kein Ordner gewählt</span><div class="voice-meta"><span>16 voices</span><span>Shift + Pad = mute</span></div></section>
+<section><div class="modules" id="modules" aria-label="DNA-Verhalten pro Stimme"></div>
+<div class="source"><div class="source-head"><span>SOURCE</span><strong id="source-name">Internal / BD</strong><button class="flat-button" id="load">LOAD SAMPLE</button><input id="file" type="file" accept="audio/*,.wav,.mp3,.aif,.aiff" hidden><button class="flat-button" id="audition">▶ HIT</button></div><canvas class="wave" id="wave" aria-label="Wellenform des ausgewählten Samples"></canvas><div class="source-controls" id="source-controls"></div></div></section></div>
+<div class="below"><section><div class="section-line"><b>MUTATION</b><small>zwei Slots · A → B</small></div><div class="mutations" id="recipes"></div><div class="toggles"><label><input id="dna-on" type="checkbox" checked>DNA ON</label><label><input id="mutation-on" type="checkbox" checked>MUTATION ON</label><label><input id="perhit" type="checkbox">PER HIT</label><label><input id="mute" type="checkbox">MUTE</label></div></section>
+<section class="color"><div class="section-line"><b>COLOR</b><small>nach dem Stimmenmix</small></div><select id="color-mode" aria-label="Klangfärbung"><option value="tape">Soft drive / tape-ish</option><option value="sampler">12-bit / sampler-ish</option><option value="clean">Clean filter</option></select><div class="color-controls" id="color-controls"></div><div class="color-bottom" id="color-bottom"></div></section></div>
+<section class="sequencer" aria-label="16-Step-Sequencer"><div class="transport"><button class="flat-button play" id="play">▶ PLAY</button><label>BPM<input id="bpm" type="number" min="50" max="220" value="126"></label><label><input id="host-sync" type="checkbox">HOST SYNC</label><label>SWING<input id="swing" type="range" class="line-range" min="0" max="60" value="0" style="width:65px"><span id="swing-value">0 %</span></label><label>SEED<input id="seed" class="seed-input" type="number" min="1" max="16777215" value="4287"></label><span class="sequence-name" id="seq-name">BD / pattern</span><button class="flat-button" id="clear">CLEAR VOICE</button></div><div class="steps" id="steps"></div><div class="step-info"><span>Klick: Step an/aus · Shift + Klick: Accent · Space: Play/Stop</span><span class="flow">SOURCE → DNA → MUTATION A / B → COLOR</span></div></section>
+<div class="hit-stat"><span id="selected-info">BD · DNA bereit</span><span id="hit-info">Noch kein Trigger</span></div></div><div class="status" id="status" role="status" aria-live="polite">Pad oder Play drücken. Native Audio-Engine wird verbunden …</div>
+<details class="guide"><summary>Ausprobieren: drei kurze Hörversuche</summary><div class="guide-content"><nav role="tablist" aria-label="Hörversuche"><button class="flat-button" data-guide="dna" role="tab" aria-selected="true">DNA</button><button class="flat-button" data-guide="stack" role="tab" aria-selected="false">STACK</button><button class="flat-button" data-guide="color" role="tab" aria-selected="false">COLOR</button></nav><p id="guide-text"></p><button class="flat-button" id="guide-apply">Versuch einstellen</button></div></details>
+</div></main><script>
+/* Machine DNA v0.1 — ES5 core, no Max/Live dependencies. */
+(function(root){
+'use strict';
+var presets=[
+{name:'Kick',memory:0.24,recovery:180,drift:0.045,velocity:7,accent:9,decay:0.10},
+{name:'Snare',memory:0.18,recovery:110,drift:0.06,velocity:11,accent:12,decay:0.14},
+{name:'Closed HH',memory:0.12,recovery:65,drift:0.08,velocity:16,accent:10,decay:0.18},
+{name:'Open HH',memory:0.22,recovery:240,drift:0.07,velocity:13,accent:11,decay:0.22},
+{name:'Clap',memory:0.17,recovery:130,drift:0.05,velocity:10,accent:12,decay:0.12},
+{name:'Tom',memory:0.25,recovery:210,drift:0.055,velocity:9,accent:10,decay:0.16},
+{name:'Perc',memory:0.16,recovery:100,drift:0.09,velocity:15,accent:14,decay:0.20}];
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function Voice(seed){this.preset=0;this.amount=0.5;this.accent=0.5;this.threshold=100;this.seed(seed||1);}
+Voice.prototype.seed=function(s){this.initial=(Math.floor(Number(s))>>>0)||1;this.reset();};
+Voice.prototype.reset=function(){this.rng=this.initial;this.last=null;this.charge=0;this.drift=0;this.hits=0;};
+Voice.prototype.random=function(){this.rng=(1664525*this.rng+1013904223)>>>0;return this.rng/4294967296;};
+Voice.prototype.hit=function(v,t){
+var p=presets[this.preset],dt=this.last===null?1e9:Math.max(0,t-this.last);
+if(this.last!==null&&t<this.last){this.charge=0;this.drift=0;}
+this.charge*=Math.exp(-dt/(this.recoveryOverride===undefined?p.recovery:this.recoveryOverride));
+// One shared slowly moving state correlates velocity and decay.
+this.drift=0.94*this.drift+0.06*(2*this.random()-1);
+var noise=2*this.random()-1,a=v>=this.threshold?this.accent:0,m=this.charge;
+var out=clamp(Math.round(v+this.amount*(p.velocity*(noise*0.35+this.drift*3)-m*p.memory*28)+a*p.accent),1,127);
+var decay=clamp(1+this.amount*(this.drift*(this.driftOverride===undefined?p.drift:this.driftOverride)*8-m*p.memory+noise*(this.decayOverride===undefined?p.decay:this.decayOverride)*0.25)+a*0.08,0.5,1.5);
+this.charge=clamp(m+0.45,0,1);this.last=t;this.hits++;
+return {velocity:out,decay:decay,memory:m,drift:this.drift,accent:a,hits:this.hits};};
+// Byte parser keeps note-offs, channels, realtime, sysex, CC, bend and running status.
+function Midi(voice,emit,onhit,clock){this.voice=voice;this.emit=emit;this.onhit=onhit;this.clock=clock;this.note=36;this.channel=0;this.bypass=false;this.status=0;this.data=[];this.sysex=false;}
+Midi.prototype.byte=function(b){
+b=Math.floor(b);if(b<0||b>255)return;
+if(b>=248){this.emit(b);return;}
+if(this.sysex){this.emit(b);if(b===247)this.sysex=false;return;}
+if(b>=128){this.data=[];this.status=b;
+if(b===240){this.sysex=true;this.status=0;this.emit(b);return;}
+if(b>=244||b===246){this.emit(b);this.status=0;}return;}
+if(!this.status)return;
+this.data.push(b);var s=this.status,hi=s&240,n=s<240?((hi===192||hi===208)?1:2):(s===242?2:1);
+if(this.data.length<n)return;
+var d=this.data.slice(),match=(hi===144&&d[1]>0&&(this.note<0||d[0]===this.note)&&(this.channel===0||(s&15)+1===this.channel));
+if(match&&!this.bypass){var r=this.voice.hit(d[1],this.clock());d[1]=r.velocity;this.onhit(r);}
+this.emit(s);for(var i=0;i<d.length;i++)this.emit(d[i]);this.data=[];if(s>=240)this.status=0;
+};
+var api={Voice:Voice,Midi:Midi,presets:presets,clamp:clamp};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.MachineDNA=api;
+})(this);
+
+/* Portable prototype model: no DOM, no AudioContext. */
+const DNAPrototype=(()=>{
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const kinds=['bd','sd','ch','oh','cp','tom','perc','fx'];
+const labels=['BD','SD','CH','OH','CP','TOM','PERC','FX'];
+const recipes=['Off','Elastic','Microloop','Pitch drop','Punch','Bit dust','Phase FM','Ring','Reverse','Comb','Ratchet'];
+function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+function sample(kind,variant=0,sr=44100){
+ const dur=kind==='oh'?.8:kind==='fx'?1.1:kind==='bd'?.75:.55,data=new Float32Array(Math.ceil(dur*sr)),random=rng(84533+variant*793+kind.charCodeAt(0)*31);let phase=0,prev=0;
+ for(let i=0;i<data.length;i++){const t=i/sr,n=random()*2-1,h=n-prev;prev=n;const pitch=variant?1.26:1;let x=0;
+ if(kind==='bd'){phase+=2*Math.PI*(48*pitch+130*Math.exp(-t/.017))/sr;x=Math.sin(phase)*Math.exp(-t/.14)+h*.07*Math.exp(-t/.004);}
+ else if(kind==='sd'){x=n*.62*Math.exp(-t/.085)+Math.sin(2*Math.PI*181*pitch*t)*.4*Math.exp(-t/.043);}
+ else if(kind==='ch'||kind==='oh'){const e=Math.exp(-t/(kind==='ch'?.026:.19));x=(h*.35+Math.sin(2*Math.PI*7223*t)*Math.sin(2*Math.PI*4971*t)*.2)*e;}
+ else if(kind==='cp'){let env=0;for(const delay of [0,.013,.027])if(t>=delay)env+=Math.exp(-(t-delay)/.014)*.32;env+=Math.exp(-t/.09)*.15;x=h*env;}
+ else if(kind==='tom'){phase+=2*Math.PI*(118*pitch+100*Math.exp(-t/.025))/sr;x=Math.sin(phase)*Math.exp(-t/.14)+n*.06*Math.exp(-t/.02);}
+ else if(kind==='perc'){x=(Math.sin(2*Math.PI*543*pitch*t)+.5*Math.sin(2*Math.PI*811*t))*Math.exp(-t/.06)*.45+h*.15*Math.exp(-t/.015);}
+ else {phase+=2*Math.PI*(140+1700*Math.exp(-t/.12))/sr;x=(Math.sin(phase)*.5+n*.12)*Math.exp(-t/.23);}
+ data[i]=x*Math.min(1,t/.0008);
+ }
+ let peak=0;for(const x of data)peak=Math.max(peak,Math.abs(x));if(peak)for(let i=0;i<data.length;i++)data[i]*=.72/peak;
+ return{data,sr,name:'Internal / '+kind.toUpperCase()+(variant?' II':'')};
+}
+function createPad(id){const k=id%8,preset=Math.min(k,6),p=MachineDNA.presets[preset];return{id,kind:kinds[k],label:labels[k]+(id>=8?' II':''),preset,muted:false,dna:true,depth:.18,memory:k===0?380:p.recovery,decay:.16,accent:.08,drift:.05,pitch:0,start:0,length:k===3?950:450,level:.72,perhit:false,source:sample(kinds[k],id>=8?1:0),slots:[{recipe:k===0?3:k===1?5:0,character:.28,intensity:k<2?.13:0},{recipe:0,character:.3,intensity:0}],steps:Array(16).fill(0)};}
+function defaultPattern(pads){pads.forEach(p=>p.steps.fill(0));for(const s of [0,6,8,11])pads[0].steps[s]=s===0?2:1;for(const s of [4,12])pads[1].steps[s]=2;for(let s=0;s<16;s+=2)pads[2].steps[s]=s%4===0?2:1;pads[3].steps[14]=1;pads[6].steps[10]=1;pads[13].steps[15]=1;}
+function transform(input,sr,slot){const recipe=slot.recipe,c=clamp(slot.character,0,1),mix=clamp(slot.intensity,0,1);if(!recipe||!mix)return input;const out=new Float32Array(input.length),N=input.length;
+ const at=x=>{if(x<0||x>=N-1)return 0;const i=Math.floor(x),f=x-i;return input[i]*(1-f)+input[i+1]*f;};
+ let phase=0,held=0;const bits=Math.round(12-c*10),quant=2**bits,hold=Math.max(1,Math.round(1+c*28)),loop=Math.max(12,Math.round(sr*(.001+c*.024))),delay=Math.max(1,Math.round(sr*(.001+c*.018))),repeats=2+Math.floor(c*6),segment=Math.max(1,Math.floor(N/repeats));
+ for(let i=0;i<N;i++){const t=i/sr;let wet=input[i];
+ switch(recipe){
+ case 1:wet=at(i+Math.sin(2*Math.PI*(3+c*26)*t)*(.0005+c*.008)*sr);break;
+ case 2:wet=at(i%loop)*Math.exp(-t/Math.max(.06,N/sr*.8));break;
+ case 3:phase+=1+c*5*Math.exp(-t/(.008+c*.07));wet=at(phase);break;
+ case 4:wet=input[i]*(1+(1+c*4)*Math.exp(-t/.008))/(1+c);break;
+ case 5:if(i%hold===0)held=Math.round(input[i]*quant)/quant;wet=held;break;
+ case 6:wet=at(i+Math.sin(2*Math.PI*(30+c*1100)*t)*(.0001+c*.003)*sr);break;
+ case 7:wet=input[i]*Math.sin(2*Math.PI*(25+c*1800)*t);break;
+ case 8:wet=input[N-1-i];break;
+ case 9:wet=(input[i]+(i>=delay?input[i-delay]*.8:0))/.95;break;
+ case 10:wet=at(i%segment)*Math.exp(-(i%segment)/(sr*.045));break;
+ }
+ out[i]=clamp(input[i]*(1-mix)+wet*mix,-2,2);
+ }return out;
+}
+return{clamp,recipes,kinds,labels,rng,sample,createPad,defaultPattern,transform};
+})();
+
+const Native={ready:false,applying:false,backend:window.__JUCE__?.backend,send(event){if(this.backend)this.backend.emitEvent('mdCommand',event);},push(){}};
+const ProtoAudio={stop(){Native.send({type:'panic'});},get master(){return null;}};
+const glyphs={"bd": "<path d=\"M7 4h16l5 7v10l-6 6H9l-5-6V11zm3 4-3 4v8l4 4h10l4-4v-8l-4-4z\" fill-rule=\"evenodd\"/><path d=\"M13 11h6l3 4v5l-4 2h-5l-3-4v-4zM2 15h3v4H2zm25 0h3v4h-3zM12 27h8v3h-8z\"/>", "ch": "<path d=\"M14 2h4v7h-4zM4 10h24v3H4zM1 15h30v3H1zM4 20h24v3H4zM14 24h4v6h-4zM7 25h3v3H7zm15 0h3v3h-3z\"/>", "cp": "<path d=\"m1 9 3-2 8 8-2 3zm5-6 3-1 7 12-3 2zm8-2h3v13h-3zm10 1 3 2-7 12-3-2zm5 6 2 3-8 8-3-3zM9 18h13v3h4v5l-5 5H11l-5-5v-5h3z\"/>", "fx": "<path d=\"M13 1h6v7l5-5 4 4-5 5h8v6h-8l5 5-4 4-5-5v9h-6v-9l-5 5-4-4 5-5H1v-6h8L4 7l4-4 5 5zm0 11v7h6v-7z\" fill-rule=\"evenodd\"/>", "oh": "<path d=\"M14 1h4v6h-4zM5 4l3-1 3 5-3 2zm19-1 3 1-3 6-3-2zM6 10h20v3H6zM1 15h30v3H1zM6 22h20v3H6zM14 26h4v5h-4zM1 7l3-1 2 4-3 1zm27-1 3 1-2 4-3-1z\"/>", "perc": "<path d=\"m21 2 9 9-16 17-9-9zm0 5L10 19l4 4 11-12z\" fill-rule=\"evenodd\"/><path d=\"m17 11 3-3 4 4-3 3zm-5 5 3-3 4 4-3 3zM1 3h3v5H1zm5 0h3v3H6zM1 11h3v3H1zM24 25h3v5h-3zm5-4h3v3h-3z\"/>", "sd": "<path d=\"m7 6 20-5 1 3L8 9zM3 11h26v4H3zm2 6h22v8H5zm3 2v4h3v-4zm6 0v4h3v-4zm6 0v4h3v-4zM3 27h26v3H3z\" fill-rule=\"evenodd\"/><path d=\"M1 17h3v6H1zm27 0h3v6h-3z\"/>", "tom": "<path d=\"M7 3h18l5 5v7l-4 3-2 10H8L6 18l-4-3V8zm2 4L6 9v3l3 2h14l3-2V9l-3-2z\" fill-rule=\"evenodd\"/><path d=\"M12 9h8v3h-8zM10 28h3v3h-3zm9 0h3v3h-3z\"/>"};
+function graph(i,v){
+const t=(v-specs[i][3])/(specs[i][4]-specs[i][3]);let s='';
+if(i===0){
+ for(let k=0;k<69;k++){const a=k*2.399963,r=(k<40?Math.sqrt(k)*2.1:9+(k*17)%23)*(0.85+t*.45),x=50+Math.cos(a)*r,y=28+Math.sin(a)*r*.91,z=k<40?2.2:1.65;
+ const pts=Array.from({length:6},(_,j)=>`${(x+Math.cos(j*Math.PI/3)*z).toFixed(2)},${(y+Math.sin(j*Math.PI/3)*z).toFixed(2)}`).join(' ');s+=`<polygon points="${pts}" fill="currentColor"/>`;}
+}
+if(i===1){
+ s='<path d="M44 4V1h12v3" fill="#a29d94" stroke="currentColor" stroke-width="1.2"/><path d="M35 6h30v47H35z" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+ const n=Math.max(1,Math.round(t*7));for(let k=0;k<n;k++)s+=`<rect x="38" y="${45-k*7}" width="24" height="5" fill="currentColor"/>`;
+}
+if(i===2){for(let k=0;k<15;k++){const h=44*Math.exp(-k/(3+t*5));s+=`<rect x="${5+k*6}" y="${51-h}" width="4.5" height="${h}" fill="currentColor"/>`;}}
+if(i===3){
+ s='<path d="M18 40 48 12" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="51" cy="10" r="8" fill="currentColor"/><path d="M12 48h76v7H12zM54 43h9l3 4H51zM54 48h10v3H54z" fill="currentColor"/>';
+ const rays=[[66,22,66,31],[73,24,70,33],[80,27,74,35],[85,33,77,38]];rays.forEach(a=>{s+=`<path d="M${a[0]} ${a[1]} ${a[2]} ${a[3]}" fill="none" stroke="currentColor" stroke-width="1.7"/>`;});
+}
+if(i===4){
+ const amp=0.8+t*2;const points=[[4,43],[12,43],[18,41],[23,35],[30,34],[35,36],[40,41],[49,42],[57,41],[63,41],[67,34],[71,26],[76,24],[82,24],[87,24],[92,24]].map(([x,y])=>`${x},${(43+(y-43)*amp).toFixed(2)}`);
+ s=`<polyline points="${points.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="87" y="${(43+(24-43)*amp-5).toFixed(2)}" width="10" height="10" fill="currentColor"/>`;
+}
+return s;}
+
+
+const specs=[['depth','Depth','%',0,100,1,'--orange'],['memory','Memory','ms',20,1000,10,'--paper'],['decay','Decay','%',0,100,1,'--blue'],['accent','Accent','%',0,100,1,'--yellow'],['drift','Drift','%',0,100,1,'--paper']];
+(()=>{
+const $=s=>document.querySelector(s),clamp=DNAPrototype.clamp;
+const pads=Array.from({length:16},(_,i)=>({...DNAPrototype.createPad(i),mutationOn:true}));DNAPrototype.defaultPattern(pads);
+const app={selected:0,seed:4287,bpm:126,swing:0,playing:false,request:0,step:0,next:0,timer:null,pending:new Set(),guide:'dna',color:{mode:'tape',cutoff:12000,resonance:.7,drive:3,mix:.22,output:-3,analog:.35}};
+const keyboard=['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];let drawnSource=null;
+const status=s=>{$('#status').textContent=s;};
+function mini(label,value,min,max,step,oninput,color='orange'){
+ const div=document.createElement('div');div.className='mini-wrap';div.innerHTML=`<div class="dial-wrap"><div class="dial" aria-hidden="true"></div><input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${value}"></div><label>${label}</label><output></output>`;
+ div.querySelector('input').oninput=e=>oninput(Number(e.target.value));return div;
+}
+function showMini(div,value,text){const r=div.querySelector('input');r.value=value;div.querySelector('.dial').style.setProperty('--angle',(-135+(value-r.min)/(r.max-r.min)*270)+'deg');div.querySelector('output').textContent=text;}
+pads.forEach((p,i)=>{const b=document.createElement('button');b.className='pad';b.type='button';b.dataset.pad=i;b.setAttribute('aria-label',`${p.label} spielen`);b.innerHTML=`<span class="pad-key">${keyboard[i].toUpperCase()}</span><span class="pad-symbol drum-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor">${glyphs[p.kind]}</svg></span><span class="pad-code">${p.label}</span>`;b.onclick=async e=>{app.selected=i;if(e.shiftKey){p.muted=!p.muted;if(p.muted)ProtoAudio.stop(i);render();return;}render();await playPad(i);};$('#pads').append(b);});
+specs.forEach((s,i)=>{const div=document.createElement('div');div.className='module';div.style.setProperty('--color',i===4?'#b8bbb2':`var(${s[6]})`);div.innerHTML=`<div class="display"><svg class="graph" viewBox="0 0 100 58" role="img" aria-label="${s[1]}"></svg><div class="meter" aria-hidden="true">${'<span></span>'.repeat(7)}</div><span class="display-label">${s[1].toUpperCase()}</span></div><div class="control"><div class="dial-wrap"><div class="dial" aria-hidden="true"></div><input type="range" min="${s[3]}" max="${s[4]}" step="${s[5]}" aria-label="${s[1]}"></div><label class="label">${s[1]}</label><output></output></div>`;div.querySelector('input').oninput=e=>{pads[app.selected][s[0]]=Number(e.target.value)/(i===1?1:100);render();};$('#modules').append(div);});
+const sourceSpecs=[['pitch','Tune',-24,24,1,'st'],['length','Decay',25,2000,5,'ms'],['start','Start',0,.95,.01,'%'],['level','Level',0,1,.01,'%']];
+sourceSpecs.forEach(([key,label,min,max,step])=>{const el=document.createElement('label');el.innerHTML=`<span>${label}<output></output></span><input type="range" class="line-range" min="${min}" max="${max}" step="${step}" aria-label="Sample ${label}">`;el.dataset.source=key;el.querySelector('input').oninput=e=>{pads[app.selected][key]=Number(e.target.value);render();};$('#source-controls').append(el);});
+for(let i=0;i<2;i++){const div=document.createElement('div');div.className='recipe';div.innerHTML=`<div class="recipe-head"><span class="slot">${i?'B':'A'}</span><select aria-label="Mutation Slot ${i?'B':'A'}">${DNAPrototype.recipes.map((n,k)=>`<option value="${k}">${n}</option>`).join('')}</select></div>`;div.querySelector('select').onchange=e=>{pads[app.selected].slots[i].recipe=Number(e.target.value);render();};
+ div.append(mini('Character',28,0,100,1,v=>{pads[app.selected].slots[i].character=v/100;render();}),mini('Intensity',13,0,100,1,v=>{pads[app.selected].slots[i].intensity=v/100;render();}));$('#recipes').append(div);}
+const colorSpecs=[['cutoff','Cutoff',100,18000,100,'Hz'],['resonance','Resonance',.5,8,.1,'Q'],['drive','Drive',0,24,.5,'dB']];
+function colorChange(key,v){app.color[key]=v;if(ProtoAudio.master)ProtoAudio.update(ProtoAudio.master,app.color);render();}
+colorSpecs.forEach(([key,label,min,max,step])=>{const div=mini(label,app.color[key],min,max,step,v=>colorChange(key,v),'yellow');div.dataset.color=key;$('#color-controls').append(div);});
+for(const [key,label,min,max,step] of [['mix','Mix',0,1,.01],['output','Output',-24,0,.5],['analog','Analog',0,1,.01]]){const el=document.createElement('label');el.className='small-field';el.dataset.global=key;el.innerHTML=`<span>${label}<output></output></span><input class="line-range" type="range" min="${min}" max="${max}" step="${step}" aria-label="Color ${label}">`;el.querySelector('input').oninput=e=>colorChange(key,Number(e.target.value));$('#color-bottom').append(el);}
+for(let i=0;i<16;i++){const b=document.createElement('button');b.className='step';b.type='button';b.dataset.step=i;b.textContent=String(i+1).padStart(2,'0');b.onclick=e=>{const p=pads[app.selected];p.steps[i]=e.shiftKey?2:p.steps[i]?0:1;render();};$('#steps').append(b);}
+function waveform(){const canvas=$('#wave'),p=pads[app.selected],r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');c.clearRect(0,0,w,h);c.strokeStyle='#7fa3ae';c.lineWidth=Math.max(1,dpr);const d=p.source.data,n=d.length;c.beginPath();for(let x=0;x<w;x++){let lo=0,hi=0;const a=Math.floor(x*n/w),b=Math.floor((x+1)*n/w);for(let i=a;i<b;i++){lo=Math.min(lo,d[i]);hi=Math.max(hi,d[i]);}c.moveTo(x,h*.5+lo*h*.46);c.lineTo(x,h*.5+hi*h*.46);}c.stroke();c.strokeStyle='#e65f1c';c.beginPath();c.moveTo(p.start*w,0);c.lineTo(p.start*w,h);c.stroke();drawnSource=p.source;}
+function render(){if(Native.ready&&!Native.applying)Native.push();const p=pads[app.selected];$('#source-name').textContent=p.source.name;$('#seq-name').textContent=p.label+' / pattern';$('#selected-info').textContent=`${p.label} · ${p.dna?'DNA on':'DNA off'} · ${p.muted?'muted':'ready'}`;
+ document.querySelectorAll('.pad').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===app.selected));b.classList.toggle('is-muted',pads[i].muted);});
+ document.querySelectorAll('.module').forEach((m,i)=>{const v=p[specs[i][0]]*(i===1?1:100),t=(v-specs[i][3])/(specs[i][4]-specs[i][3]);m.querySelector('input').value=v;m.querySelector('output').textContent=`${Number(v.toFixed(1))} ${specs[i][2]}`;m.querySelector('.dial').style.setProperty('--angle',(-135+t*270)+'deg');m.querySelector('.graph').innerHTML=graph(i,v);m.querySelectorAll('.meter span').forEach((b,k)=>b.classList.toggle('lit',k<Math.max(1,Math.ceil(t*7))));});
+ sourceSpecs.forEach(([key,label,min,max,step,unit])=>{const el=$(`[data-source=${key}]`);el.querySelector('input').value=p[key];const v=key==='start'||key==='level'?Math.round(p[key]*100):p[key];el.querySelector('output').textContent=v+' '+unit;});
+ document.querySelectorAll('.recipe').forEach((el,i)=>{const s=p.slots[i];el.querySelector('select').value=s.recipe;const ds=el.querySelectorAll('.mini-wrap');showMini(ds[0],s.character*100,Math.round(s.character*100)+' %');showMini(ds[1],s.intensity*100,Math.round(s.intensity*100)+' %');});
+ colorSpecs.forEach(([key,label,min,max,step,unit])=>{const el=$(`[data-color=${key}]`);showMini(el,app.color[key],(key==='cutoff'&&app.color[key]>=1000?(app.color[key]/1000).toFixed(1)+' k':app.color[key]+' ')+unit);el.querySelector('input').disabled=key==='drive'&&app.color.mode==='clean';});
+ for(const key of ['mix','output','analog']){const el=$(`[data-global=${key}]`);el.querySelector('input').value=app.color[key];el.querySelector('output').textContent=key!=='output'?Math.round(app.color[key]*100)+' %':app.color.output+' dB';}
+ $('#color-mode').value=app.color.mode;$('#dna-on').checked=p.dna;$('#mutation-on').checked=p.mutationOn;$('#perhit').checked=p.perhit;$('#mute').checked=p.muted;
+ document.querySelectorAll('.step').forEach((b,i)=>{b.classList.toggle('on',!!p.steps[i]);b.classList.toggle('accent',p.steps[i]===2);b.setAttribute('aria-pressed',String(!!p.steps[i]));b.setAttribute('aria-label',`Step ${i+1}: ${p.steps[i]===2?'Accent':p.steps[i]?'an':'aus'}`);});
+ $('#play').textContent=app.playing?'■ STOP':'▶ PLAY';$('#bpm').value=app.bpm;$('#seed').value=app.seed;$('#swing-value').textContent=Math.round(app.swing*100)+' %';waveform();
+}
+function flash(i,delay=0){const t=setTimeout(()=>{app.pending.delete(t);const b=$(`[data-pad="${i}"]`);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),65);},delay);app.pending.add(t);}
+async function playPad(i,velocity=105){Native.send({type:'trigger',pad:i,velocity});flash(i);return;try{const request=app.request,ctx=await ProtoAudio.ensure(app.color);if(request!==app.request)return;$('#audio-state').textContent='Audio on';const h=ProtoAudio.trigger(ctx,ProtoAudio.master,pads[i],ctx.currentTime+.008,velocity,app.seed);if(h){flash(i);$('#hit-info').textContent=`${pads[i].label} · vel ${h.velocity} · decay ×${h.decay.toFixed(2)}`;}}catch(e){status(e.message);}}
+function tick(){if(!app.playing)return;const ctx=ProtoAudio.context;let guard=0;while(app.next<ctx.currentTime+.1&&guard++<32){if(app.next<ctx.currentTime-.05)app.next=ctx.currentTime+.02;const step=app.step;for(const p of pads){const vel=p.steps[step];if(vel&&!p.muted){ProtoAudio.trigger(ctx,ProtoAudio.master,p,app.next,vel===2?120:88,app.seed);flash(p.id,Math.max(0,(app.next-ctx.currentTime)*1000));}}
+ const delay=Math.max(0,(app.next-ctx.currentTime)*1000),timer=setTimeout(()=>{app.pending.delete(timer);document.querySelectorAll('.step').forEach((b,i)=>b.classList.toggle('current',i===step));},delay);app.pending.add(timer);
+ app.next+=(60/app.bpm/4)*(step%2===0?1+app.swing:1-app.swing);app.step=(step+1)%16;
+ }}
+function stop(){Native.send({type:'panic'});app.host=false;app.request++;app.playing=false;clearInterval(app.timer);app.timer=null;for(const t of app.pending)clearTimeout(t);app.pending.clear();ProtoAudio.stop();app.step=0;document.querySelectorAll('.step').forEach(b=>b.classList.remove('current'));render();}
+async function toggle(){Native.send({type:'transport',value:!app.playing});return;if(app.playing){stop();status('Sequencer gestoppt. Seed Reset startet die DNA-Folge neu.');return;}try{const request=++app.request,ctx=await ProtoAudio.ensure(app.color);if(request!==app.request||app.playing)return;app.playing=true;app.step=0;app.next=ctx.currentTime+.03;tick();app.timer=setInterval(tick,25);$('#audio-state').textContent='Audio on';status('Pattern läuft · Step-Ansicht und Regler gehören zum gewählten Pad.');render();}catch(e){stop();status(e.message);}}
+$('#play').onclick=toggle;$('#panic').onclick=()=>{stop();status('Alle Stimmen gestoppt.');};$('#audition').onclick=()=>playPad(app.selected);$('#reset').onclick=()=>Native.send({type:'reset'});
+$('#bpm').onchange=e=>{app.bpm=clamp(Math.round(Number(e.target.value)||126),50,220);render();};$('#swing').oninput=e=>{app.swing=Number(e.target.value)/100;render();};$('#seed').onchange=e=>{app.seed=clamp(Math.round(Number(e.target.value)||4287),1,16777215);pads.forEach(p=>p.voice=null);render();};
+$('#clear').onclick=()=>{pads[app.selected].steps.fill(0);render();status(pads[app.selected].label+': Steps gelöscht. Sample bleibt erhalten.');};
+for(const [id,key] of [['dna-on','dna'],['mutation-on','mutationOn'],['perhit','perhit'],['mute','muted']])$('#'+id).onchange=e=>{pads[app.selected][key]=e.target.checked;if(key==='muted'&&e.target.checked)ProtoAudio.stop(app.selected);render();};
+$('#color-mode').onchange=e=>colorChange('mode',e.target.value);
+$('#load').onclick=()=>Native.send({type:'load',pad:app.selected});$('#file').onchange=async e=>{const file=e.target.files[0],target=app.selected;if(!file)return;try{status('Sample wird lokal geladen …');const source=await ProtoAudio.load(file,app.color);pads[target].source=source;pads[target].cached=null;status(file.name+' geladen · mono, maximal 10 Sekunden.');$('#audio-state').textContent='Audio on';render();}catch(err){status(err.message);}finally{e.target.value='';}};
+const guideText={dna:'Wähle ein Pad. Der Versuch setzt für diese Stimme eine schnelle Triggerfolge und starke Memory ein. Play drücken und DNA ON vergleichen. Dein Sample bleibt erhalten.',stack:'Der Versuch kombiniert Microloop mit Ring. HIT drücken und MUTATION ON vergleichen; danach A oder B auf Off setzen, um die Reihenfolge zu hören.',color:'Der Versuch setzt einen dunklen resonanten Filter mit Soft Drive. Play drücken und Color Mix zwischen 0 und 100 % bewegen. Keine Emulation einer bestimmten Hardware.'};
+function showGuide(){document.querySelectorAll('[data-guide]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.guide===app.guide)));$('#guide-text').textContent=guideText[app.guide];}
+document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{app.guide=b.dataset.guide;showGuide();});
+$('#guide-apply').onclick=()=>{const p=pads[app.selected];if(app.guide==='dna'){p.depth=.85;p.memory=700;p.decay=.5;p.drift=.2;p.dna=true;p.mutationOn=false;p.steps=Array.from({length:16},(_,i)=>i%4===0?2:1);}else if(app.guide==='stack'){p.mutationOn=true;p.slots=[{recipe:2,character:.32,intensity:.65},{recipe:7,character:.18,intensity:.55}];}else{app.color={mode:'tape',cutoff:3500,resonance:2.4,drive:15,mix:.85,output:-5};if(ProtoAudio.master)ProtoAudio.update(ProtoAudio.master,app.color);}render();status('Hörversuch eingestellt · '+guideText[app.guide]);};
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle();return;}const i=keyboard.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();app.selected=i;render();playPad(i);}});
+window.addEventListener('pagehide',stop);window.addEventListener('resize',()=>waveform());
+window.MachineDNADevicePrototype={pads,app,select(i){app.selected=clamp(Math.floor(i),0,15);render();},playPad,stop,render,renderDemo:()=>ProtoAudio.demo(pads,app.color,app.bpm)};
+$('#living').onclick=()=>Native.send({type:'life'});$('#folder').onclick=()=>Native.send({type:'folder',mode:$('#fill-mode').value});$('#fill-folder').onclick=()=>Native.send({type:'fillFolder',mode:$('#fill-mode').value});$('#cancel-folder').onclick=()=>Native.send({type:'cancelFolder'});showGuide();render();
+app.host=false;
+const nativeKeys=['depth','memory','decay','accent','drift','pitch','length','start','level','dna','mutationOn','perhit','muted'];
+Native.push=()=>Native.send({type:'state',state:{pads:pads.map(p=>Object.fromEntries([...nativeKeys.map(k=>[k,p[k]]),['slots',p.slots],['steps',p.steps]])),bpm:app.bpm,swing:app.swing,seed:app.seed,host:app.host,color:app.color}});
+$('#fill-mode').onchange=()=>Native.send({type:'folderMode',mode:$('#fill-mode').value});
+$('#host-sync').onchange=e=>{app.host=e.target.checked;Native.push();};
+document.querySelector('[data-global=analog] input').title='Pro Stimme: leichte Verstimmung, Anschlag-, Filter- und Sättigungsunterschiede. Wirkt mit DNA und Depth, ab dem nächsten Schlag. 0 % schaltet diesen Anteil aus.';
+document.querySelectorAll('.module input').forEach((input,i)=>input.title=['Stärke der kontinuierlichen Gain-, Decay- und Drift-Variation. Auch bei gleichbleibender MIDI-Velocity.','Erholung der Stimme zwischen Schlägen in ms. Dichte Folgen verändern Anschlag und Hüllkurve.','Streuung der Hüllkurve pro Schlag; die absolute Länge steht unter SOURCE.','Zusätzlicher Akzent für MIDI-Velocity ab 100.','Zusammenhängende Schwankungen in Stimmung und Decay. Seed Reset startet dieselbe Folge neu.'][i]);
+if(Native.backend){Native.backend.addEventListener('mdState',snapshot=>{
+ Native.applying=true;Native.ready=true;
+ try{snapshot.pads.forEach((v,i)=>{const p=pads[i];for(const k of nativeKeys)if(k in v)p[k]=v[k];p.slots=v.slots;p.steps=v.steps;p.source={name:v.name,data:Float32Array.from(v.wave||[0,0]),sr:44100};});
+ app.bpm=snapshot.bpm;app.swing=snapshot.swing;app.seed=snapshot.seed;app.host=!!snapshot.host;app.playing=!!snapshot.playing;app.color=snapshot.color;
+ render();$('#host-sync').checked=app.host;$('#bpm').disabled=app.host;if(app.host)$('#bpm').value=Number(snapshot.tempo.toFixed(1));$('#audio-state').textContent='Native audio';$('#status').textContent=snapshot.status;$('#hit-info').textContent='Native engine · '+snapshot.triggers+' triggers';
+ $('#fill-mode').value=snapshot.fillMode||'match';$('#folder-info').textContent=snapshot.folder||'Kein Ordner gewählt';$('#folder-info').title=snapshot.status;for(const id of ['folder','fill-folder','load'])$('#'+id).disabled=!!snapshot.kitBusy;$('#cancel-folder').hidden=!snapshot.kitBusy;
+ document.querySelectorAll('.step').forEach((b,i)=>b.classList.toggle('current',app.playing&&i===snapshot.step));
+ }finally{Native.applying=false;}
+ });Native.send({type:'ready'});
+}else{status('Farbvorschau · dvd.design Palette · ursprüngliche Knobs und Visualisierungen');}
+
+})();
+
+</script></html>

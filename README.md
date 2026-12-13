@@ -1,8 +1,10 @@
-# Machine DNA — native VST3 0.3.0
+# Machine DNA — native VST3 0.4.0
 
 The `native/vst3` branch contains the new **Windows x64, 16-pad instrument**.
 
-[Download VST3 ZIP](native/dist/Machine-DNA-v0.3.0-Windows-x64.zip?raw=true) · [Installation and limitations](native/README.md) · [Build instructions](native/BUILD.md)
+0.4 adds background folder-to-kit loading (voice-name matching or random), stronger fixed-velocity MIDI variation, an Analog control and Living Kit settings. The blue-led dvd.design adaptation keeps the existing knobs and five display motifs; its reference search and prompt are in [design/dvd-modern](design/dvd-modern/README.md).
+
+[Download VST3 ZIP](native/dist/Machine-DNA-v0.4.0-Windows-x64.zip?raw=true) · [Installation and limitations](native/README.md) · [Build instructions](native/BUILD.md)
 
 ![Actual VST3 editor](native/verification/editor.png)
 

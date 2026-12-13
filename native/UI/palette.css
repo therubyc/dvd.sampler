@@ -1,0 +1,26 @@
+/* dvd.drum palette; preserve Machine DNA geometry and original knobs. */
+body{background:#d1d3d0}
+#machine{--shell:#e2e4df;--key:#eeeee8;--ink:#272b28;--line:#c0c6be;--orange:#ca4b34;--blue:#77b2be;--yellow:#d7ad52}
+#machine .led{background:#485eaa;border-color:#354b8d}
+#machine .edition{color:#485e99}
+#machine header{border-bottom-color:#b9c1b6;position:relative}
+#machine header:after{position:absolute;content:'';bottom:-1px;left:0;width:54px;height:2px;background:#485eaa}
+#machine .pad{--voice:#b47b3f;border-top:3px solid var(--voice)}
+#machine .pad:nth-child(8n+2),#machine .pad:nth-child(8n+5),#machine .pad:nth-child(8n+6){--voice:#835e8c}
+#machine .pad:nth-child(8n+3),#machine .pad:nth-child(8n+4){--voice:#26868b}
+#machine .pad:nth-child(8n+7),#machine .pad:nth-child(8n+8){--voice:#708e43}
+#machine .pad:not([aria-pressed=true]) .pad-symbol{color:var(--voice)}
+#machine .pad[aria-pressed=true]{background:var(--voice);border-color:var(--voice);color:#fff;box-shadow:0 2px 0 #727d66,inset 0 1px #ffffff50}
+#machine .recipe{background:#dcded6;border-color:#c1c8b9}
+#machine .step.on{background:#485e99;border-color:#3e5187;color:#f1f3ea}
+#machine .step.accent{background:#b47b3f;border-color:#9c6c39;color:white}
+#machine .play{background:#ca4b34;border-color:#b4422f;color:white}
+#machine .library{display:flex;align-items:center;gap:6px;margin:12px 0 0;flex-wrap:wrap}
+#machine .library select{flex:1;min-width:100px;font-size:10px}
+#machine .library .flat-button{padding:0 8px}
+#machine .library-info{display:block;font:10px Consolas,monospace;color:#68715e;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#machine .library-info[title]{cursor:help}
+#machine button:disabled{opacity:.45;cursor:default}
+#machine [hidden]{display:none!important}
+#machine .color-bottom{grid-template-columns:repeat(3,minmax(0,1fr))}
+#machine .top-actions .life-button{color:#485e99;border-color:#a9b5ce}

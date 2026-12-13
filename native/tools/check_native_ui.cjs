@@ -15,6 +15,16 @@ await evaluate('(()=>{const api=MachineDNADevicePrototype;api.select(0);const r=
 await new Promise(r=>setTimeout(r,700));
 const state=await evaluate('JSON.stringify({depth:MachineDNADevicePrototype.pads[0].depth,memory:MachineDNADevicePrototype.pads[0].memory,otherDepth:MachineDNADevicePrototype.pads[1].depth,signal:document.getElementById("hit-info").textContent,native:Native.ready,browserAudio:!!ProtoAudio.context,frames:document.querySelectorAll(".graph").length})');const result=JSON.parse(state);
 if(Math.abs(result.depth-.73)>.002||Math.abs(result.otherDepth-.42)>.002||result.memory!==720||!result.native||result.browserAudio||result.frames!==5)throw Error('Native UI roundtrip mismatch '+state);
+await evaluate('(()=>{const a=document.querySelector("[data-global=analog] input");a.value=.75;a.dispatchEvent(new Event("input"));return true;})()');
+await new Promise(r=>setTimeout(r,350));
+const analog=await evaluate('Number(document.querySelector("[data-global=analog] input").value)');if(Math.abs(analog-.75)>.002)throw Error('Analog host roundtrip failed');
+await evaluate('document.getElementById("living").click()');await new Promise(r=>setTimeout(r,350));
+const living=await evaluate('JSON.stringify({depths:MachineDNADevicePrototype.pads.map(p=>p.depth),analog:Number(document.querySelector("[data-global=analog] input").value),folderButton:!!document.getElementById("folder"),stopHidden:getComputedStyle(document.getElementById("cancel-folder")).display==="none"})');
+const live=JSON.parse(living);if(live.depths.some(d=>Math.abs(d-.42)>.002)||Math.abs(live.analog-.55)>.002||!live.folderButton||!live.stopHidden)throw Error('Living kit or folder controls failed '+living);
+result.analogRoundtrip=analog;result.livingKit=live;
+await evaluate('(()=>{const s=document.getElementById("fill-mode");s.value="random";s.dispatchEvent(new Event("change"));return true;})()');await new Promise(r=>setTimeout(r,350));
+result.fillMode=await evaluate('document.getElementById("fill-mode").value');if(result.fillMode!=='random')throw Error('Folder mode snapshot roundtrip failed');
+await evaluate('(()=>{const d=document.querySelector(".module input");d.value=73;d.dispatchEvent(new Event("input"));return true;})()');await new Promise(r=>setTimeout(r,250));
 if(errors.length)throw Error(JSON.stringify(errors));
 const shot=await call('Page.captureScreenshot',{format:'png'});fs.mkdirSync(verification,{recursive:true});fs.writeFileSync(verification+'/editor.png',Buffer.from(shot.data,'base64'));
 fs.writeFileSync(verification+'/UI-CHECK.json',JSON.stringify(result,null,2));console.log(state);

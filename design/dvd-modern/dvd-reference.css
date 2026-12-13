@@ -1,0 +1,26 @@
+/* Modern adaptation of therubyc/dvd.design, c83fb3a.
+   Keep Machine DNA's controls and display motifs; transfer colour roles only. */
+body{background:#c0c0c0}
+#machine{--shell:#e6e6e6;--key:#f4f4f4;--ink:#242424;--line:#b4b4b4;--orange:#aa0000;--blue:#00aaaa;--yellow:#ccaa00}
+#machine .unit{border-top:3px solid #0000aa}
+#machine .led{background:#aa0000;border-color:#870000}
+#machine .edition{color:#0000aa}
+#machine header:after{background:#0000aa}
+#machine .pad{--voice:#aa5500}
+#machine .pad:nth-child(8n+2),#machine .pad:nth-child(8n+5),#machine .pad:nth-child(8n+6){--voice:#aa00aa}
+#machine .pad:nth-child(8n+3),#machine .pad:nth-child(8n+4){--voice:#00aaaa}
+#machine .pad:nth-child(8n+7){--voice:#00aa00}
+#machine .pad:nth-child(8n+8){--voice:#5555ff}
+#machine .pad:not([aria-pressed=true]) .pad-symbol{color:#242424}
+#machine .pad[aria-pressed=true]{background:#aa0000;border-color:#aa0000;border-top-color:var(--voice);color:#fff;box-shadow:0 2px 0 #700000,inset 0 1px #ffffff50}
+#machine .recipe{background:#d0d0d0;border-color:#b4b4b4}
+#machine .step.on{background:#242424;border-color:#242424;color:#fff}
+#machine .step.accent{background:#aa0000;border-color:#aa0000;color:#fff}
+#machine .play{background:#aa0000;border-color:#870000;color:#fff}
+#machine .status{color:#0000aa;border-left:2px solid #0000aa;padding-left:9px}
+#machine .top-actions .life-button{color:#0000aa;border-color:#aaaaff}
+/* Preserve the approved display colours and their contrast on dark glass. */
+#machine .module:nth-child(1){--color:#ff6318!important}
+#machine .module:nth-child(2){--color:#efefe7!important}
+#machine .module:nth-child(3){--color:#89bacb!important}
+#machine .module:nth-child(4){--color:#f7ba39!important}
