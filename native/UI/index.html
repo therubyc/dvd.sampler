@@ -149,6 +149,47 @@ body{background:#12254f}
 #machine .guide-content{background:#213a6d;color:#e3eafa}
 #machine .top-actions .life-button{color:#0000aa;border-color:#aab8d5}
 #machine .transport input[type=number]{background:#182c54;color:#f5f7fb}
+.intro,#machine .guide{display:none}
+body{padding:10px}
+#machine .main>section{min-width:0}
+#machine .strip,#machine .rack{font:11px Consolas,monospace}
+#machine .strip{display:flex;align-items:center;justify-content:space-between;margin:10px 0 7px;gap:8px}
+#machine .strip select{width:auto}
+#machine .strip label{display:flex;align-items:center}
+#machine .strip button,#machine .rack button{background:#eeeee8;color:#14254b;border:0;border-radius:4px;padding:6px 8px;font:11px Consolas}
+#machine button.lit{background:#aa0000;color:white}
+#machine button.saved{box-shadow:inset 0 -3px #f7ba39}
+#touch{--x:50%;--y:50%;height:140px;background:linear-gradient(90deg,transparent 49.8%,#91bdda55 50%,transparent 50.4%),linear-gradient(transparent 49.6%,#91bdda55 50%,transparent 50.5%),radial-gradient(#6381a478 1px,transparent 1px) 0 0/14px 14px,#121f39;border-radius:6px;position:relative;touch-action:none;cursor:crosshair;overflow:hidden}
+#touch span{position:absolute;left:8px;top:7px;color:#99b9db}
+#touch span:last-child{top:auto;bottom:7px}
+#touch i{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%;width:17px;height:17px;background:#ffe8b7;box-shadow:0 0 0 6px #ffffff30}
+#touch.rec i{background:#ff6037}
+#takes,#slices,#perf{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#perf{grid-template-columns:repeat(5,1fr)}
+#machine.single :is(.voices,.voice-meta,.library,.library-info,.sequencer){display:none}
+#machine.single #touch{height:285px}
+#machine.single #slices{grid-template-columns:repeat(4,1fr)}
+#machine.single #slices button{height:34px}
+#machine:not(.single) .pad{height:51px;gap:2px}
+#machine:not(.single) .pad-symbol svg{height:21px}
+#machine .below{margin-top:12px;padding-top:10px}
+#machine .main{grid-template-columns:28% minmax(0,1fr)}
+#machine .voices{grid-template-columns:repeat(4,1fr)}
+#machine .source-head strong{min-width:0}
+#machine header{height:48px;margin-bottom:12px}
+
+#machine:not(.single) #slices{display:none}
+
+#single-seed{font:11px Consolas;display:flex;align-items:center;gap:8px}
+#machine .single #seed{width:72px}
+#machine .strip:has(#grit){justify-content:start}
+#machine .strip:has(#grit) b:last-child{margin-left:auto}
+#machine .rack .cuts select{max-width:120px}
+#machine .rack .strip{flex-wrap:wrap}
+#machine .rack button:active{background:#ffbc49;color:#131d33}
+#machine.single #touch{height:240px}
+#machine.single #slices button{height:27px}
+#machine .rack #slices button:only-child{width:100%}
 </style><main><p class="intro"><strong>Spielbarer Geräte-Prototyp.</strong> Fühlt sich Sample → DNA → Mutation → Color als ein Instrument an? Native VST3-Entwicklungsfassung · MIDI 36–51 oder Pads spielen.</p>
 <div id="machine"><div class="unit"><header><span class="led" aria-hidden="true"></span><h2>Machine DNA</h2><span class="edition">16 VOICE / NATIVE VST3</span><div class="top-actions"><span class="audio-state" id="audio-state">Audio aus</span><button class="flat-button life-button" id="living" title="Alle 16 Pads: DNA an, Depth 42 %, Decay 35 %, Drift 25 %, Analog 55 %. Andere Einstellungen bleiben erhalten.">LIVING KIT</button><button class="flat-button" id="reset">SEED RESET</button><button class="flat-button" id="panic" aria-label="Alle Stimmen stoppen">■</button></div></header>
 <div class="main"><section aria-label="16 Drum Pads"><div class="voices" id="pads"></div><div class="library"><button class="flat-button" id="folder" title="Ordner inklusive Unterordner wählen und die 16 Pads automatisch befüllen">FOLDER…</button><select id="fill-mode" aria-label="Art der Ordnerbefüllung"><option value="match">Match voices</option><option value="random">Random</option></select><button class="flat-button" id="fill-folder" title="Aus dem zuletzt gewählten Ordner ein neues Kit laden; belegte Pads werden ersetzt">FILL 16</button><button class="flat-button" id="cancel-folder" hidden>STOP</button></div><span class="library-info" id="folder-info">Kein Ordner gewählt</span><div class="voice-meta"><span>16 voices</span><span>Shift + Pad = mute</span></div></section>
@@ -212,7 +253,7 @@ const DNAPrototype=(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const kinds=['bd','sd','ch','oh','cp','tom','perc','fx'];
 const labels=['BD','SD','CH','OH','CP','TOM','PERC','FX'];
-const recipes=['Off','Elastic','Microloop','Pitch drop','Punch','Bit dust','Phase FM','Ring','Reverse','Comb','Ratchet'];
+const recipes=['Off','Elastic','Microloop','Pitch drop','Punch','Bit dust','Phase FM','Ring','Reverse','Comb','Ratchet','Burn','Fold'];
 function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 function sample(kind,variant=0,sr=44100){
  const dur=kind==='oh'?.8:kind==='fx'?1.1:kind==='bd'?.75:.55,data=new Float32Array(Math.ceil(dur*sr)),random=rng(84533+variant*793+kind.charCodeAt(0)*31);let phase=0,prev=0;
@@ -292,7 +333,7 @@ function mini(label,value,min,max,step,oninput,color='orange'){
 function showMini(div,value,text){const r=div.querySelector('input');r.value=value;div.querySelector('.dial').style.setProperty('--angle',(-135+(value-r.min)/(r.max-r.min)*270)+'deg');div.querySelector('output').textContent=text;}
 pads.forEach((p,i)=>{const b=document.createElement('button');b.className='pad';b.type='button';b.dataset.pad=i;b.setAttribute('aria-label',`${p.label} spielen`);b.innerHTML=`<span class="pad-key">${keyboard[i].toUpperCase()}</span><span class="pad-symbol drum-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor">${glyphs[p.kind]}</svg></span><span class="pad-code">${p.label}</span>`;b.onclick=async e=>{app.selected=i;if(e.shiftKey){p.muted=!p.muted;if(p.muted)ProtoAudio.stop(i);render();return;}render();await playPad(i);};$('#pads').append(b);});
 specs.forEach((s,i)=>{const div=document.createElement('div');div.className='module';div.style.setProperty('--color',i===4?'#b8bbb2':`var(${s[6]})`);div.innerHTML=`<div class="display"><svg class="graph" viewBox="0 0 100 58" role="img" aria-label="${s[1]}"></svg><div class="meter" aria-hidden="true">${'<span></span>'.repeat(7)}</div><span class="display-label">${s[1].toUpperCase()}</span></div><div class="control"><div class="dial-wrap"><div class="dial" aria-hidden="true"></div><input type="range" min="${s[3]}" max="${s[4]}" step="${s[5]}" aria-label="${s[1]}"></div><label class="label">${s[1]}</label><output></output></div>`;div.querySelector('input').oninput=e=>{pads[app.selected][s[0]]=Number(e.target.value)/(i===1?1:100);render();};$('#modules').append(div);});
-const sourceSpecs=[['pitch','Tune',-24,24,1,'st'],['length','Decay',25,2000,5,'ms'],['start','Start',0,.95,.01,'%'],['level','Level',0,1,.01,'%']];
+const sourceSpecs=[['pitch','Tune',-24,24,1,'st'],['length','Decay',25,10000,5,'ms'],['start','Start',0,.95,.01,'%'],['level','Level',0,1,.01,'%']];
 sourceSpecs.forEach(([key,label,min,max,step])=>{const el=document.createElement('label');el.innerHTML=`<span>${label}<output></output></span><input type="range" class="line-range" min="${min}" max="${max}" step="${step}" aria-label="Sample ${label}">`;el.dataset.source=key;el.querySelector('input').oninput=e=>{pads[app.selected][key]=Number(e.target.value);render();};$('#source-controls').append(el);});
 for(let i=0;i<2;i++){const div=document.createElement('div');div.className='recipe';div.innerHTML=`<div class="recipe-head"><span class="slot">${i?'B':'A'}</span><select aria-label="Mutation Slot ${i?'B':'A'}">${DNAPrototype.recipes.map((n,k)=>`<option value="${k}">${n}</option>`).join('')}</select></div>`;div.querySelector('select').onchange=e=>{pads[app.selected].slots[i].recipe=Number(e.target.value);render();};
  div.append(mini('Character',28,0,100,1,v=>{pads[app.selected].slots[i].character=v/100;render();}),mini('Intensity',13,0,100,1,v=>{pads[app.selected].slots[i].intensity=v/100;render();}));$('#recipes').append(div);}
@@ -331,10 +372,72 @@ const guideText={dna:'Wähle ein Pad. Der Versuch setzt für diese Stimme eine s
 function showGuide(){document.querySelectorAll('[data-guide]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.guide===app.guide)));$('#guide-text').textContent=guideText[app.guide];}
 document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{app.guide=b.dataset.guide;showGuide();});
 $('#guide-apply').onclick=()=>{const p=pads[app.selected];if(app.guide==='dna'){p.depth=.85;p.memory=700;p.decay=.5;p.drift=.2;p.dna=true;p.mutationOn=false;p.steps=Array.from({length:16},(_,i)=>i%4===0?2:1);}else if(app.guide==='stack'){p.mutationOn=true;p.slots=[{recipe:2,character:.32,intensity:.65},{recipe:7,character:.18,intensity:.55}];}else{app.color={mode:'tape',cutoff:3500,resonance:2.4,drive:15,mix:.85,output:-5};if(ProtoAudio.master)ProtoAudio.update(ProtoAudio.master,app.color);}render();status('Hörversuch eingestellt · '+guideText[app.guide]);};
-window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle();return;}const i=keyboard.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();app.selected=i;render();playPad(i);}});
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();if(single)playPad(0);else toggle();return;}const i=keyboard.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();app.selected=single?0:i;render();playPad(i);}});
 window.addEventListener('pagehide',stop);window.addEventListener('resize',()=>waveform());
 window.MachineDNADevicePrototype={pads,app,select(i){app.selected=clamp(Math.floor(i),0,15);render();},playPad,stop,render,renderDemo:()=>ProtoAudio.demo(pads,app.color,app.bpm)};
 $('#living').onclick=()=>Native.send({type:'life'});$('#folder').onclick=()=>Native.send({type:'folder',mode:$('#fill-mode').value});$('#fill-folder').onclick=()=>Native.send({type:'fillFolder',mode:$('#fill-mode').value});$('#cancel-folder').onclick=()=>Native.send({type:'cancelFolder'});showGuide();render();
+let single=false,focus=-1,drag=null,modeSlot=1;
+const send=(type,props={})=>Native.send({type,pad:app.selected,...props});
+const left=$('.main section'),rack=document.createElement('section');
+rack.className='rack';left.append(rack);
+rack.innerHTML=`<div class="strip"><b>MORPH</b><label><input id="auto" type="checkbox" checked>AUTO REC</label><button id="manual">LIVE</button></div>
+<div id="touch"><span>OPEN</span><i></i><span>DARK</span></div>
+<div class="strip"><span id="take-info">TAKES</span><span>MIDI 60–67 · 68 LIVE</span></div><div id="takes"></div>
+<div class="cuts"><div class="strip"><b>CHOP · MIDI 72–87</b><select id="chops" aria-label="Slices"><option value="1">One shot</option><option>2</option><option>4</option><option>8</option><option>16</option></select></div><div id="slices"></div></div>`;
+$('.source').insertAdjacentHTML('beforeend','<div class="strip"><b>PLAYBACK</b><button id="rev">REV</button><select id="grit" aria-label="Sampler colour"><option>Full rate</option><option>12 bit · 26k</option><option>12 bit · 13k</option></select><b>DVD FILTER</b></div><div id="perf"></div>');
+const param=(key,value)=>send('control',{key,value});
+const controls=[['rate','Rate',.25,2,1],['warp','Warp',.25,4,1],['base','Base',0,1,0],['width','Width',0,1,1],['q','Q',0,1,.09]];
+controls.forEach(([key,label,min,max,def])=>{
+ const d=mini(label,def,min,max,.001,v=>param(key,v));
+ d.title=({rate:'Speed and pitch together',warp:'Stretch time with overlapping grains',base:'High-pass frequency · fully left bypasses',width:'Low-pass distance above Base in octaves',q:'Resonance of both filters'})[key]+' · double click to reset';
+ d.ondblclick=()=>param(key,def);$('#perf').append(d);
+});
+$('#grit').onchange=e=>param('grit',e.target.selectedIndex);
+$('#rev').onclick=()=>param('reverse',+!$('#rev').classList.contains('lit'));
+$('#chops').onchange=e=>param('slices',Number(e.target.value));
+for(let i=0;i<16;++i){
+ const b=document.createElement('button');b.textContent=i+1;b.onpointerdown=()=>send('slice',{slice:i});$('#slices').append(b);
+ if(i<8){const t=document.createElement('button');t.textContent=i+1;t.title='MIDI '+(60+i)+' · select to play or overwrite with AUTO REC';t.onclick=()=>{modeSlot=i+1;send('recall',{slot:modeSlot})};$('#takes').append(t)}
+}
+const touch=$('#touch');
+function move(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const r=touch.getBoundingClientRect(),x=clamp((e.clientX-r.left)/r.width,0,1),y=clamp(1-(e.clientY-r.top)/r.height,0,1);
+ send('xy',{pad:drag.pad,x,y});dot(x,y);
+}
+function dot(x,y){touch.style.setProperty('--x',100*x+'%');touch.style.setProperty('--y',100*(1-y)+'%')}
+touch.onpointerdown=e=>{
+ if(drag)return;
+ touch.setPointerCapture(e.pointerId);drag={id:e.pointerId,pad:app.selected,rec:$('#auto').checked};
+ move(e);send(drag.rec?'record':'recall',{slot:drag.rec?modeSlot:0});touch.classList.toggle('rec',drag.rec);
+};
+touch.onpointermove=move;
+touch.onlostpointercapture=()=>{if(drag?.rec)send('finish',{pad:drag.pad});drag=null;touch.classList.remove('rec')};
+$('#manual').onclick=()=>{send('recall',{slot:0});send('xy',{x:.5,y:.5})};
+function performanceState(s){
+ single=s.single;if(single){
+ app.selected=0;
+ if(!$('#single-seed')){
+   const seed=$('#seed').parentElement;seed.id='single-seed';$('.top-actions').prepend(seed);
+   $('#living').textContent='LIVING';$('#living').title='DNA on · Depth 42% · Decay 35% · Drift 25% · Analog 55%';
+ }
+}
+ $('#machine').classList.toggle('single',single);$('h2').textContent=single?'dvd.sampler':'dvd.machine';
+ $('.edition').textContent=single?'SINGLE / MIDI 36–51':'16 VOICES / MIDI 36–51';
+ if(focus!==app.selected){focus=app.selected;send('focus');modeSlot=1}
+ const v=s.pads[app.selected];
+ if(!drag)dot((v.point>>12)/4095,(v.point&4095)/4095);
+ if(v.active)modeSlot=v.active;
+ $('#take-info').textContent=(drag?.rec?'REC ':v.active&&v.lengths[v.active-1]?'PLAY ':'ARM ')+modeSlot+' · '+(v.lengths[modeSlot-1]/32).toFixed(2)+' beats';
+ [...$('#takes').children].forEach((b,i)=>{b.classList.toggle('lit',v.active===i+1);b.classList.toggle('saved',!!v.lengths[i])});
+ const wave=$('#wave'),ctx=wave.getContext('2d');ctx.fillStyle='#ffedbb99';
+ for(let i=1;i<v.slices;++i)ctx.fillRect(Math.floor(wave.width*i/v.slices),0,1,wave.height);
+ $('#rev').classList.toggle('lit',!!v.reverse);$('#grit').selectedIndex=v.grit;$('#chops').value=v.slices;
+ [...$('#slices').children].forEach((b,i)=>b.hidden=i>=v.slices);
+ controls.forEach(([key],i)=>{const a=v[key];showMini($('#perf').children[i],a,i<2?a.toFixed(2)+'×':i===2?(a?Math.round(20*900**a)+' Hz':'OFF'):i===3?(a*10).toFixed(1)+' oct':(.5*40**a).toFixed(2))});
+}
+touch.title='X = rate + Character A · Y = filter width + Character B · Auto Rec overwrites selected take, up to 16 beats';
+
 app.host=false;
 const nativeKeys=['depth','memory','decay','accent','drift','pitch','length','start','level','dna','mutationOn','perhit','muted'];
 Native.push=()=>Native.send({type:'state',state:{pads:pads.map(p=>Object.fromEntries([...nativeKeys.map(k=>[k,p[k]]),['slots',p.slots],['steps',p.steps]])),bpm:app.bpm,swing:app.swing,seed:app.seed,host:app.host,color:app.color}});
@@ -346,7 +449,7 @@ if(Native.backend){Native.backend.addEventListener('mdState',snapshot=>{
  Native.applying=true;Native.ready=true;
  try{snapshot.pads.forEach((v,i)=>{const p=pads[i];for(const k of nativeKeys)if(k in v)p[k]=v[k];p.slots=v.slots;p.steps=v.steps;p.source={name:v.name,data:Float32Array.from(v.wave||[0,0]),sr:44100};});
  app.bpm=snapshot.bpm;app.swing=snapshot.swing;app.seed=snapshot.seed;app.host=!!snapshot.host;app.playing=!!snapshot.playing;app.color=snapshot.color;
- render();$('#host-sync').checked=app.host;$('#bpm').disabled=app.host;if(app.host)$('#bpm').value=Number(snapshot.tempo.toFixed(1));$('#audio-state').textContent='Native audio';$('#status').textContent=snapshot.status;$('#hit-info').textContent='Native engine · '+snapshot.triggers+' triggers';
+ render();performanceState(snapshot);$('#host-sync').checked=app.host;$('#bpm').disabled=app.host;if(app.host)$('#bpm').value=Number(snapshot.tempo.toFixed(1));$('#audio-state').textContent='Native audio';$('#status').textContent=snapshot.status;$('#hit-info').textContent='Native engine · '+snapshot.triggers+' triggers';
  $('#fill-mode').value=snapshot.fillMode||'match';$('#folder-info').textContent=snapshot.folder||'Kein Ordner gewählt';$('#folder-info').title=snapshot.status;for(const id of ['folder','fill-folder','load'])$('#'+id).disabled=!!snapshot.kitBusy;$('#cancel-folder').hidden=!snapshot.kitBusy;
  document.querySelectorAll('.step').forEach((b,i)=>b.classList.toggle('current',app.playing&&i===snapshot.step));
  }finally{Native.applying=false;}
@@ -355,4 +458,4 @@ if(Native.backend){Native.backend.addEventListener('mdState',snapshot=>{
 
 })();
 
-</script></html>
+</script><button onclick="location.href='/'" style="position:fixed;bottom:5px;right:10px;z-index:9999">← PLAY</button></html>

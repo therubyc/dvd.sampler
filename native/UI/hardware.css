@@ -1,0 +1,37 @@
+body{overflow:auto}main{margin:4px auto}header{height:56px;margin-bottom:8px}
+#fillbar,#fillbar label{display:flex;align-items:center;gap:10px;white-space:nowrap}#fillbar{background:#162f5e;border-radius:8px;box-shadow:inset 0 2px 3px #102344,0 1px #7f9bbb;padding:8px 12px 10px;margin-bottom:10px;gap:17px;font:13px Consolas}
+#fillbar input,#curve{background:#101a25;color:#ffd2a2;font:bold 16px Consolas;border:none;border-radius:4px;padding:4px;width:50px}
+#curve{flex:1;min-width:40px;height:34px}#phase{width:37px;text-align:center}
+.routing .dial,.mapped .dial{outline:2px solid #ffab66;outline-offset:3px}
+.mapped .dial:after{content:'';position:absolute;inset:-7px;transform:scaleX(var(--dir)) rotate(-135deg);background:conic-gradient(#ff8830 var(--arc),transparent 0);mask:radial-gradient(closest-side,transparent 87%,black 89%);border-radius:50%;pointer-events:none}
+.mapped:after{content:attr(data-mod);position:absolute;top:-3px;right:0;font:11px Consolas;background:#ffab66;color:#102040;padding:1px 3px;border-radius:3px;z-index:2}
+#view button{padding:5px 9px}.velocity{display:block;border:0;padding:0}.velocity>.row{height:36px}
+#zones{height:72px;margin:6px 0;background:linear-gradient(165deg,#17232f,#0a1018)}
+#zones button{background:linear-gradient(to top,var(--z),#111c2c);position:relative;font-size:12px}
+#zones button:before{content:'';display:block;height:18px;background:repeating-linear-gradient(90deg,var(--z) 0 4px,transparent 4px 6px);clip-path:polygon(0 90%,100% 0,100% 100%,0 100%)}
+#zones i{z-index:2}#zones em{z-index:3;top:0;bottom:0;border:0;border-left:2px solid #ffdb86;transform:translateX(6px);box-shadow:0 0 5px orange}
+#zoneEdit{display:block;padding:4px 10px 9px}#sliders{gap:4px;margin-top:5px}
+#fx{padding:5px}#zones button small{display:inline}
+@container(max-width:54px){#zones button small{display:none}}
+#bank{margin-top:7px}.screen select{font-size:12px}.scope{width:35%}
+.machine .genebox>.row>small{display:none}
+#slots .slot button{font-size:14px}
+#slots .slot .screen{min-width:0}
+#slots .mini small{font-size:11px}
+#slots .slot{grid-template-columns:36px minmax(0,1fr) 68px 68px}
+#velocityTag{font-size:11px}
+
+.sound .velocity{margin-top:7px;position:relative}
+.sound .velocity>.row{gap:16px}
+#vel{width:180px}#zones{height:110px;margin:6px 0}
+#zones button{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:3px;padding-bottom:7px;background:linear-gradient(180deg,#131e2ada 30%,color-mix(in srgb,var(--z),#101625 30%))}
+#zones button:before{display:none}#zones button small{display:block;color:#d2ebff;font-size:11px}
+#zones strong{font:12px Consolas;color:#ffdeae}
+.response{position:absolute;inset:0 0 60% 0;pointer-events:none}
+.response svg{width:100%;height:100%}#zones em{opacity:.7}
+#zoneEdit{display:flex;gap:24px;padding:3px 12px 7px}
+#sliders{margin-top:0;gap:2px}.machine #zones{height:129px}
+#view button{padding:5px 13px}
+#zoneEdit .row{gap:12px}#zname{min-width:100px}
+#dnaSwitch{margin-left:auto}
+@container(max-width:65px){#zones button strong,#zones button small{font-size:10px}}

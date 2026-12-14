@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>dvd.sampler / dvd.machine · PLAY 0.6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d39;color:#fffdf3;font:12px 'Segoe UI',sans-serif;--line:#ffffff36;--deep:#182f60;--ice:#a3d8ed;--hot:#ff743b;--cream:#f4f1e6;--red:#b51722}
+main{max-width:1230px;margin:1.6vh auto;background:linear-gradient(116deg,#335998,#23427e 62%,#274d8c);border-radius:16px;box-shadow:inset 0 2px #88a6cf,inset 0 -5px #142b59,0 16px 42px #081026;padding:0 24px 18px}
+header,.row,footer,nav,.tools{display:flex;align-items:center;gap:8px}header{height:66px;border-bottom:1px solid var(--line);margin-bottom:16px}
+h1{font-size:26px;letter-spacing:-1.3px;margin:0 6px 0 0}.disc{width:31px;height:31px;border:2px solid;border-radius:50%;background:radial-gradient(circle,#23427e 14%,#fff 16% 21%,transparent 23% 36%,#ffffff65 38% 40%,transparent 42%),conic-gradient(#fff 0 12%,transparent 12% 66%,#ff7b37 66% 80%,transparent 80%)}
+small,footer,output,button,select,.mono{font:12px Consolas,monospace;font-variant-numeric:tabular-nums}small,footer,.muted{color:#c3d6f1}b{letter-spacing:1.3px;font-size:11px}.push{margin-left:auto}
+button,select{cursor:pointer;border:none;background:var(--cream);color:#142441;border-radius:5px;padding:8px 12px;box-shadow:0 2px 0 #152c52,inset 0 1px #fff;white-space:nowrap}button:hover,select:hover{filter:brightness(1.13)}button:active{transform:translateY(1px)}button.on{background:var(--red);color:white;box-shadow:inset 0 1px #ff8585,0 2px #122647}
+nav{background:#152d58;border-radius:6px;gap:2px;padding:3px}nav button{background:none;color:#ccdafa;box-shadow:none;padding:6px 11px}nav button.on{background:#f3f1e8;color:#142744;box-shadow:none}
+.grid{display:grid;grid-template-columns:27% minmax(0,1fr);gap:20px}.row{height:35px}.glass{background:#101a25;border-radius:7px;box-shadow:inset 0 2px 4px #050910,0 1px #ffffff42;overflow:hidden}
+#xy,#wave{width:100%;height:174px;display:block;touch-action:none;cursor:crosshair;margin:9px 0 6px}
+#xy{height:218px}.strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}.strip button{padding:7px 0}.saved{border-bottom:3px solid #ffac43}
+#fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;min-width:0}
+.tools{height:34px}.tools button,.tools select{padding:5px 9px}input{accent-color:#ff9968;min-width:0;cursor:pointer;max-width:100%}
+#engine{display:grid;grid-template-columns:repeat(6,1fr);margin-top:10px}
+.knob{text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:ns-resize;touch-action:none;user-select:none}.knob+.knob{border-left:1px solid var(--line)}
+.dial{width:43px;aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#fffef7,#e3e1d8);box-shadow:0 3px 0 #a2a4a6,0 5px 6px #0e214680,inset 0 1px #fff;margin-bottom:3px}
+.dial i{display:block;width:100%;height:100%;transform:rotate(var(--a))}.dial i:before{display:block;content:'';margin:auto;width:4px;height:27%;border-top:5px solid transparent;background:linear-gradient(var(--c),var(--c)) padding-box;filter:drop-shadow(0 0 .6px #21324c)}
+output{color:#c7e0ff}.rack{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+#dna{margin:6px 0 12px;display:flex;padding:9px 0}#dna>div{width:20%;text-align:center;border-right:1px solid #414a53}#dna svg{width:100%;height:53px;display:block}#dna span{font-size:11px;letter-spacing:2px}
+#genes{display:grid;grid-template-columns:repeat(5,1fr)}#genes .dial{width:54px}
+#zones{height:57px;margin:6px 0 12px;position:relative;display:flex;touch-action:none}
+#zones button{border-radius:0;color:white;background:var(--z);box-shadow:none;padding:0;overflow:hidden;font:bold 12px 'Segoe UI'}#zones button.on{border-bottom:4px solid #ffca7e}
+#zones i{position:absolute;background:#fff9dd;width:3px;top:4px;bottom:4px;cursor:ew-resize;box-shadow:0 0 0 1px #0e152b80}#zones i:after{content:'';position:absolute;inset:0 -6px}
+#zones em{position:absolute;bottom:0;border:6px solid transparent;border-bottom-color:white;pointer-events:none}
+#zoneEdit{background:#162e5ba8;border-radius:6px;padding:9px 12px}.sl{display:grid;grid-template-columns:68px 1fr 54px;align-items:center;margin-top:5px}
+#pads{margin-top:8px}#pads button{height:50px;font-weight:bold;position:relative}#pads small{font-size:10px;display:block;color:inherit;opacity:.73}
+footer{padding-top:14px;justify-content:space-between}#bank{margin:0 0 14px}#bank svg{height:22px;display:block;margin:auto;fill:currentColor}#bank button{border-top:3px solid var(--k)}[hidden]{display:none!important}
+@media(max-width:980px){main{margin:0;padding:0 12px 18px}.grid,.rack{grid-template-columns:1fr}.strip{grid-auto-flow:row;grid-template-columns:repeat(8,1fr)}.row,.tools,header{flex-wrap:wrap;height:auto;min-height:40px}#xy{height:160px}header{padding:10px 0}#engine{grid-template-columns:repeat(3,1fr);row-gap:12px}#fileName{max-width:40vw}footer{flex-wrap:wrap}}
+#zones button small{font-size:10px}#zones button{font-size:11px}.sl{column-gap:7px}.sl output{text-align:right}
+#genes .knob:nth-child(2) i:before{filter:drop-shadow(0 0 1px #555)}
+#pads button{padding:5px 0}
+</style>
+<main><header><span class=disc></span><h1>dvd.sampler</h1><small>0.6 / PLAY</small><nav class=push id=devices><button class=on>Single</button><button>Machine</button></nav><button id=midi title="36–51 play · 60–67 motion · 68 live">MIDI</button><button id=load>＋ Load sample</button><input id=file type=file hidden accept="audio/*"><button id=stop>■ Stop</button></header>
+<div id=bank class=strip hidden></div>
+<div class=grid><section><div class=row><b>MORPH</b><label class=push><input type=checkbox id=rec checked> Auto Rec</label><button id=live>Live</button></div><canvas class=glass id=xy></canvas>
+<div class=row><b>MOTION</b><small class=push id=motion></small></div><div class=strip id=takes></div></section>
+<section><div class=row><span id=fileName></span><nav class=push id=modes><button>Hit</button><button class=on>Chop</button><button>Key</button><button>Loop</button></nav><button id=play>▶ Play</button></div>
+<canvas class=glass id=wave></canvas>
+<div class=tools><select id=method aria-label="Slice mode"><option>Transient</option><option>Equal</option></select><label id=sense>Sensitivity <input id=threshold type=range value=68 aria-label=Sensitivity></label><select hidden id=equal aria-label="Equal slices"><option>4</option><option>8</option><option selected>16</option></select><small id=count></small><button class=push id=reverse>REV</button><button id=reset>Reset cuts</button></div>
+<div id=engine></div></section></div>
+<div class=rack><section><div class=row><b>MACHINE DNA</b><small class=push>Per voice</small><button id=dnaSwitch class=on>DNA ON</button></div><div class=glass id=dna></div><div id=genes></div></section>
+<section><div class=row><b>VELOCITY ZONES</b><small class=push>Strike</small><input type=range min=1 max=127 value=96 id=vel aria-label=Velocity><output id=vout>96</output></div><div class=glass id=zones></div><div id=zoneEdit><div class=row><b id=zname></b><select class=push id=fx aria-label=Character><option>Clean</option><option>Dust</option><option>Punch</option><option>Buffer</option><option>Pitch drop</option><option>Reverse</option></select><button id=hear>▶ Hit</button></div><div id=sliders></div></div></section></div>
+<div class=row style="margin-top:14px;border-top:1px solid var(--line)"><b id=padtitle></b><small id=tip class=push></small></div><div class=strip id=pads></div>
+<footer><span id=msg>Drop a sample anywhere · Space plays the selection</span><span>dvd. instruments　 /　 PLAY STUDY</span></footer></main>
+<script>

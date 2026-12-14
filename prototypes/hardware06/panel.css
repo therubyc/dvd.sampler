@@ -1,0 +1,42 @@
+body{background:#101622;font-family:Arial,sans-serif}
+main{max-width:1248px;margin:12px auto;padding:0 23px 16px;border:1px solid #536e9f;border-radius:17px;background:repeating-linear-gradient(115deg,#ffffff02 0 1px,transparent 1px 3px),linear-gradient(125deg,#365da1,#244685 45%,#203f79);box-shadow:inset 0 3px 2px #8ba8d5,inset 0 -7px 3px #102853,inset 3px 0 2px #5474aa,inset -3px 0 3px #10274d,0 8px 12px #080f1c}
+header{height:65px;margin-bottom:12px;gap:12px}h1{font:bold 31px Arial;letter-spacing:-1.9px}header:before,header:after,footer:before,footer:after{content:'';width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#263854 44%,#0a1427 45% 55%,#263854 56%);box-shadow:0 1px #91aad1,inset 0 2px 3px #000b}
+.vents{width:128px;height:18px;background:repeating-linear-gradient(90deg,#0b203f 0 4px,#6382aa 5px,transparent 6px 9px);margin-right:12px}
+button,select{background:linear-gradient(#fffdf4,#e2e0d8);box-shadow:0 3px #a19f99,0 4px 1px 1px #091932,0 6px 7px #06163490,inset 0 1px 1px white;font-weight:bold}
+button.on{background:linear-gradient(#e23938,#b31724);box-shadow:inset 0 1px #ff8e72,0 3px #781423,0 4px 1px 1px #091932,0 5px 6px #09193266}
+nav,.glass,.screen{background:linear-gradient(165deg,#17232f,#0a1018);box-shadow:inset 0 3px 6px #0009,0 1px 1px #91b1da,0 -1px 1px #162a48;border:2px solid #09111b}
+nav button{box-shadow:none;background:none}nav button.on{background:#ff8745;color:#111a26}
+article{display:grid;gap:13px 20px;align-items:stretch}
+section{min-width:0}.sampler article{grid-template-columns:1.75fr 1fr;grid-template-areas:'s m' 'e m' 'k k' 'g c' 'v v'}
+.machine article{grid-template-columns:34% 1fr 33%;grid-template-areas:'b s s' 'b e e' 'm g c' 'v v v'}
+.bankbox{grid-area:b}.morph{grid-area:m}.sound{grid-area:s}.enginebox{grid-area:e}.genebox{grid-area:g}.chars{grid-area:c}.velocity{grid-area:v}.keysbox{grid-area:k}
+#bank{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:row;gap:10px;padding:11px 11px 15px;background:#142b54;border-radius:10px;box-shadow:inset 0 3px 7px #0009,0 1px #7497c5;margin:7px 0 0}
+#bank button{height:76px;border:0;border-radius:8px;position:relative;padding:15px 0 2px;font:700 12px Arial}
+#bank button:before{content:'';position:absolute;left:8px;top:8px;background:var(--k);width:13px;height:5px;border-radius:1px}
+#bank small{position:absolute;right:7px;top:4px;color:inherit;font-size:10px}#bank svg{height:33px;margin-bottom:3px}
+#bank button.on:before{background:#ffeda7;box-shadow:0 0 6px #ffda72}
+#takes,#pads{gap:7px;margin:6px 0 4px}#pads button{height:45px}#wave{height:173px}#xy{height:220px}.machine #xy{height:159px}.machine #wave{height:195px}
+#engine{margin:0;padding:14px 0 9px;background:#132d5c66;border-radius:8px;box-shadow:0 1px #6286ba,inset 0 1px 3px #172f59}
+.dial,#genes .dial{width:55px;position:relative;margin:5px 0 8px;background:radial-gradient(circle at 44% 34%,#fffdf5,#dedbd2 64%,#cbc7bd 68%,#fdfbf4 71%);box-shadow:inset 1px 2px 2px #fff,0 3px 0 #aca99f,0 5px 0 #858580,0 7px 6px 2px #06142ac7}
+.dial:before{content:'';position:absolute;inset:-6px;background:repeating-conic-gradient(from -135deg,#eee 0deg 1.6deg,transparent 2deg 13.5deg);mask:radial-gradient(closest-side,transparent 87%,black 89%),conic-gradient(black 135deg,transparent 135deg 225deg,black 225deg);mask-composite:intersect;border-radius:50%}
+.dial i:before{height:24%;width:24%;border:0;position:relative;top:10%;border-radius:50%;box-shadow:inset 0 1px 2px #0004}
+.knob strong{text-transform:uppercase;font-size:11px;letter-spacing:1px}
+#dna{padding:10px 0;margin:9px 0 14px}#dna svg{height:68px}.machine #dna svg{height:57px}.machine #dna span{letter-spacing:0}.machine .knob strong{font-size:10px;letter-spacing:0}
+#slots{margin-top:8px;display:grid;gap:7px}.slot{display:grid;align-items:center;grid-template-columns:36px 1fr 74px 74px;gap:6px;background:#122d5c99;border-radius:7px;padding:7px 6px 7px 10px;box-shadow:0 1px #668abe,inset 0 2px 3px #152b50}
+.slot button{padding:8px 0;background:#172439;color:#fff;box-shadow:0 3px #081020,inset 0 1px #607695}
+.slot button:before{content:'';display:block;width:13px;height:4px;background:var(--c);box-shadow:0 0 6px var(--c);margin:0 auto 6px}
+.off button:before{background:#424f63;box-shadow:none}.off .screen{opacity:.55}.screen{display:flex;align-items:center;border-radius:5px;height:56px;padding:0 5px}.screen select{background:none;color:var(--c);box-shadow:none;min-width:0;flex:1;padding:2px;font-size:13px}.screen option{background:#131e30;color:white}.scope{width:44%}.scope svg{display:block;width:100%}
+.mini .dial{width:36px;margin:2px 0 4px}.mini small{font-size:11px;color:#fff}.mini+.mini{border:none}
+.velocity,.keysbox,.genebox,.chars,.machine .morph{border-top:1px solid var(--line);padding-top:6px}
+.velocity{display:grid;grid-template-columns:36% 1fr;column-gap:18px}.velocity>.row{grid-column:1}#zones{grid-column:1;margin:0;height:49px}#zoneEdit{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:20px}#sliders{flex:1}.sl{margin:1px 0}.sl input{height:12px}#zname{letter-spacing:.5px}
+footer{padding-top:13px;gap:12px}footer span:last-of-type{margin-left:auto}input[type=range]{appearance:none;height:6px!important;background:#10203a;box-shadow:0 1px #7191b9;border-radius:4px}input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:16px;background:linear-gradient(#fcf8ed 43%,#ef6938 44% 57%,#d1cdc2 58%);border-radius:2px;box-shadow:0 2px 3px #0009}
+#sliders{display:grid;gap:6px}#sense input{vertical-align:middle}
+@media(min-width:981px) and (max-width:1160px){.slot{grid-template-columns:32px 1fr 62px 62px}.scope{width:32%}.velocity{grid-template-columns:40% 1fr}#zoneEdit{gap:7px}.screen select{font-size:11px}.machine article{grid-template-columns:32% 1fr 34%}}
+@media(max-width:980px){.sampler article,.machine article{display:flex;flex-direction:column}.velocity{display:block}#zoneEdit{flex-wrap:wrap}.vents{display:none}#bank button{height:68px}.slot{grid-template-columns:32px 1fr 60px 60px}.scope{max-width:80px}#zones{margin-bottom:8px}#engine{grid-template-columns:repeat(3,1fr)}.machine .morph{order:5}}
+
+#zones button{container-type:inline-size} @container (max-width:49px){#zones button small{display:none}}
+.machine #dna span{font-size:10px}.machine #dna>div{min-width:0}
+.machine #bank{gap:14px 10px}
+#padinfo{color:#c6e2fc;letter-spacing:1px}
+@media(min-width:981px) and (max-width:1160px){.machine #genes .dial{width:42px}.machine #dna span{font-size:8px}.machine #genes strong{font-size:9px}.machine #takes{gap:4px}#zoneEdit{display:block;padding:4px 10px}#sliders{gap:2px}.velocity{align-content:center}#zones{height:61px}}
+@media(max-width:650px){#genes .dial{width:36px}#genes strong{font-size:9px;letter-spacing:0}#dna span{font-size:8px;letter-spacing:0}.slot{padding-left:4px}.scope{width:25%}.row{height:auto}.screen select{font-size:11px}.mini small{font-size:9px}}

@@ -1,0 +1,41 @@
+.intro,#machine .guide{display:none}
+body{padding:10px}
+#machine .main>section{min-width:0}
+#machine .strip,#machine .rack{font:11px Consolas,monospace}
+#machine .strip{display:flex;align-items:center;justify-content:space-between;margin:10px 0 7px;gap:8px}
+#machine .strip select{width:auto}
+#machine .strip label{display:flex;align-items:center}
+#machine .strip button,#machine .rack button{background:#eeeee8;color:#14254b;border:0;border-radius:4px;padding:6px 8px;font:11px Consolas}
+#machine button.lit{background:#aa0000;color:white}
+#machine button.saved{box-shadow:inset 0 -3px #f7ba39}
+#touch{--x:50%;--y:50%;height:140px;background:linear-gradient(90deg,transparent 49.8%,#91bdda55 50%,transparent 50.4%),linear-gradient(transparent 49.6%,#91bdda55 50%,transparent 50.5%),radial-gradient(#6381a478 1px,transparent 1px) 0 0/14px 14px,#121f39;border-radius:6px;position:relative;touch-action:none;cursor:crosshair;overflow:hidden}
+#touch span{position:absolute;left:8px;top:7px;color:#99b9db}
+#touch span:last-child{top:auto;bottom:7px}
+#touch i{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%;width:17px;height:17px;background:#ffe8b7;box-shadow:0 0 0 6px #ffffff30}
+#touch.rec i{background:#ff6037}
+#takes,#slices,#perf{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#perf{grid-template-columns:repeat(5,1fr)}
+#machine.single :is(.voices,.voice-meta,.library,.library-info,.sequencer){display:none}
+#machine.single #touch{height:285px}
+#machine.single #slices{grid-template-columns:repeat(4,1fr)}
+#machine.single #slices button{height:34px}
+#machine:not(.single) .pad{height:51px;gap:2px}
+#machine:not(.single) .pad-symbol svg{height:21px}
+#machine .below{margin-top:12px;padding-top:10px}
+#machine .main{grid-template-columns:28% minmax(0,1fr)}
+#machine .voices{grid-template-columns:repeat(4,1fr)}
+#machine .source-head strong{min-width:0}
+#machine header{height:48px;margin-bottom:12px}
+
+#machine:not(.single) #slices{display:none}
+
+#single-seed{font:11px Consolas;display:flex;align-items:center;gap:8px}
+#machine .single #seed{width:72px}
+#machine .strip:has(#grit){justify-content:start}
+#machine .strip:has(#grit) b:last-child{margin-left:auto}
+#machine .rack .cuts select{max-width:120px}
+#machine .rack .strip{flex-wrap:wrap}
+#machine .rack button:active{background:#ffbc49;color:#131d33}
+#machine.single #touch{height:240px}
+#machine.single #slices button{height:27px}
+#machine .rack #slices button:only-child{width:100%}

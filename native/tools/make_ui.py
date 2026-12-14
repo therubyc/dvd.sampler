@@ -39,7 +39,7 @@ if(Native.backend){Native.backend.addEventListener('mdState',snapshot=>{
  Native.applying=true;Native.ready=true;
  try{snapshot.pads.forEach((v,i)=>{const p=pads[i];for(const k of nativeKeys)if(k in v)p[k]=v[k];p.slots=v.slots;p.steps=v.steps;p.source={name:v.name,data:Float32Array.from(v.wave||[0,0]),sr:44100};});
  app.bpm=snapshot.bpm;app.swing=snapshot.swing;app.seed=snapshot.seed;app.host=!!snapshot.host;app.playing=!!snapshot.playing;app.color=snapshot.color;
- render();$('#host-sync').checked=app.host;$('#bpm').disabled=app.host;if(app.host)$('#bpm').value=Number(snapshot.tempo.toFixed(1));$('#audio-state').textContent='Native audio';$('#status').textContent=snapshot.status;$('#hit-info').textContent='Native engine · '+snapshot.triggers+' triggers';
+ render();performanceState(snapshot);$('#host-sync').checked=app.host;$('#bpm').disabled=app.host;if(app.host)$('#bpm').value=Number(snapshot.tempo.toFixed(1));$('#audio-state').textContent='Native audio';$('#status').textContent=snapshot.status;$('#hit-info').textContent='Native engine · '+snapshot.triggers+' triggers';
  $('#fill-mode').value=snapshot.fillMode||'match';$('#folder-info').textContent=snapshot.folder||'Kein Ordner gewählt';$('#folder-info').title=snapshot.status;for(const id of ['folder','fill-folder','load'])$('#'+id).disabled=!!snapshot.kitBusy;$('#cancel-folder').hidden=!snapshot.kitBusy;
  document.querySelectorAll('.step').forEach((b,i)=>b.classList.toggle('current',app.playing&&i===snapshot.step));
  }finally{Native.applying=false;}
@@ -47,5 +47,14 @@ if(Native.backend){Native.backend.addEventListener('mdState',snapshot=>{
 }else{status('Diese Oberfläche gehört in das VST3-Plugin. Keine native Verbindung.');}
 '''
 s=s.replace('showGuide();render();', 'showGuide();render();'+bridge,1)
+s=s.replace('</style>',(root/'native/UI/performance.css').read_text(encoding='utf8')+'</style>')
+s=s.replace('app.host=false;\nconst nativeKeys', (root/'native/UI/performance.js').read_text(encoding='utf8')+'\napp.host=false;\nconst nativeKeys')
+s=s.replace('Native.applying=true;Native.ready=true;', 'Native.applying=true;Native.ready=true;')
+s=s.replace("app.selected=i;render();playPad(i);","app.selected=single?0:i;render();playPad(i);").replace("e.preventDefault();toggle();","e.preventDefault();if(single)playPad(0);else toggle();")
+s=s.replace("25,2000,5","25,10000,5")
+s=s.replace('</html>', '''<button onclick="location.href='/'" style="position:fixed;bottom:5px;right:10px;z-index:9999">← PLAY</button></html>''').replace('dvd.sample.grp','dvd.machine')
+s=s.replace("'Comb','Ratchet']","'Comb','Ratchet','Burn','Fold']")
+import runpy
+runpy.run_path(str(root/'native/tools/hardware.py'))
 (root/'native/UI/index.html').write_text(s,encoding='utf8')
 print('Embedded UI built; Web Audio backend removed')
