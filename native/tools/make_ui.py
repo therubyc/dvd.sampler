@@ -10,7 +10,7 @@ s=s.replace('16 VOICE / INSTRUMENT STUDY','16 VOICE / NATIVE VST3')
 s=s.replace('</style>',(root/'native/UI/palette.css').read_text(encoding='utf8')+(root/'native/UI/dvd-blue.css').read_text(encoding='utf8')+'</style>',1)
 s=s.replace('nach dem Stimmenmix','Analog pro Stimme · Color im Master')
 s=s.replace('<button class="flat-button" id="reset">','<button class="flat-button life-button" id="living" title="Alle 16 Pads: DNA an, Depth 42 %, Decay 35 %, Drift 25 %, Analog 55 %. Andere Einstellungen bleiben erhalten.">LIVING KIT</button><button class="flat-button" id="reset">',1)
-s=s.replace('<div class="voice-meta">','<div class="library"><button class="flat-button" id="folder" title="Ordner inklusive Unterordner wählen und die 16 Pads automatisch befüllen">FOLDER…</button><select id="fill-mode" aria-label="Art der Ordnerbefüllung"><option value="match">Match voices</option><option value="random">Random</option></select><button class="flat-button" id="fill-folder" title="Aus dem zuletzt gewählten Ordner ein neues Kit laden; belegte Pads werden ersetzt">FILL 16</button><button class="flat-button" id="cancel-folder" hidden>STOP</button></div><span class="library-info" id="folder-info">Kein Ordner gewählt</span><div class="voice-meta">',1)
+s=s.replace('<div class="voice-meta">','<div class="library"><button class="flat-button" id="folder" title="Ordner auswählen, dann FILL 16 drücken">FOLDER…</button><select id="fill-mode" aria-label="Art der Ordnerbefüllung"><option value="match">Match voices</option><option value="random">Random</option></select><button class="flat-button" id="fill-folder" title="Aus dem zuletzt gewählten Ordner ein neues Kit laden; belegte Pads werden ersetzt">FILL 16</button><button class="flat-button" id="cancel-folder" hidden>STOP</button></div><span class="library-info" id="folder-info">Kein Ordner gewählt</span><div class="voice-meta">',1)
 s=s.replace("drive:3,mix:.22,output:-3}","drive:3,mix:.22,output:-3,analog:.35}")
 s=s.replace("[['mix','Mix',0,1,.01],['output','Output',-24,0,.5]]","[['mix','Mix',0,1,.01],['output','Output',-24,0,.5],['analog','Analog',0,1,.01]]")
 s=s.replace("for(const key of ['mix','output'])","for(const key of ['mix','output','analog'])")
@@ -29,6 +29,15 @@ s=s.replace("$('#load').onclick=()=>$('#file').click();", "$('#load').onclick=()
 s=s.replace("source:sample(kinds[k],id>=8?1:0)","source:{data:new Float32Array(512),sr:44100,name:'Connecting …'}")
 bridge='''
 app.host=false;
+window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
+window.addEventListener('drop',e=>{
+ e.preventDefault();
+ const file=e.dataTransfer.files[0],pad=app.selected;
+ if(!file||file.size>20971520){status('Audio bis 20 MB auswählen');return}
+ const reader=new FileReader();
+ reader.onload=()=>Native.send({type:'drop',name:file.name,pad,audio:reader.result.split(',')[1]});
+ reader.readAsDataURL(file);
+});
 const nativeKeys=['depth','memory','decay','accent','drift','pitch','length','start','level','dna','mutationOn','perhit','muted'];
 Native.push=()=>Native.send({type:'state',state:{pads:pads.map(p=>Object.fromEntries([...nativeKeys.map(k=>[k,p[k]]),['slots',p.slots],['steps',p.steps]])),bpm:app.bpm,swing:app.swing,seed:app.seed,host:app.host,color:app.color}});
 $('#fill-mode').onchange=()=>Native.send({type:'folderMode',mode:$('#fill-mode').value});
@@ -53,7 +62,7 @@ s=s.replace('Native.applying=true;Native.ready=true;', 'Native.applying=true;Nat
 s=s.replace("app.selected=i;render();playPad(i);","app.selected=single?0:i;render();playPad(i);").replace("e.preventDefault();toggle();","e.preventDefault();if(single)playPad(0);else toggle();")
 s=s.replace("25,2000,5","25,10000,5")
 s=s.replace('</html>', '''<button onclick="location.href='/'" style="position:fixed;bottom:5px;right:10px;z-index:9999">← PLAY</button></html>''').replace('dvd.sample.grp','dvd.machine')
-s=s.replace("'Comb','Ratchet']","'Comb','Ratchet','Burn','Fold']")
+s=s.replace("'Comb','Ratchet']","'Comb','Ratchet','Burn','Fold','Scratch','Laser','Buffer','Skip','Rot','Melt','Bleed','Error','Seek','Ghost','Fragment','Spindle','Layer','Rewrite','Eject','12-bit']")
 import runpy
 runpy.run_path(str(root/'native/tools/hardware.py'))
 (root/'native/UI/index.html').write_text(s,encoding='utf8')

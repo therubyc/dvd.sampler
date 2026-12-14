@@ -1,0 +1,206 @@
+PASS native MIDI creates audio at specified sample offset
+PASS 16 native pads exposed
+PASS stable host parameters for pads, steps and globals
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS recipe produces finite native audio
+PASS parameter state round-trip
+PASS sample test writer
+PASS sample import
+PASS sample embedded in host state and restored
+PASS 909/BD 909 Tape Medium F 04.wav
+PASS SM/ONE SHOTS/KICKS/EG_Kick_01.wav
+PASS Miami/Miami_Chh1.wav
+PASS Miami/Miami_Ohh2.wav
+PASS Ace/Snare2.wav
+PASS KICKS/001.wav
+PASS Open Hi Hats/002.wav
+PASS Clap/003.wav
+PASS 909/Tom Hi 909 Clean 04.wav
+PASS Miami/Miami_Cow1.wav
+PASS 909/Ride 909 Clean.wav
+PASS Loops/Kick_125.wav
+PASS BASSES/EG_Bass_03_C.wav
+PASS Unsorted/001.wav
+PASS fixed velocity has continuous gain and decay variation at default depth
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS seed reset reproduces DNA sequence
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS DNA off removes per-hit variation
+PASS isolated folder fixture
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS sample fixture copy
+PASS name match fills all 16 pads without loops
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS matched voice lands on correct pad
+PASS random fills all 16 pads
+PASS random avoids duplicate file selection
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS filled kit samples survive state roundtrip
+PASS finite audio while background import completes
+PASS cancelled scan leaves pads intact and clears busy flag
+PASS sync waits for host even with audio
+PASS two silent bars at 123 BPM, 44.1 kHz, host loop wrap
+PASS reject oversize sync length
+PASS draw test directory
+PASS draw fixtures
+PASS random sample targets selected pad
+PASS one sample drawn
+PASS random draw includes nested loops, avoids repeat and preserves controls
+PASS native sequencer runs without editor
+PASS slice offset and independent stretch
+PASS filter isolated by pad
+PASS release stores the tape without autoplay
+PASS gesture stays at release position
+PASS dial automation preserved and replayed via MIDI
+PASS gesture restored and recalled via MIDI
+PASS MIDI live override
+PASS no Fill before last quarter of bar four
+PASS 3/4 host Fill ramp, negative depth and pad isolation
+PASS third slot receives modulation
+PASS Fill returns to base on bar boundary
+PASS Fill follows transport stop
+PASS Fill routes restored
+PASS 3/4 at 120 BPM captures exactly 72000 frames
+PASS post-master sample match from barline at offset 117, no extra delay
+PASS post mix print encodes WAV
+PASS print loads onto chosen pad
+PASS external drag file
+PASS four corner interpolation
+PASS printed one-shot restores all host-rate frames
+PASS snapshot persistence
+PASS signed XY assignments
+PASS legacy master levels
+PASS preview isolates original and neighbours
+PASS keep commits variation
+PASS bank persistence
+PASS 16 voices max drive, thermal response and peak ceiling
+PASS fatigue, recovery and tolerance
+Native processor checks passed

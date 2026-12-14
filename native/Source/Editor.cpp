@@ -14,10 +14,14 @@ public:
  const char* src=DVD_SINGLE?BinaryData::sampler_html:BinaryData::machine_html;
  std::vector<std::byte> bytes(size);std::memcpy(bytes.data(),src,size);
  return juce::WebBrowserComponent::Resource{std::move(bytes),"text/html"};}
- if(path=="/advanced"){std::vector<std::byte>data(static_cast<size_t>(BinaryData::index_htmlSize));std::memcpy(data.data(),BinaryData::index_html,size_t(BinaryData::index_htmlSize));return juce::WebBrowserComponent::Resource{std::move(data),"text/html"};}return std::nullopt;}).withEventListener("mdCommand",[this](juce::var data){ready=true;processor.command(data);});
+ if(path=="/advanced"){std::vector<std::byte>data(static_cast<size_t>(BinaryData::index_htmlSize));std::memcpy(data.data(),BinaryData::index_html,size_t(BinaryData::index_htmlSize));return juce::WebBrowserComponent::Resource{std::move(data),"text/html"};}return std::nullopt;}).withEventListener("mdCommand",[this](juce::var data){ready=true;
+ if(data["type"].toString()=="dragPrint"){
+   auto file=processor.makeDragFile();
+   if(file.existsAsFile())juce::DragAndDropContainer::performExternalDragDropOfFiles({file.getFullPathName()},false,this);
+ }else processor.command(data);});
  if(juce::WebBrowserComponent::areOptionsSupported(options)){browser=std::make_unique<Browser>(options);addAndMakeVisible(*browser);browser->goToURL(juce::WebBrowserComponent::getResourceProviderRoot());}else{fallback.setText("Machine DNA: Microsoft Edge WebView2 Runtime fehlt.\nAudio und MIDI funktionieren auch ohne Editor.",juce::dontSendNotification);fallback.setJustificationType(juce::Justification::centred);addAndMakeVisible(fallback);}resized();startTimerHz(8);
  }
- ~MachineDNAEditor()override{processor.preview.store(false);}
+ ~MachineDNAEditor()override{processor.preview.store(false);processor.enqueue({12,0,0});for(int i=0;i<(DVD_SINGLE?1:16);++i)if(processor.engine.motion[i].writing.load())processor.enqueue({5,i,0});}
  void resized()override{if(browser)browser->setBounds(getLocalBounds());fallback.setBounds(getLocalBounds());}
  void timerCallback()override{if(browser&&ready)browser->emitEventIfBrowserIsVisible("mdState",processor.snapshot());}
 };

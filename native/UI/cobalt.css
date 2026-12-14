@@ -1,0 +1,67 @@
+/* Cobalt study. One grid unit = 4 px. */
+:root{--ink:#131c42;--cobalt:#172fa6;--panel:#e7e7e2;--white:#fafaf5;--light:#bfc7de;--accent:#ed5926;--edge:#747e9a}
+body{background:#a6abc0;color:var(--ink);font:14px Consolas,monospace;--line:#8c91a6;--red:var(--cobalt)}
+main{background:var(--panel);box-shadow:inset 2px 2px white,inset -3px -4px #888fa5,0 0 0 2px var(--ink);border-radius:8px;border:0;padding:0 22px 13px;overflow:hidden}
+header{margin:0 -22px 14px;padding:0 22px;height:62px;background:var(--cobalt);color:white;border-bottom:2px solid var(--ink)}
+h1{font:900 32px Arial;letter-spacing:-2px}header:before,header:after,footer:before,footer:after{display:none}
+header small{color:white;letter-spacing:1px}.vents{background:repeating-linear-gradient(90deg,white 0 2px,transparent 2px 6px);height:19px;width:62px;opacity:.7}.disc{border-radius:50%;box-shadow:3px 2px var(--ink)}
+small,.muted,output,footer,#phase,#padinfo{color:var(--ink);font:13px Consolas,monospace}
+b{font:700 14px Consolas;letter-spacing:1px}
+button,select,nav button,nav button.on,button.on,.slot button,#bank button,#bank button.on{
+ font:700 13px Consolas,monospace;letter-spacing:.25px;text-transform:uppercase;
+ color:var(--ink);background:var(--panel);border:1.6px solid var(--ink);border-radius:3px;box-shadow:none;padding:7px 11px}
+button:hover,select:hover{filter:none;background:#fff}button:active{transform:translate(1px,2px)}
+nav{gap:0;box-shadow:none;background:none;border:0;padding:0;border-radius:0}
+nav button,nav button.on{border-radius:0;padding:6px 10px}nav button+button{border-left:0}
+button.on,nav button.on,#bank button.on,#load,#draw,#play{background:var(--cobalt);color:white}
+header button,header #load,header #draw{background:none;color:white;border:1px solid white;padding:7px 14px}header button:hover,header #draw:hover{background:#fff;color:var(--cobalt)}
+header #load{background:var(--white);color:var(--cobalt)}header #draw{background:var(--accent);border-color:#ffb089}
+#fillbar,#engine,#bank,.slot,#zoneEdit{background:transparent;box-shadow:none;border:0;border-radius:0}
+#fillbar{padding:0 0 13px;margin:0 0 12px;border-bottom:2px solid;gap:14px;font:14px Consolas}
+#fillbar input,#curve{background:var(--ink);color:white;border-radius:2px}
+#curve{height:33px}#fillbar button,#fillbar select{height:34px}
+#fillbar button.on,#rec{background:var(--accent)}input{accent-color:var(--cobalt)}
+article{gap:16px 21px}.machine article{grid-template-columns:33% 1fr 33%}
+.row{height:34px}#fileName{font:700 14px Consolas}#view button{padding:6px 9px}
+.glass,.screen{border:2px solid var(--ink);border-radius:2px;background:#111b43;box-shadow:none}
+#wave{margin:10px 0;height:185px}.machine #wave{height:214px}
+#engine{padding:10px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#bank,.machine #bank{padding:0;margin:10px 3px 12px 0;gap:10px}
+#bank button,#bank button.on,#pads button,#takes button{
+ padding:12px 0 2px;height:75px;border-radius:4px;
+ background:var(--white);border:2px solid var(--ink);
+ box-shadow:inset 2px 2px white,inset -2px -3px #c7c9cb,2px 3px var(--ink)}
+#bank button.on,#pads button.on,#takes button.on{background:var(--cobalt);box-shadow:inset 2px 2px #6278e2,inset -2px -3px #112379,2px 3px var(--ink);color:white}
+#bank button:hover,#pads button:hover,#takes button:hover{border-color:var(--cobalt);box-shadow:2px 3px var(--cobalt)}
+#bank svg{height:34px;shape-rendering:crispEdges}#bank small{font-size:11px}#bank button:before{border-radius:0;height:6px;width:12px}#bank button.on:before{background:#ff8548;box-shadow:none}
+#kit{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:7px}#kit button,#kit select{padding:7px 2px}#draw{letter-spacing:.4px}
+#pads button,#takes button{height:34px;padding:0;color:var(--ink)}#pads button{height:46px}#takes button.saved{border-bottom-color:var(--accent)}
+.genebox,.chars,.machine .morph,.keysbox{border-top:2px solid var(--ink);padding-top:9px}
+#dna{padding:12px 0;margin:11px 0 17px}#dna>div{border-color:#6775a2}#dna svg{shape-rendering:crispEdges}
+.dial,#genes .dial,.mini .dial{background:radial-gradient(circle at 43% 35%,#fff 0 42%,#eee 43% 60%,#c2c6d0 61% 67%,#fff 68%);border:2px solid var(--ink);box-shadow:1px 2px #a5abc0,2px 3px var(--ink),3px 5px var(--ink);isolation:isolate}
+.dial:before{background:repeating-conic-gradient(from -135deg,var(--ink) 0deg 2deg,transparent 2deg 13.5deg);inset:-9px}
+.dial:after{content:'';position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(var(--ink) .8px,transparent 1px) 0 0/3px 3px;mask:radial-gradient(circle at 32% 28%,transparent 50%,black 52%);opacity:.7}
+.dial i:before{background:var(--c);box-shadow:0 0 0 1px var(--ink);border-radius:1px;width:17%;height:26%;top:6%}
+.knob strong,.machine .knob strong{font:700 13px Consolas;letter-spacing:0;margin-top:3px}
+#slots{margin-top:11px;gap:10px}.slot{padding:3px 0 8px;border-bottom:1px solid var(--line);gap:10px}
+.slot button{height:54px;padding:0;background:var(--cobalt);color:white}.slot.off button{background:transparent;color:var(--ink)}
+.slot button:before,.off button:before{border-radius:0;background:var(--c);box-shadow:none}.off button:before{background:#afb2bf}
+.slot .screen{height:54px}.slot .screen select{color:var(--c);font-size:13px;border:none}.slot .scope{width:37%}.off .screen{opacity:.82}
+.mini small,#slots .mini small{color:var(--ink);font-size:12px}.mini .dial{margin-bottom:7px}
+#zones button{color:white}#zones button small{color:white}#zoneEdit{color:var(--ink)}input[type=range]{background:var(--ink);box-shadow:none}
+input[type=range]::-webkit-slider-thumb{border:1px solid var(--ink);background:var(--cobalt);box-shadow:1px 1px var(--ink);border-radius:0}
+footer{padding-top:12px;margin-top:12px;border-top:1px solid var(--ink)}
+#msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+#xybox{position:relative;margin:10px 0 5px;height:244px}.machine #xybox{height:180px}
+#xy,.machine #xy{height:100%;margin:0;background:transparent;border:0}
+#xybox button{position:absolute;background:transparent;border:0;width:26%;height:32%;padding:0;color:var(--ink);font-size:12px;box-shadow:none}
+#xybox button:hover{color:var(--accent)}
+#xybox button:nth-child(2){left:0;top:0;text-align:left;padding-left:9px}
+#xybox button:nth-child(3){right:0;top:0;text-align:right;padding-right:9px}
+#xybox button:nth-child(4){left:0;bottom:0;text-align:left;padding-left:9px}
+#xybox button:nth-child(5){right:0;bottom:0;text-align:right;padding-right:9px}
+#xybox button.active{color:white}
+#xybox button:focus-visible{outline:2px solid var(--accent)}
+#dnaSwitch{margin-left:auto}
+#takes{margin-right:3px}
+

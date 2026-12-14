@@ -1,0 +1,97 @@
+body{background:#bec1c8;--panel:#eaeae6;--ink:#172448;--cobalt:#1836ae;--line:#b3b8c5}
+main{width:1236px;max-width:none;box-shadow:none;border-radius:4px;padding:0 24px 12px}
+header{margin:0 -24px 17px;padding:0 24px;background:var(--panel);color:var(--cobalt);height:70px;border-bottom:2px solid var(--ink);gap:10px}
+h1{font-size:30px;letter-spacing:-1.6px}
+header small{color:inherit}.disc{box-shadow:none;background:radial-gradient(circle,#eaeae6 0 15%,var(--cobalt) 16% 23%,transparent 24% 45%,var(--cobalt) 46% 52%,transparent 53%),conic-gradient(var(--cobalt) 10%,transparent 10% 66%,var(--cobalt) 66% 80%,transparent 80%)}
+header button,header #load,header #draw,#pages button,#pages button.on{color:var(--ink);border:1.6px solid var(--ink);background:none;border-radius:3px;padding:9px 14px}
+#pages{margin-left:24px;margin-right:auto}
+#pages button,#pages button.on{border-radius:0;padding:9px 19px}
+#pages button+button{border-left:0}
+#pages button.on,header #draw,header button:hover,header #load:hover,header #draw:hover,#printer #armPrint.on{background:var(--cobalt);color:white;border-color:var(--cobalt)}
+#pages button.on:hover{color:white}
+header #draw{background:transparent;color:var(--cobalt);border-color:var(--cobalt)}
+#fillbar,#printer{height:56px;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--ink)}
+#printer{display:flex;align-items:center;gap:14px}#printTime{min-width:170px}#printWave{height:36px;width:280px;flex:1;background:#d8dce6}
+#dragPrint{cursor:grab}button:disabled{opacity:.42;cursor:default}
+#surface{display:none}
+article{gap:20px 24px}
+.machine article{grid-template-columns:32% 1fr 33%}
+.sampler article{grid-template-columns:1.92fr 1fr}
+#bank button,#bank button.on,#pads button,#takes button,#pads button.on,#takes button.on{border-radius:2px;box-shadow:none;border:1.6px solid var(--ink);background:transparent}
+#bank button.on,#pads button.on,#takes button.playing{background:var(--cobalt);color:white}
+#takes button.saved{border-bottom:4px solid var(--cobalt)}
+#takes button.on:not(.playing){color:var(--cobalt);background:#c9d2ec}
+#bank button:hover,#pads button:hover,#takes button:hover{box-shadow:none;background:#d1d8ed;color:var(--ink)}
+#bank button:before,#bank button.on:before{display:none}
+#bank small{top:6px;left:8px;right:auto;opacity:.76}
+#bank svg{height:32px}
+#bank,.machine #bank{gap:7px;margin-right:0}
+#bank button,#bank button.on{height:78px}
+#engine{border:0}
+#engine .knob+.knob,#genes .knob+.knob{border:0}
+#engine .knob:nth-child(4){border-left:1px solid var(--line)}
+.dial,#genes .dial,.mini .dial{background:var(--panel);box-shadow:0 2px var(--ink)}
+.dial i:before{background:var(--cobalt);box-shadow:none;top:0;width:10%;height:34%}
+.dial:before{inset:-8px;background:repeating-conic-gradient(from -135deg,var(--ink) 0deg 1.5deg,transparent 1.5deg 27deg)}
+.dial:after{opacity:.28;mask:radial-gradient(circle at 30% 20%,transparent 60%,black 61%)}
+.mapped .dial:after{opacity:1;mask:radial-gradient(closest-side,transparent 87%,black 89%)}
+#dna,.slot .screen,.slot.off .screen{background:none;border:0;box-shadow:none;opacity:1}
+#dna{padding:9px 0;margin:6px 0 14px}
+#dna>div{color:var(--cobalt)!important;border:0}
+#dna svg{height:62px}#dna span{color:var(--ink)}
+#slots .slot{border:0;padding:3px 0 8px;grid-template-columns:32px minmax(0,1fr) 68px 68px}
+#slots .slot+.slot{border-top:1px solid var(--line);padding-top:10px}
+.slot button,.slot.off button{height:32px;border:1px solid var(--cobalt);border-radius:2px}
+.slot button:before{display:none}
+.slot .screen select{color:var(--ink);font-size:14px;background:none}.slot option{background:white;color:var(--ink)}
+.slot .scope canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+.slot .screen{gap:8px}
+.slot.off .screen{opacity:.6}
+#slots{margin-top:11px;gap:7px}
+#slots .mini small{font-size:12px}
+#slots .mini .dial{width:35px}
+#xybox,.machine #xybox{height:182px;margin-top:12px}
+.sampler #xybox{height:256px}
+#expand{padding:0 2px;font:bold 14px Consolas;letter-spacing:1px;color:var(--cobalt);border:none}
+#motion{font-size:12px}#writeKnobs{padding:5px 8px;margin-left:auto}
+#takes{margin-right:0}
+#bankbox,.genebox,.chars,.machine .morph,.keysbox{border-top:1.5px solid var(--ink);padding-top:12px}
+#zones button small{color:white}
+main.focus article{display:grid;grid-template-columns:52% 1fr;grid-template-areas:'m e' 'm g' 'm c';gap:18px 36px}
+.focus .morph{border:0;padding:0}
+.focus #surface{display:block;margin-top:15px}
+.focus #xybox{height:470px;margin:15px 0}
+.focus #xybox button{font-size:16px}
+.focus .bankbox,.focus .sound,.focus .keysbox{display:none}
+.focus #takes button{height:41px}
+#scenes{display:flex;gap:8px;margin:10px 0}
+#scenes button{flex:1}
+#scenes button.stored{background:var(--cobalt);color:white}
+#hint{font-size:13px}
+.focus .slot .screen{padding:0 20px}
+.focus #slots .slot{grid-template-columns:42px minmax(0,1fr) 94px 94px;padding:10px 0}
+.focus #slots .mini .dial{width:42px}
+.focus #slots .scope{width:42%}
+.focus #dna svg{height:68px}
+.focus #engine{padding-top:24px}
+#fillbar button.on{background:var(--cobalt)}
+#fillbar #curve{background:var(--ink)}
+footer{margin-top:18px;border-top:1px solid var(--line)}
+
+#wave{background:transparent;border:1.6px solid var(--ink)}
+#fillbar{gap:9px}
+#fillbar select,#fillbar button{padding:5px 8px}
+#source{color:var(--cobalt)}
+#writeKnobs.on,#armPrint.on{color:white;background:#bc3822}
+#takes button.playing{color:white;background:var(--cobalt)}
+#takes button.playing:before{content:'▶ ';font-size:10px}
+#takes button.saved:not(.playing):before{content:'▪ ';font-size:11px}
+#dna .dial i:before,#genes .dial i:before{filter:none}
+#motion{white-space:nowrap}
+#xybox button{width:20%;height:28%}
+#view button,#modes button{padding:6px 8px}
+#vintage{max-width:112px}
+
+.autoDial{display:none}.focus .autoDial{display:block}
+.automated .dial{outline:2px solid #1636a8;outline-offset:3px}
+#xybox button.active{color:#fff}

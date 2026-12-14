@@ -6,29 +6,57 @@ static void require(bool ok,const char*text){if(!ok)throw std::runtime_error(tex
 int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI init;try{
  MachineDNAProcessor p;p.setPlayConfigDetails(0,2,48000,256);p.prepareToPlay(48000,256);juce::AudioBuffer<float>out(2,256);juce::MidiBuffer midi;midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(110)),32);p.processBlock(out,midi);double energy=0;for(int i=0;i<256;++i){if(!std::isfinite(out.getSample(0,i)))throw std::runtime_error("audio NaN");energy+=std::abs(out.getSample(0,i));if(i<32&&out.getSample(0,i)!=0)throw std::runtime_error("MIDI sample offset");}require(energy>.01,"native MIDI creates audio at specified sample offset");
  const auto snap=p.snapshot();require(snap["pads"].size()==16,"16 native pads exposed");require(p.getParameters().size()==16*(MachineDNAProcessor::PN+16)+MachineDNAProcessor::GN,"stable host parameters for pads, steps and globals");
- for(int recipe=1;recipe<=10;++recipe){MachineDNAProcessor f;f.prepareToPlay(44100,256);f.setParam("p0_recipeA",float(recipe));f.setParam("p0_intensityA",.8f);f.setParam("p0_characterA",.37f);double sum=0;for(int block=0;block<15;++block){midi.clear();if(block==0)midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(120)),0);f.processBlock(out,midi);for(int i=0;i<256;++i){auto x=out.getSample(0,i);if(!std::isfinite(x)||std::abs(x)>=1)throw std::runtime_error("invalid recipe audio");sum+=std::abs(x);}}require(sum>.01,"recipe produces finite native audio");}
+ for(int recipe=1;recipe<=28;++recipe){MachineDNAProcessor f;f.prepareToPlay(44100,256);f.setParam("p0_recipeA",float(recipe));f.setParam("p0_intensityA",.8f);f.setParam("p0_characterA",.37f);double sum=0;for(int block=0;block<15;++block){midi.clear();if(block==0)midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(120)),0);f.processBlock(out,midi);for(int i=0;i<256;++i){auto x=out.getSample(0,i);if(!std::isfinite(x)||std::abs(x)>=1)throw std::runtime_error("invalid recipe audio");sum+=std::abs(x);}}require(sum>.01,"recipe produces finite native audio");}
  p.setParam("p0_depth",.73f);p.setParam("p0_memory",720);juce::MemoryBlock state;p.getStateInformation(state);MachineDNAProcessor restored;restored.setStateInformation(state.getData(),int(state.getSize()));require(std::abs(restored.pv[0][MachineDNAProcessor::Depth]->load()-.73f)<.002f&&restored.pv[0][MachineDNAProcessor::Memory]->load()==720,"parameter state round-trip");
  const auto wave=juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("MachineDNA-check.wav");{juce::WavAudioFormat fmt;std::unique_ptr<juce::AudioFormatWriter>w(fmt.createWriterFor(wave.createOutputStream().release(),44100,1,16,{},0));require(bool(w),"sample test writer");juce::AudioBuffer<float>b(1,4410);for(int i=0;i<4410;++i)b.setSample(0,i,.3f*std::sin(float(i)*.07f));w->writeFromAudioSampleBuffer(b,0,4410);}
- require(p.loadSample(4,wave),"sample import");p.getStateInformation(state);restored.setStateInformation(state.getData(),int(state.getSize()));require(restored.engine.source[4].load()->data.size()==4410,"sample embedded in host state and restored");check040(wave,argc,argv);wave.deleteFile();
+ require(p.loadSample(4,wave),"sample import");p.getStateInformation(state);restored.setStateInformation(state.getData(),int(state.getSize()));require(restored.engine.source[4].load()->data.size()==4410,"sample embedded in host state and restored");check040(wave,argc,argv);
+ {
+    PrintBuffer take;
+    take.arm(44100,2);
+    for(int k=0;k<100;++k)take.push(1);
+    require(take.state==PrintBuffer::Armed&&take.pos==0,"sync waits for host even with audio");
+    double step=123./(60*4*44100);
+    for(int i=0;i<180000;++i)take.push(0,true,std::fmod(i*step,1.),step);
+    require(take.state==PrintBuffer::Ready&&take.samples==std::lround(2/step),"two silent bars at 123 BPM, 44.1 kHz, host loop wrap");
+    take.arm(48000,4);take.push(1,true,0,1./144000);
+    require(take.issue==2&&take.state==PrintBuffer::Empty,"reject oversize sync length");
+ }
+ {
+    auto root=wave.getParentDirectory().getNonexistentChildFile("dvd-draw","",false);
+    auto sub=root.getChildFile("Loops");require(sub.createDirectory().wasOk(),"draw test directory");
+    auto a=root.getChildFile("One.wav"),b=sub.getChildFile("Two.wav");
+    require(wave.copyFileTo(a)&&wave.copyFileTo(b),"draw fixtures");
+    auto other=p.engine.source[1].load();
+    require(p.fillFolder(root,true,1,true,2)==1&&p.engine.source[2].load()->saved.size()>0&&p.engine.source[1].load()==other,"random sample targets selected pad");
+    require(p.fillFolder(root,true,1,true)==1,"one sample drawn");
+    auto first=p.lastDraw;
+    require(p.fillFolder(root,true,1,true)==1&&p.lastDraw!=first&&p.engine.source[1].load()==other&&p.pv[0][MachineDNAProcessor::Depth]->load()>.72f,"random draw includes nested loops, avoids repeat and preserves controls");
+    a.deleteFile();b.deleteFile();sub.deleteFile();root.deleteFile();
+ }
+ wave.deleteFile();
  p.setParam("play",1);double peak=0;uint64_t notesBefore=p.engine.triggers.load();for(int n=0;n<800;++n){midi.clear();p.processBlock(out,midi);for(int i=0;i<256;++i)peak=std::max(peak,double(std::abs(out.getSample(0,i))));}require(p.engine.triggers.load()>notesBefore+10&&peak>.01&&peak<1,"native sequencer runs without editor");
  MachineDNAProcessor instrument;
  instrument.prepareToPlay(48000,256);
  instrument.setParam("p0_slices",4);instrument.setParam("p0_warp",2);
  instrument.setParam("p0_base",.2f);instrument.setParam("p0_width",.35f);
- instrument.enqueue({4,0,2});
+ instrument.enqueue({4,0,2|(1<<4)});
  for(int j=0;j<40;++j){
-    instrument.setParam("p0_x",j/40.f);midi.clear();
+    instrument.setParam("p0_rate",.5f+j*.02f);instrument.setParam("p0_x",j/40.f);midi.clear();
     if(j==0)midi.addEvent(juce::MidiMessage::noteOn(1,73,juce::uint8(110)),0);
     instrument.processBlock(out,midi);
  }
  require(instrument.engine.voices[0].first>8000 && instrument.engine.voices[0].travel<7000,"slice offset and independent stretch");
  require(instrument.engine.filters[0].high&&!instrument.engine.filters[1].high,"filter isolated by pad");
  instrument.enqueue({5,0,0});instrument.processBlock(out,midi);
+ require(instrument.engine.motion[0].active==0&&!instrument.engine.motion[0].record,"release stores the tape without autoplay");
+ for(int k=0;k<30;k++){midi.clear();instrument.processBlock(out,midi);}
+ require(std::abs(instrument.engine.motion[0].x-.975f)<.002f,"gesture stays at release position");
  instrument.getStateInformation(state);restored.setStateInformation(state.getData(),int(state.getSize()));
  restored.prepareToPlay(48000,256);midi.clear();
  midi.addEvent(juce::MidiMessage::noteOn(1,61,juce::uint8(90)),0);
  restored.processBlock(out,midi);
  auto& motion=restored.engine.motion[0];
+ require(motion.tapes[1].mask.load()==1&&restored.engine.cfg.pad[0].ctl.rate<.9f,"dial automation preserved and replayed via MIDI");
  require(motion.active==2&&motion.tapes[1].length.load()>10&&motion.tapes[1].points[2]!=motion.tapes[1].points[8],"gesture restored and recalled via MIDI");
  midi.addEvent(juce::MidiMessage::noteOn(1,68,juce::uint8(100)),0);restored.processBlock(out,midi);
  require(!motion.active,"MIDI live override");
@@ -39,7 +67,7 @@ int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI init;try{
      PositionInfo pos;pos.setPpqPosition(ppq);pos.setBpm(120.);pos.setIsPlaying(play);pos.setTimeSignature(TimeSignature{3,4});return pos;}
  } timeline;
  instrument.setPlayHead(&timeline);
- instrument.setParam("FillOn",1);instrument.setParam("Every",4);instrument.setParam("Span",2);
+ instrument.setParam("p0_rate",1);instrument.setParam("FillOn",1);instrument.setParam("Every",4);instrument.setParam("Span",2);
  instrument.setParam("p0_F0",-.4f);instrument.setParam("p0_F16",.55f);
  instrument.setParam("p0_OnC",1);instrument.setParam("p0_RecipeC",11);
  auto pump=[&](double pos){timeline.ppq=pos;midi.clear();instrument.processBlock(out,midi);};
@@ -50,7 +78,68 @@ int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI init;try{
  timeline.play=false;pump(11.625);require(!instrument.fillValue.load(),"Fill follows transport stop");
  instrument.getStateInformation(state);restored.setStateInformation(state.getData(),int(state.getSize()));
  require(std::abs(restored.pv[0][MachineDNAProcessor::F0]->load()+.4f)<.001f&&restored.gv[MachineDNAProcessor::FillOn]->load()==1,"Fill routes restored");
+ // Position the barline inside a block. Silence before the first note is intentional.
+ timeline.play=true;
+ instrument.enqueue({9,1,0});
+ int start=117;
+ std::vector<float> rendered;
+ for(int k=0;k<284;++k){
+    timeline.ppq=3.+(k*256.-start)/24000.;
+    midi.clear();
+    if(k==3)midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(123)),23);
+    instrument.processBlock(out,midi);
+    rendered.insert(rendered.end(),out.getReadPointer(0),out.getReadPointer(0)+256);
+ }
+ require(instrument.print.state==PrintBuffer::Ready&&instrument.print.samples==72000,"3/4 at 120 BPM captures exactly 72000 frames");
+ require(std::equal(instrument.print.audio.begin(),instrument.print.audio.begin()+72000,rendered.begin()+start)
+         &&out.getNumSamples()==256&&instrument.getLatencySamples()==0,"post-master sample match from barline at offset 117, no extra delay");
  instrument.setPlayHead(nullptr);
+ }
+ {
+    midi.clear();instrument.enqueue({9,0,0});instrument.processBlock(out,midi);
+    midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(103)),4);
+    for(int k=0;k<34;k++){instrument.processBlock(out,midi);midi.clear();}
+    instrument.enqueue({10,0,0});instrument.processBlock(out,midi);
+    juce::MemoryBlock wav;require(instrument.print.wav(wav)&&wav.getSize()>1024&&std::memcmp(wav.getData(),"RIFF",4)==0,"post mix print encodes WAV");
+    instrument.printAction("load",3);
+    require(instrument.engine.source[3].load()->printed,"print loads onto chosen pad");
+    auto drag=instrument.makeDragFile();require(drag.getSize()==int64_t(wav.getSize()),"external drag file");drag.deleteFile();
+    auto& mo=instrument.engine.motion[0];
+    for(int i=0;i<4;i++){mo.corners[i].value[0].store(i*.5f+.5f);mo.corners[i].valid.store(true);}
+    mo.blend.store(true);mo.x=mo.y=.5f;require(std::abs(mo.map(0,1)-1.25f)<.001f,"four corner interpolation");
+    instrument.getStateInformation(state);restored.setStateInformation(state.getData(),int(state.getSize()));
+    require(restored.engine.source[3].load()->printed && restored.engine.source[3].load()->rate==48000 && restored.engine.source[3].load()->data.size()==size_t(instrument.print.samples.load()),"printed one-shot restores all host-rate frames");
+    require(restored.engine.motion[0].blend.load()&&restored.engine.motion[0].corners[3].value[0].load()==2.f,"snapshot persistence");
+    mo.blend.store(false);instrument.setParam("p0_Mx0",.5f);instrument.setParam("p0_My4",-.5f);
+    instrument.setParam("p0_x",1);instrument.setParam("p0_y",1);midi.clear();
+    for(int k=0;k<20;k++)instrument.processBlock(out,midi);
+    require(instrument.engine.cfg.pad[0].ctl.rate>1.8f&&instrument.engine.cfg.pad[0].ctl.width<.01f,"signed XY assignments");
+ }
+ {
+    auto ptr=std::make_unique<MachineDNAProcessor>();auto& test=*ptr;
+    auto legacy=test.parameters.copyState();
+    for(auto key:{"machineOn","masterDrive","masterGain"})legacy.removeChild(legacy.getChildWithProperty("id",key),nullptr);
+    juce::MemoryBlock old;juce::AudioProcessor::copyXmlToBinary(*legacy.createXml(),old);
+    test.setStateInformation(old.getData(),int(old.getSize()));
+    require(test.gv[test.MasterGain]->load()==0&&test.gv[test.MasterDrive]->load()==0&&test.gv[test.MachineOn]->load()==0,"legacy master levels");
+    test.prepareToPlay(48000,256);midi.clear();test.processBlock(out,midi);
+    auto audition=juce::JSON::parse(R"({"type":"mutate","action":"listen","pad":0,"velocity":112,"patch":{"rate":1.5,"recipeA":16}})");
+    test.command(audition);test.processBlock(out,midi);
+    require(test.engine.cfg.pad[0].ctl.rate==1.5f&&test.pv[0][test.Rate]->load()==1&&test.engine.cfg.pad[1].ctl.rate==1,"preview isolates original and neighbours");
+    audition.getDynamicObject()->setProperty("action","keep");test.command(audition);test.processBlock(out,midi);
+    require(test.pv[0][test.Rate]->load()==1.5f&&test.auditionPad<0,"keep commits variation");
+    test.banks[0]="stored";test.getStateInformation(state);restored.setStateInformation(state.getData(),int(state.getSize()));
+    require(restored.banks[0]=="stored","bank persistence");
+    test.setParam("machineOn",1);test.setParam("masterGain",18);test.setParam("masterDrive",18);
+    float loud=0;
+    for(int k=0;k<200;++k){
+       midi.clear();if(k%12==0)for(int j=0;j<16;++j)midi.addEvent(juce::MidiMessage::noteOn(1,36+j,juce::uint8(127)),0);
+       test.processBlock(out,midi);for(int j=0;j<256;j++){float x=out.getSample(0,j);if(!std::isfinite(x))throw std::runtime_error("invalid master");loud=std::max(loud,std::abs(x));}
+    }
+    require(test.temperature.load()>0&&test.stress.load()>0&&loud>.8f&&loud<.971f,"16 voices max drive, thermal response and peak ceiling");
+    md::MachineControls settings{true,1,1,1,1,1,1,1};md::Circuit circuit;circuit.reset(48000);
+    md::Hit first,second,after; circuit.strike(settings,0,0,1,4287,first);circuit.strike(settings,0,.03,1,4287,second);circuit.strike(settings,0,10,1,4287,after);
+    require(second.gain<first.gain&&std::abs(after.gain-first.gain)<.001f&&first.cents!=0,"fatigue, recovery and tolerance");
  }
  std::cout<<"Native processor checks passed\n";return 0;
  }catch(const std::exception&e){std::cerr<<"FAIL "<<e.what()<<"\n";return 1;}}

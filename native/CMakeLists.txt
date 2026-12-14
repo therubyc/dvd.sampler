@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(MachineDNA VERSION 0.6.0 LANGUAGES C CXX)
+project(MachineDNA VERSION 1.2.0 LANGUAGES C CXX)
 set(MACHINE_DNA_JUCE_PATH "" CACHE PATH "Local JUCE 8.0.12 source checkout")
 if(MACHINE_DNA_JUCE_PATH)
  add_subdirectory("${MACHINE_DNA_JUCE_PATH}" JUCE)
@@ -40,4 +40,3 @@ if(MACHINE_DNA_TESTS)
  target_compile_definitions(MachineDNAProbe PRIVATE JUCE_PLUGINHOST_VST3=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
  target_link_libraries(MachineDNAProbe PRIVATE juce::juce_audio_utils)
 endif()
-

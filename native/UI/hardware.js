@@ -32,12 +32,12 @@ const mainKnobs=['rate','warp','start','base','width','q','depth','memory','deca
 const scale=[1,1,100,1,1,1,100,1,100,100,100];
 const slotKeys=[['recipeA','characterA','intensityA','OnA'],['recipeB','characterB','intensityB','OnB'],['RecipeC','CharC','MixC','OnC']];
 const routes=[...document.querySelectorAll('#engine .knob'),...document.querySelectorAll('#genes .knob'),...document.querySelectorAll('#slots .knob')];
-for(const v of [solo,...kit]){v.amount=routes.map(()=>0);v.per=false;v.zoned=false;v.custom=false;v.savedLengths=[];v.takes[0]=[]}
+for(const v of [solo,...kit]){v.amount=routes.map(()=>0);v.mx=[...v.amount];v.my=[...v.amount];v.grit=0;v.per=false;v.zoned=false;v.custom=false;v.savedLengths=[];v.takes[0]=[]}
 function values(){
  let o={reverse:+p.rev,dna:+p.dna,mutationOn:+!p.bypass,perhit:+p.per,Kind:p.mode,Lo:p.lo,Hi:p.hi,Zones:+p.zoned,slices:p.mode===1?p.cuts.length-1:1,Custom:+p.custom};
  mainKnobs.forEach((key,i)=>o[key]=p.values[i]/scale[i]);
  slotKeys.forEach((keys,i)=>keys.forEach((key,j)=>o[key]=p.slots[i][j]/(j===1||j===2?100:1)));
- p.amount.forEach((a,i)=>o['F'+i]=a);
+ p.amount.forEach((a,i)=>{o['F'+i]=a;o['Mx'+i]=p.mx[i];o['My'+i]=p.my[i]});o.grit=p.grit;
  p.bounds.slice(1,4).forEach((n,i)=>o['Split'+(i+1)]=n);
  p.zones.flat().forEach((n,i)=>o['Z'+i]=n/(i%4?100:1));
  if(p.custom)p.cuts.slice(1,-1).forEach((n,i)=>o['Cut'+i]=n);
@@ -50,7 +50,8 @@ function flush(){
  if(changed)p.pending={until:lockUntil,values:next};previous={voice:p,...next};
 }
 function globalSet(key,value){send('global',{key,value});lockUntil=performance.now()+220}
-function arm(){globalSet('FillOn',1);$('#enable').classList.add('on')}
+let sourceKey='amount';
+function arm(){if(sourceKey!=='amount')return;globalSet('FillOn',1);$('#enable').classList.add('on')}
 $('#enable').onclick=e=>globalSet('FillOn',+!e.target.classList.contains('on'));
 $('#every').onchange=e=>globalSet('Every',cl(Math.round(+e.target.value),1,32));
 $('#span').onchange=e=>globalSet('Span',e.target.selectedIndex);
@@ -64,18 +65,18 @@ function assign(v){assigning=v;$('#assign').classList.toggle('on',v);document.bo
 $('#assign').onclick=()=>assign(!assigning);
 $('#assign').ondragstart=e=>{e.dataTransfer.setData('text/plain','dvd.fill');assign(true)};
 $('#assign').ondragend=()=>assign(false);
-$('#clear').onclick=()=>{p.amount.fill(0);decorate();flush()};
+$('#clear').onclick=()=>{p[sourceKey].fill(0);decorate();flush()};
 function decorate(){
  $('#per').checked=p.per;$('#velOn').classList.toggle('on',p.zoned);$('#velOn').textContent=p.zoned?'VEL ON':'VEL OFF';
  routes.forEach((k,i)=>{
- const n=Math.round(p.amount[i]*100);k.dataset.mod=n?(n>0?'+':'')+n+'%':'';
+ const n=Math.round(p[sourceKey][i]*100);k.dataset.mod=n?(n>0?'+':'')+n+'%':'';
  k.classList.toggle('mapped',!!n);k.style.setProperty('--arc',Math.abs(n)*2.7+'deg');
  k.style.setProperty('--dir',n<0?'-1':'1');
- k.title='Fill '+k.dataset.mod+' · Alt + drag to adjust · Right-click to remove';
+ k.title=({amount:'Fill ',mx:'Morph X ',my:'Morph Y '})[sourceKey]+k.dataset.mod+' · Alt + drag to adjust · Right-click to remove';
  });
 }
 routes.forEach((k,i)=>{
- function set(n){p.amount[i]=cl(Math.round(n*100)/100,-1,1);decorate();flush()}
+ function set(n){p[sourceKey][i]=cl(Math.round(n*100)/100,-1,1);decorate();flush()}
  k.ondragover=e=>{e.preventDefault();e.stopPropagation()};
  k.ondrop=e=>{e.preventDefault();e.stopPropagation();if(e.dataTransfer.getData('text/plain')==='dvd.fill'){arm();set(.35);assign(false)}};
  k.oncontextmenu=e=>{e.preventDefault();set(0)};
@@ -83,7 +84,7 @@ routes.forEach((k,i)=>{
  k.addEventListener('pointerdown',e=>{
  if(e.button||assigning||e.altKey||e.target===k&&k.dataset.mod&&e.offsetY<14){
  e.stopImmediatePropagation();if(e.button)return;
- edit={y:e.clientY,a:p.amount[i]};arm();k.setPointerCapture(e.pointerId)
+ edit={y:e.clientY,a:p[sourceKey][i]};arm();k.setPointerCapture(e.pointerId)
  }},true);
  k.addEventListener('pointermove',e=>{if(edit){e.stopImmediatePropagation();set(edit.a+(edit.y-e.clientY)/120)}},true);
  k.addEventListener('lostpointercapture',()=>edit=null);
@@ -134,7 +135,7 @@ function sync(s){
  p.name=a.name;p.duration=a.duration;p.data=Float32Array.from(a.wave);p.sr=512/p.duration;
  p.values=mainKnobs.map((key,i)=>a[key]*scale[i]);
  p.slots=slotKeys.map(keys=>keys.map((key,j)=>j===3?!!a[key]:j===0?a[key]:Math.round(100*a[key])));
- p.amount=routes.map((_,i)=>a['F'+i]);p.dna=!!a.dna;p.rev=!!a.reverse;p.per=!!a.perhit;p.bypass=!a.mutationOn;
+ p.amount=routes.map((_,i)=>a['F'+i]);p.mx=routes.map((_,i)=>a['Mx'+i]);p.my=routes.map((_,i)=>a['My'+i]);p.grit=a.grit;$('#vintage').selectedIndex=p.grit;p.dna=!!a.dna;p.rev=!!a.reverse;p.per=!!a.perhit;p.bypass=!a.mutationOn;
  p.zoned=!!a.Zones;p.bounds=[1,a.Split1,a.Split2,a.Split3,128];p.lo=a.Lo;p.hi=a.Hi;
  p.zones=p.zones.map((row,i)=>row.map((_,j)=>Math.round(a['Z'+(4*i+j)]*(j?100:1))));
  p.mode=a.slices>1?1:a.Kind;p.custom=!!a.Custom;

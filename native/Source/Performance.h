@@ -40,41 +40,7 @@ struct Controls {
     int slices=1,grit=0,take=0;
     bool reverse=false;
 };
-struct Motion {
-    static constexpr int N=512;
-    struct Tape {
-        std::atomic<int> length{0};
-        std::array<std::atomic<int>,N> points{};
-    };
-    Tape tapes[8];
-    std::atomic<int> display{0}, selected{0};
-    int active=0,record=0,previous=0;
-    double phase=0;
-    float x=.5f,y=.5f;
-    void choose(int n){ active=n;phase=0;selected.store(n); }
-    void start(int n){record=n;choose(n);tapes[n-1].length.store(0);}
-    void finish(){record=0;phase=0;}
-    void tick(const Controls& c,double delta){
-        if(previous!=c.take){previous=c.take;finish();choose(c.take);}
-        float a=c.x,b=c.y;
-        if(active){
-            auto& t=tapes[active-1];
-            if(record){
-                int i=std::min(N-1,int(phase));
-                t.points[i].store(int(a*4095)*4096+int(b*4095));
-                t.length.store(i+1);phase+=delta;
-                if(phase>=N)finish();
-            }else if(int n=t.length.load()){
-                if(phase>=n)phase=std::fmod(phase,double(n));
-                int v=t.points[int(phase)].load();
-                a=float(v/4096)/4095;b=float(v%4096)/4095;
-                phase+=delta;
-            }
-        }
-        x+=(a-x)*.12f;y+=(b-y)*.12f;
-        display.store(int(x*4095)*4096+int(y*4095));
-    }
-};
+#include "Motion09.h"
 struct Band {
     Svf hp,lp;
     bool high=false,low=false;

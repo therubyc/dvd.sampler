@@ -1,0 +1,53 @@
+#pages{margin-left:10px}#pages button,#pages button.on{padding:9px 13px}
+header{gap:7px}header button,header #load,header #draw{padding:9px 10px}
+#masterBus,#masterBus label,#circuits label{display:flex;align-items:center;gap:8px}
+#masterBus{gap:24px}#masterBus input{width:125px}#masterBus output,#db{width:70px;text-align:right}
+#masterBus span,#db,#circuits span{font:bold 12px Consolas;text-transform:uppercase}
+#msg{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+meter{width:108px;height:16px}meter::-webkit-meter-bar{background:#c9cdd7;border:0;border-radius:0}
+meter::-webkit-meter-optimum-value{background:var(--cobalt)}
+meter::-webkit-meter-suboptimum-value{background:#e45222}
+#circuit{border-bottom:1px solid var(--ink);margin-bottom:15px}
+#circuits{display:grid;grid-template-columns:repeat(7,1fr);gap:30px;padding:14px 0}
+#circuits label{display:grid;grid-template-columns:1fr auto}#circuits input{width:100%;margin:4px 0;grid-row:2;grid-column:span 2}
+#circuits output{text-align:right}
+#lab{height:790px}#labName{max-width:455px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.labGrid{display:grid;grid-template-columns:1.55fr 1fr;gap:28px;margin:18px 0}
+#variations{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#variations>div{position:relative}
+#variations button:first-child{width:100%;height:100%;text-align:left;padding:13px;border-radius:3px;display:flex;flex-direction:column;justify-content:space-between}
+#variations button+button{position:absolute;top:3px;right:5px;font:22px Arial;background:none;border:0;padding:4px 6px}
+#variations button.on+button{color:white}
+#variations small{color:inherit;text-transform:none}
+#variations strong{font-size:17px}
+.barcode{display:flex;gap:3px;height:41px;align-items:end;width:100%}.barcode i{background:var(--cobalt);flex:1}
+#variations .on i{background:white}
+#lab aside{min-height:665px;border-left:1px solid var(--line);padding-left:22px}
+#strength{width:100%;margin:12px 0}
+#inspect{background:#dce1ec;padding:16px;margin:14px 0;line-height:24px}
+#inspect span{float:right}
+#locks>div{display:grid;grid-template-columns:82px repeat(5,1fr);gap:5px;margin:11px 0}
+#locks button{padding:9px 1px;font-size:11px;letter-spacing:0;border:1px solid var(--line)}
+#locks button:first-child{border-color:var(--ink)}#locks button.on{border-color:var(--cobalt)}
+#lab #original{margin-left:auto}
+#lab #keep{min-width:85px}
+main:has(#lab:not([hidden])) header #load, main:has(#lab:not([hidden])) header #choose,main:has(#lab:not([hidden])) header #draw,main:has(#lab:not([hidden])) header #midi{display:none}
+
+
+#locks>div{margin:13px 0}
+#lab aside{min-height:660px}
+#lab #generation{white-space:nowrap}
+
+#library,#whole,#tune{display:flex;align-items:center;gap:8px}
+#library{border-bottom:1px solid var(--ink);padding:0 0 12px;margin:0 0 14px}
+#library b,#tune label{font:700 14px Consolas;text-transform:uppercase;white-space:nowrap;margin-right:5px}
+#library button,#library select{padding:7px 11px;white-space:nowrap}
+#library #draw{color:var(--cobalt);background:none;border-color:var(--cobalt)}
+#library #load,#library button:hover{background:var(--cobalt);color:white}
+#library #choose,#whole,#tune{margin-left:10px}
+#rootName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#414e73}
+#whole,#tune{padding-left:16px;border-left:1px solid var(--line)}
+#tune #zero{width:72px}#pitch{width:125px}
+#library #up,#library #down{padding:7px 9px}
+.dropTarget{outline:3px dashed #ed5926!important;outline-offset:-4px}
+#printer{gap:9px}#printTime{min-width:195px}

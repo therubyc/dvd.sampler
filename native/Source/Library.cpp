@@ -7,7 +7,7 @@ MachineDNAProcessor::~MachineDNAProcessor() {
     libraryJobs.removeAllJobs(true, -1); // The worker never outlives processor/sample ownership.
 }
 
-void MachineDNAProcessor::startFolder(const juce::File& folder, bool random) {
+void MachineDNAProcessor::startFolder(const juce::File& folder, bool random, bool refresh,int target) {
     if (kitBusy.exchange(true)) return;
     kitCancel.store(false);
     uint32_t selectionSeed;
@@ -17,15 +17,40 @@ void MachineDNAProcessor::startFolder(const juce::File& folder, bool random) {
         selectionSeed=uint32_t(gv[Seed]->load())+kitGeneration++*7919u;
         status="Ordner wird durchsucht …";
     }
-    libraryJobs.addJob([this,folder,random,selectionSeed]{ fillFolder(folder,random,selectionSeed); });
+    libraryJobs.addJob([this,folder,random,selectionSeed,refresh,target]{ if(refresh)drawFiles.clear();fillFolder(folder,random,selectionSeed,DVD_SINGLE||target>=0,std::max(0,target)); });
 }
 
-int MachineDNAProcessor::fillFolder(const juce::File& folder, bool random, uint32_t seed) {
+int MachineDNAProcessor::fillFolder(const juce::File& folder, bool random, uint32_t seed, bool single,int target) {
     kitBusy.store(true);
     struct Finish { std::atomic<bool>& flag; ~Finish(){flag.store(false);} } finish{kitBusy};
     auto tell=[&](juce::String message){juce::ScopedLock lock(sampleLock);status=message;};
     auto cancelled=[&]{return kitCancel.load();};
     if(!folder.isDirectory()){tell("Kein lesbarer Ordner. Bitte einen Sample-Ordner wählen.");return 0;}
+    auto drawOne=[&](){
+        std::mt19937 gen(seed);
+        const size_t count=drawFiles.size();
+        // Partial shuffle on the worker. Previously played file is a fallback only.
+        const auto previous=std::find(drawFiles.begin(),drawFiles.end(),lastDraw);
+        size_t remaining=count;
+        if(previous!=drawFiles.end())std::iter_swap(previous,drawFiles.begin()+--remaining);
+        for(size_t attempt=0;attempt<std::min<size_t>(64,count)&&!cancelled();++attempt){
+            size_t index=count-1;
+            if(remaining){
+                auto next=std::uniform_int_distribution<size_t>(0,remaining-1)(gen);
+                index=--remaining;
+                std::swap(drawFiles[next],drawFiles[index]);
+            }
+            if(loadSample(target,drawFiles[index])){
+                lastDraw=drawFiles[index];
+                tell(lastDraw.getFileName()+" / "+juce::String(count)+" samples");
+                return 1;
+            }
+        }
+        if(!cancelled())drawFiles.clear();
+        tell(cancelled()?"Suche abgebrochen":"Kein lesbares Sample gefunden. Klang bleibt erhalten.");
+        return 0;
+    };
+    if(single&&folder==drawRoot&&!drawFiles.empty())return drawOne();
     struct Candidate{juce::File file;int voice;};
     std::vector<Candidate> files;
     int visited=0,loops=0;bool limited=false;
@@ -35,15 +60,20 @@ int MachineDNAProcessor::fillFolder(const juce::File& folder, bool random, uint3
         const auto file=entry.getFile();
         if(!file.hasFileExtension("wav;aif;aiff;flac;ogg;mp3"))continue;
         const auto relative=folder.getFileName()+"/"+file.getRelativePathFrom(folder);
-        if(md::isLoop(relative)){++loops;continue;}
+        if(!single&&md::isLoop(relative)){++loops;continue;}
         if(file.getSize()<44||file.getSize()>20*1024*1024)continue;
         const int voice=md::classify(relative);
-        if(random||voice>=0)files.push_back({file,voice});
+        if(single||random||voice>=0)files.push_back({file,voice});
         if(files.size()>=50000){limited=true;break;}
         if(visited%512==0)tell("Suche … "+juce::String(files.size())+" passende Dateien");
     }
     std::sort(files.begin(),files.end(),[](auto&a,auto&b){return a.file.getFullPathName().compareNatural(b.file.getFullPathName())<0;});
     std::mt19937 rng(seed);std::shuffle(files.begin(),files.end(),rng);
+    if(single){
+        drawRoot=folder;drawFiles.clear();
+        for(auto& c:files)drawFiles.push_back(c.file);
+        return drawOne();
+    }
     std::vector<bool> used(files.size());int loaded=0,failed=0;juce::StringArray missing;
     for(int pad=0;pad<16&&!cancelled();++pad){
         bool success=false;int attempts=0;

@@ -1,21 +1,27 @@
 const fs=require('node:fs'),{spawn}=require('node:child_process');
-const path=require('node:path'); const build=path.resolve(process.argv[2]||'build/native'); const verification=path.resolve(__dirname,'../verification');
+const path=require('node:path'); const build=path.resolve(process.argv[2]||'build/native'); const verification=path.resolve(__dirname,'../verification/resample12');
 const exe=build+'/MachineDNAProbe_artefacts/Release/MachineDNAProbe.exe';
 const one=process.argv[3]==='single',suffix=one?'single':'group';
 const bundle=build+(one?'/Single_artefacts/Release/VST3/dvd.sampler.vst3':'/MachineDNA_artefacts/Release/VST3/dvd.machine.vst3');
-const proc=spawn(exe,[bundle,'--ui'],{windowsHide:true,env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9226 --disable-gpu'},stdio:['ignore','pipe','pipe']});
+fs.mkdirSync(verification,{recursive:true});
+// Give this test its own WebView2 profile so an open DAW instance cannot share the debug port.
+const profile=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'dvd-ui-'));
+const proc=spawn(exe,[bundle,'--ui'],{windowsHide:true,env:{...process.env,TMP:profile,TEMP:profile,WEBVIEW2_USER_DATA_FOLDER:profile,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9226 --disable-gpu'},stdio:['ignore','pipe','pipe']});
 let log='';proc.stdout.on('data',d=>log+=d);proc.stderr.on('data',d=>log+=d);const exited=new Promise(r=>proc.on('exit',r));
 (async()=>{let ws;try{
-let target;for(let i=0;i<80;i++){try{const targets=await(await fetch('http://127.0.0.1:9226/json/list')).json();target=targets.find(t=>t.type==='page'&&t.url.includes('juce.backend'));if(target)break;}catch{}await new Promise(r=>setTimeout(r,120));}if(!target)throw Error('No WebView2 plugin page: '+log);
+let target;for(let i=0;i<220;i++){try{const targets=await(await fetch('http://127.0.0.1:9226/json/list')).json();target=targets.find(t=>t.type==='page'&&t.url.includes('juce.backend'));if(target)break;}catch{}if(proc.exitCode!==null)break;await new Promise(r=>setTimeout(r,120));}if(!target)throw Error('No WebView2 plugin page: '+log);
 ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true});});let id=0;const queue=new Map();const errors=[];
 ws.addEventListener('message',e=>{let v=JSON.parse(e.data);if(v.method==='Runtime.exceptionThrown')errors.push(v.params.exceptionDetails);if(v.id){const p=queue.get(v.id);if(p){queue.delete(v.id);v.error?p.reject(Error(JSON.stringify(v.error))):p.resolve(v.result);}}});
 const call=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;queue.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params}));});
 await call('Runtime.enable');const evaluate=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-await pause(900);
-const ready=await evaluate('typeof latest!=="undefined"&&!!latest');
+let ready=false;
+for(let attempt=0;attempt<35&&!ready;attempt++){
+ await pause(140);
+ ready=await evaluate('typeof latest!=="undefined"&&!!latest');
+}
 if(!ready)throw Error('No snapshot '+JSON.stringify(errors));
-await evaluate(`(()=>{
+await evaluate('studioPage(2);true');await evaluate(`(()=>{
  routes[6].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));
  p.values[6]=73; p.values[7]=720;flush();
  const dataTransfer=new DataTransfer();dataTransfer.setData('text/plain','dvd.fill');
@@ -24,23 +30,92 @@ await evaluate(`(()=>{
  $('#play').click();
 })()`);
 await pause(650);
+if(!await evaluate("!!$('#choose')&&!!$('#draw')&&$('#xybox').children.length===5&&!!$('#match')===group&&document.body.scrollWidth<=innerWidth&&document.body.scrollHeight<=innerHeight"))throw Error("Cobalt layout");
 const state=await evaluate(`JSON.stringify({depth:latest.pads[0].depth,memory:latest.pads[0].memory,route:latest.pads[0].F0,enabled:latest.FillOn,slots:latest.pads[0].OnC,triggers:latest.triggers,graphs:document.querySelectorAll('#dna svg').length,options:$('#slots select').options.length,width:document.body.scrollWidth,height:document.body.scrollHeight})`);
 const result=JSON.parse(state);
-if(Math.abs(result.depth-.73)>.002||result.memory!==720||Math.abs(result.route-.35)>.002||!result.enabled||!result.slots||!result.triggers||result.graphs!==5||result.options!==13)throw Error('Hardware UI mismatch '+state);
+if(Math.abs(result.depth-.73)>.002||result.memory!==720||Math.abs(result.route-.35)>.002||!result.enabled||!result.slots||!result.triggers||result.graphs!==5||result.options!==29)throw Error('Hardware UI mismatch '+state);
 if(!one){
  await evaluate("$('#bank').children[1].click();true");await pause(400);
  if(!await evaluate("pad===1&&p.amount[0]===0"))throw Error('Pad routing');
  await evaluate("$('#bank').children[0].click();true");await pause(400);
 }
-await evaluate("$('#view').lastChild.click();$('#velOn').click();true");await pause(400);
+await evaluate("studioPage(0);$('#view').lastChild.click();$('#velOn').click();true");await pause(400);
 if(!await evaluate("latest.pads[0].Zones&&!velocity.hidden"))throw Error('Velocity');
 fs.writeFileSync(verification+'/'+suffix+'-velocity.png',Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
 await evaluate("$('#view').firstChild.click();true");await pause(250);
 if(errors.length)throw Error(JSON.stringify(errors));
 const shot=await call('Page.captureScreenshot',{format:'png'});fs.mkdirSync(verification,{recursive:true});fs.writeFileSync(verification+'/'+suffix+'.png',Buffer.from(shot.data,'base64'));
 fs.writeFileSync(verification+'/'+suffix+'-UI-CHECK.json',JSON.stringify(result,null,2));console.log(state);
+await evaluate('studioPage(1);true');await pause(150);
+const rect=await evaluate("JSON.stringify(xy.getBoundingClientRect())");
+const {left,top,width,height}=JSON.parse(rect);
+const pointer=async(type,x,y)=>call("Input.dispatchMouseEvent",{type,x:left+x*width,y:top+y*height,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+await pointer("mousePressed",.25,.4);
+for(let i=0;i<16;i++){await pause(42);await pointer('mouseMoved',.25+i*.031,.5+.28*Math.sin(i*.4))}
+await pointer("mouseReleased",.715,.42);await pause(520);
+const verify=async (expr)=>{if(!await evaluate(expr))throw Error(expr+" "+await evaluate("JSON.stringify([latest.pads[0].lengths,latest.pads[0].active,p.x,p.y,record?.take,latest.printState,innerHeight,document.body.scrollHeight])"))};
+await verify("latest.pads[0].lengths[0]>2&&!latest.pads[0].active&&!p.run&&p.x>.63");
+await evaluate("$('#storeCorner').click();$('#scenes').firstChild.click();$('#takes').firstChild.click();true");
+await pause(480);
+await verify("latest.pads[0].active===1&&p.run&&latest.pads[0].corners===1&&document.body.scrollHeight<=innerHeight");
+fs.writeFileSync(verification+'/'+suffix+'-morph.png',Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
+await evaluate("$('#live').click();$('#autoDial').click();true");
+const dial=JSON.parse(await evaluate("JSON.stringify(routes[1].getBoundingClientRect())"));
+const dragDial=(type,dy)=>call('Input.dispatchMouseEvent',{type,x:dial.x+dial.width/2,y:dial.y+35+dy,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+await dragDial('mousePressed',0);for(let i=1;i<=8;i++){await dragDial('mouseMoved',-i*3);await pause(45)}await dragDial('mouseReleased',-24);
+await pause(430);await verify("!latest.pads[0].active&&latest.pads[0].lengths[1]>1");
+await evaluate("$('#takes').children[1].click();true");await pause(370);await verify("latest.pads[0].mask===2&&latest.pads[0].active===2");
+await evaluate("$('#live').click();studioPage(3);$('#syncLength').value=0;$('#armPrint').click();$('#play').click();true");
+await pause(840);
+await verify("latest.printState===2");
+await evaluate("$('#armPrint').click();true");await pause(340);
+await verify("latest.printState===3&&latest.duration>0");
+await evaluate("$('#loadPrint').click();true");await pause(440);
+await verify("latest.pads[0].name==='dvd-print-1.wav'");
+if(errors.length)throw Error(JSON.stringify(errors));
+console.log('PASS XY release, take click, snapshot, print, resample');
+await evaluate('studioPage(4);true');await pause(300);
+await verify("latest.machineOn===1&&latest.masterGain===9&&latest.masterDrive===1&&document.body.scrollHeight<=innerHeight");
+fs.writeFileSync(verification+'/'+suffix+'-machine.png',Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
+await evaluate("studioPage(5);true");await pause(420);
+await verify("bank.items.length===16&&new Set(bank.items.map(v=>JSON.stringify(v))).size===16&&document.body.scrollHeight<=innerHeight");
+await evaluate("window.pinned=JSON.stringify(bank.items[0]);$('#variations button+button').click();$('#locks button').click();audition(3);window.parentRate=bank.items[3].rate;$('#breed').click();true");
+await pause(250);
+await verify("bank.generation===2&&JSON.stringify(bank.items[0])===window.pinned&&bank.items.slice(1).every(v=>v.rate===window.parentRate)");
+await evaluate("audition(6);true");await pause(300);
+fs.writeFileSync(verification+'/'+suffix+'-mutate.png',Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
+await evaluate("$('#keep').click();true");await pause(340);
+await verify("Math.abs(latest.pads[0].rate-window.parentRate)<.001");
+await evaluate("$('#undoVar').click();studioPage(0);true");await pause(380);
+await verify("Math.abs(latest.pads[0].depth-.73)<.002");
+await evaluate("studioPage(5);true");await pause(360);
+await verify("bank.generation===2&&bank.stars.includes(0)");
+await evaluate("studioPage(0);true");
+if(errors.length)throw Error(JSON.stringify(errors));
+console.log('PASS master, machine, sixteen variants, lock, pin, evolve, keep, undo, bank reload');
 await evaluate(`$('#modes').children[1].click();$('#method').selectedIndex=1;$('#method').dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(450);
 if(!await evaluate("latest.pads[0].slices===16&&latest.pads[0].Kind===1"))throw Error("Chop failed");
+await evaluate("studioPage(3);$('#syncLength').value=1;$('#up').click();true");await pause(380);
+await verify("latest.pads[0].pitch===1&&document.body.scrollWidth<=innerWidth");
+await evaluate("$('#zero').click();true");await pause(340);
+await verify("latest.pads[0].pitch===0");
+fs.writeFileSync(verification+'/'+suffix+'-resample.png',Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
+const wav=Buffer.alloc(4410*2+44);
+wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);
+wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(44100,24);wav.writeUInt32LE(88200,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
+for(let i=0;i<4410;i++)wav.writeInt16LE(Math.round(10000*Math.sin(i*.07)),44+2*i);
+await evaluate(`(()=>{const dt=new DataTransfer();dt.items.add(new File([Uint8Array.from(atob('${wav.toString('base64')}'),x=>x.charCodeAt(0))],'probe.wav',{type:'audio/wav'}));
+(group?$('#bank').children[2]:$('#wave')).dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));return true})()`);
+await pause(600);await verify("latest.pads[group?2:0].name==='probe.wav'");
+// Exercise an actual local path through Chromium's drag handling as well as a JS File.
+const wavPath=path.join(profile,'on-disk.wav');
+fs.writeFileSync(wavPath,wav);
+const point=await evaluate("(()=>{const r=(group?$('#bank').children[3]:$('#wave')).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+for(const type of ['dragEnter','dragOver','drop'])
+ await call('Input.dispatchDragEvent',{type,...point,data:{items:[],files:[wavPath],dragOperationsMask:1}});
+await pause(580);await verify("latest.pads[group?3:0].name==='on-disk.wav'");
+console.log("PASS on-disk WAV via WebView drag events");
+console.log("PASS pitch and WebView file drop to "+(one?'wave':'pad 3'));
 await evaluate("$('#midi').click();true");await pause(800);
 if(!await evaluate('!!document.querySelector("#folder")'))throw Error("More editor inaccessible");
 ws.close();const code=await exited;console.log(log);fs.writeFileSync(verification+'/'+suffix+'-VST3-UI-LOG.txt',log);if(code!==0)throw Error('VST3 UI host exited '+code);

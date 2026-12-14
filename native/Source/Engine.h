@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include <array>
 #include <atomic>
 #include <vector>
@@ -12,25 +13,31 @@ namespace md {
 constexpr int pads=16, steps=16, maxVoices=96;
 constexpr double pi=3.14159265358979323846;
 template<class T>T clip(T x,T a,T b){return std::max(a,std::min(b,x));}
-struct Sample { std::vector<float> data; double rate=44100; std::string name; std::string saved; std::array<float,512> wave{}; mutable std::atomic<int> users{0}; Sample()=default; Sample(Sample&&s) noexcept:data(std::move(s.data)),rate(s.rate),name(std::move(s.name)),saved(std::move(s.saved)),wave(s.wave){} };
+struct Sample { bool printed=false; std::vector<float> data; double rate=44100; std::string name; std::string saved; std::array<float,512> wave{}; mutable std::atomic<int> users{0}; Sample()=default; Sample(Sample&&s) noexcept:printed(s.printed),data(std::move(s.data)),rate(s.rate),name(std::move(s.name)),saved(std::move(s.saved)),wave(s.wave){} };
 struct Slot { int recipe=0; float character=.3f, mix=0; };
 struct Pad { Controls ctl; float depth=.18f,memory=180,decay=.16f,accent=.08f,drift=.05f,pitch=0,length=450,start=0,level=.72f; bool dna=true,mutation=true,perhit=false,mute=false; Slot slot[3]; bool enabled[3]={true,true,true},zoned=false,custom=false;
- int kind=0,split[3]={41,86,116};float z[16]{},amount[17]{},lo=0,hi=1,cuts[17]{};
+ int kind=0,split[3]={41,86,116};float z[16]{},amount[17]{},mx[17]{},my[17]{},lo=0,hi=1,cuts[17]{};bool routeX=false,routeY=false;
  std::array<int,16> pattern{}; };
-struct Config {Fill fill;std::array<Pad,16> pad;uint32_t seed=4287;double bpm=126,swing=0,ppq=0;float analog=.35f;bool running=false,host=false;};
-struct History { uint32_t rng=1; double last=-1,charge=0,drift=0;float random(){rng=1664525u*rng+1013904223u;return float(double(rng)/4294967296.0);} };
 struct Hit {float gain=1,decay=1,cents=0,tone=0,attack=1;};
-struct Playing {bool active=false,openHat=false;int pad=0,kill=0;const Sample* sample=nullptr;double pos=0,inc=1,age=0,duration=.5;double first=0,end=0,travel=0,grain=0;float held=0;int hold=0;float chars[3]{};bool loop=false;Slot zone;float gain=1,analog=0,toneCoeff=1,toneState=0,attack=.0015f;Slot slot[3];};
+#include "Circuit.h"
+struct Config {MachineControls machine;Fill fill;std::array<Pad,16> pad;uint32_t seed=4287;double bpm=126,swing=0,ppq=0;float analog=.35f;bool running=false,host=false;};
+struct History { uint32_t rng=1; double last=-1,charge=0,drift=0;float random(){rng=1664525u*rng+1013904223u;return float(double(rng)/4294967296.0);} };
+struct Playing {bool active=false,openHat=false;int pad=0,kill=0;const Sample* sample=nullptr;double pos=0,inc=1,age=0,duration=.5;double first=0,end=0,travel=0,grain=0;float held=0;int hold=0;float chars[3]{};bool loop=false,sustain=false;Slot zone;float gain=1,analog=0,toneCoeff=1,toneState=0,attack=.0015f;Slot slot[3];};
 class Engine {
 public:
  std::vector<Motion> motion=std::vector<Motion>(16);
  std::array<Band,16> filters;
- int focus=0;
- void midi(int note,int vel){
+ Circuit circuit;int focus=0;
+ void midi(int note,int vel,int channel=1){
+    if(DVD_SINGLE && !(channel==16 && note>=60 && note<=68)){
+        if(cfg.pad[0].ctl.slices>1 && note>=36 && note<52)noteOn(0,vel,note-36);
+        else noteOn(0,vel,0,note-60);
+        return;
+    }
     if(note>=72&&note<88){noteOn(focus,vel,note-72);return;}
     if(note>=60&&note<68){auto& m=motion[focus];m.finish();m.choose(note-59);return;}
     if(note==68){motion[focus].finish();motion[focus].choose(0);return;}
-    if(note>=36&&note<52)noteOn(DVD_SINGLE?0:note-36,vel,DVD_SINGLE?note-36:0);
+    if(note>=36&&note<52)noteOn(note-36,vel,0,0);
  }
 
  std::array<std::atomic<const Sample*>,16> source{};std::atomic<const Sample*> hazard{nullptr};
@@ -41,7 +48,10 @@ public:
     const float f=cfg.fill.value(frame);
     for(int i=0;i<(DVD_SINGLE?1:16);++i){
         auto& p=cfg.pad[i];const auto& b=original.pad[i];
-        auto apply=[&](int j,float base,float lo=0,float hi=1){return clip(base+p.amount[j]*f*(hi-lo),lo,hi);};
+        auto apply=[&](int j,float base,float lo=0,float hi=1){auto& mo=motion[i];mo.capture(j,base);
+            float knob=mo.map(j,base);
+            if(mo.active||mo.blend.load())mo.shown[j].store((knob-lo)/(hi-lo),std::memory_order_relaxed);
+            return clip(knob+(p.amount[j]*f+p.mx[j]*(motion[i].x-.5f)*2+p.my[j]*(motion[i].y-.5f)*2)*(hi-lo),lo,hi);};
         p.ctl.rate=apply(0,b.ctl.rate,.25f,2);p.ctl.warp=apply(1,b.ctl.warp,.25f,4);
         p.start=apply(2,b.start,0,.95f);p.ctl.base=apply(3,b.ctl.base);
         p.ctl.width=apply(4,b.ctl.width);p.ctl.q=apply(5,b.ctl.q);
@@ -56,7 +66,7 @@ public:
   std::array<History,16> history; std::array<Playing,maxVoices> voices;
  double rate=44100,countdown=0;uint64_t clock=0;uint32_t seedSeen=0;int manualStep=0;int64_t lastHost=-1;bool wasRunning=false;
  void prepare(double sr){filters={};rate=sr;clock=0;wasRunning=false;lastHost=-1;for(auto&v:voices)retire(v);reset();}
- void reset(){triggers.store(0);for(int i=0;i<16;++i){history[i]=History{};history[i].rng=(cfg.seed+uint32_t(i*7919))?cfg.seed+uint32_t(i*7919):1;}seedSeen=cfg.seed;}
+ void reset(){circuit.reset(rate);triggers.store(0);for(int i=0;i<16;++i){history[i]=History{};history[i].rng=(cfg.seed+uint32_t(i*7919))?cfg.seed+uint32_t(i*7919):1;}seedSeen=cfg.seed;}
  void panic(){for(auto&v:voices)if(v.active)v.kill=64;currentStep.store(-1);}
  void begin(const Config&c){cfg=original=c;if(seedSeen!=cfg.seed)reset();if(cfg.running&&!wasRunning){countdown=0;manualStep=0;lastHost=-1;}if(!cfg.running&&wasRunning){panic();}wasRunning=cfg.running;running.store(cfg.running);}
  Hit hit(int id,int velocity){
@@ -78,7 +88,7 @@ public:
     h.charge=clip(m+.45,0.,1.);h.last=t;
     return{gain,decay,cents,float(depth*analog*(noise*.8+h.drift*.7-charge)),float(clip(1+depth*analog*(noise*.6-charge),.4,1.6))};
  }
- void noteOn(int id,int velocity,int slice=0){if(id<0||id>=16)return;auto&p=cfg.pad[id];const Sample*s;do{s=source[id].load();hazard.store(s);}while(s!=source[id].load());if(!s||s->data.size()<2||p.mute){hazard.store(nullptr);return;}s->users.fetch_add(1);hazard.store(nullptr);const auto h=hit(id,clip(velocity,1,127));velocitySeen[id].store(velocity);triggers.fetch_add(1);
+ void noteOn(int id,int velocity,int slice=0,std::optional<int> transpose=std::nullopt){if(id<0||id>=16)return;auto&p=cfg.pad[id];const Sample*s;do{s=source[id].load();hazard.store(s);}while(s!=source[id].load());if(!s||s->data.size()<2||p.mute){hazard.store(nullptr);return;}s->users.fetch_add(1);hazard.store(nullptr);auto h=hit(id,clip(velocity,1,127));circuit.strike(cfg.machine,id,clock/rate,velocity/127.f,cfg.seed,h);velocitySeen[id].store(velocity);triggers.fetch_add(1);
  if(id%8==2||id%8==3)for(auto&v:voices)if(v.active&&v.openHat)v.kill=64;
  Playing*chosen=nullptr;int same=0;Playing*old=nullptr;for(auto&v:voices){if(!v.active&&!chosen)chosen=&v;if(v.active&&v.pad==id){++same;if(!old||v.age>old->age)old=&v;}}if(same>=6&&old)chosen=old;if(!chosen)chosen=&*std::max_element(voices.begin(),voices.end(),[](auto&a,auto&b){return a.age<b.age;});
  retire(*chosen);*chosen=Playing{};auto&v=*chosen;v.active=true;v.pad=id;v.openHat=id%8==3;v.sample=s;v.pos=clip(double(p.start),0.,.95)*double(s->data.size());v.inc=s->rate/rate*std::pow(2.,(double(p.pitch)+h.cents/100.)/12);v.duration=std::max(.012,std::min((double(s->data.size())-v.pos)/s->rate/std::pow(2.,(double(p.pitch)+h.cents/100.)/12),p.length/1000.*h.decay));const int count=p.ctl.slices;
@@ -87,9 +97,11 @@ public:
  if(count>1&&p.custom){int k=slice%count;double left=p.cuts[k],right=p.cuts[k+1];
  if(right>left){v.first=(left+p.start*(right-left))*s->data.size();v.end=right*s->data.size();}}
  if(count==1&&p.hi>p.lo){v.first=(p.lo+p.start*(p.hi-p.lo))*s->data.size();v.end=p.hi*s->data.size();}
- if(p.kind==2)v.inc*=std::exp2((slice-5)/12.);
+ if(transpose)v.inc*=std::exp2(*transpose/12.);
+ else if(p.kind==2)v.inc*=std::exp2((slice-5)/12.);
  if(p.kind==3){v.loop=true;for(auto& prior:voices)if(&prior!=&v&&prior.active&&prior.pad==id)prior.kill=64;}
  v.pos=v.first;v.duration=p.length/1000.*h.decay;
+ if(s->printed || (DVD_SINGLE && !s->saved.empty() && p.kind==2))v.sustain=true;
  if(count>1)v.duration=std::max(.012,(v.end-v.first)/s->rate*p.ctl.warp/p.ctl.rate*h.decay);
  v.gain=p.level*h.gain;v.analog=p.dna?cfg.analog*p.depth:0;v.attack=.0015f*h.attack;const double hz=std::min(rate*.45,14000*std::exp(double(h.tone)*2));v.toneCoeff=float(1-std::exp(-2*pi*hz/rate));
  if(p.zoned){
@@ -113,27 +125,29 @@ public:
  case 10:{const double seg=std::max(1.,std::floor(N/(2+std::floor(c*6)))),i=v.first+std::fmod(std::max(0.,index-v.first),seg);wet=read(v,stage-1,i)*float(std::exp(-(i-v.first)/(s.rate*.045)));break;}
  case 11:wet=float(std::tanh(dry*(1+8*c))/(1+.9*c));break;
  case 12:wet=float(.75*std::sin(dry*(1+9*c)));break;
+#include "Disc.h"
  default:break;
  }return clip(dry*(1-slot.mix)+wet*slot.mix,-2.f,2.f);}
  float render(int frame){
  if(cfg.running){bool trigger=false;int step=0;if(cfg.host){const double ticks=(cfg.ppq+double(frame)*cfg.bpm/(60*rate))*4,pair=std::floor(ticks/2),phase=ticks-2*pair;const int64_t absolute=int64_t(pair)*2+(phase>=1+cfg.swing?1:0);if(absolute!=lastHost){lastHost=absolute;step=int((absolute%16+16)%16);trigger=true;}}
  else{if(countdown<=0){step=manualStep;manualStep=(manualStep+1)%16;countdown+=60/cfg.bpm/4*rate*(step%2==0?1+cfg.swing:1-cfg.swing);trigger=true;}--countdown;}
- if(trigger){currentStep.store(step);for(int i=0;i<16;++i)if(cfg.pad[i].pattern[step])noteOn(i,cfg.pad[i].pattern[step]==2?120:88);}}
+ if(trigger){currentStep.store(step);for(int i=0;i<16;++i)if(cfg.pad[i].pattern[step])noteOn(i,cfg.pad[i].pattern[step]==2?120:88,0,0);}}
  constexpr int count=DVD_SINGLE?1:16;
+ if(clock%32==0)circuit.tick(cfg.machine,rate);
  if(clock%32==0)for(int i=0;i<count;++i){
     auto& c=cfg.pad[i].ctl;
     motion[i].tick(c,32*cfg.bpm*32/(60*rate));
-    filters[i].update(rate,c,motion[i].y);
+    filters[i].update(rate,c,(motion[i].blend.load()||cfg.pad[i].routeY)?.5f:motion[i].y);
  }
  float bus[16]={};
- for(auto&v:voices)if(v.active){const double t=v.age/rate;if(v.loop&&v.first+v.travel>=v.end-1)v.travel=0;if((!v.loop&&t>=v.duration)||v.first+v.travel>=v.end-1){retire(v);continue;}float env;if(t<v.attack)env=v.gain*float(t/v.attack);else if(v.loop)env=v.gain;else env=v.gain*float(std::exp(std::log(.0001/std::max(.0001f,v.gain))*(t-v.attack)/std::max(.001,v.duration-v.attack)));bool finished=false;if(v.kill>0){env*=v.kill/64.f;finished=--v.kill==0;}const auto& c=cfg.pad[v.pad].ctl;
+ for(auto&v:voices)if(v.active){const double t=v.age/rate;if(v.loop&&v.first+v.travel>=v.end-1)v.travel=0;if((!v.loop&&!v.sustain&&t>=v.duration)||v.first+v.travel>=v.end-1){retire(v);continue;}float env;if(t<v.attack)env=v.gain*float(t/v.attack);else if(v.loop||v.sustain)env=v.gain;else env=v.gain*float(std::exp(std::log(.0001/std::max(.0001f,v.gain))*(t-v.attack)/std::max(.001,v.duration-v.attack)));bool finished=false;if(v.kill>0){env*=v.kill/64.f;finished=--v.kill==0;}const auto& c=cfg.pad[v.pad].ctl;
  const auto& morph=motion[v.pad];
  if(((int)v.age%32)==0)for(int j=0;j<3;++j){
     const auto& pad=cfg.pad[v.pad];
     v.slot[j]=pad.enabled[j]&&pad.mutation?pad.slot[j]:Slot{};
-    v.slot[j].character=clip(v.slot[j].character+v.chars[j]+(j==2?0.f:(j?morph.y:morph.x)-.5f),0.f,1.f);
+    v.slot[j].character=clip(v.slot[j].character+v.chars[j]+(j==2||morph.blend.load()||(j?pad.routeY:pad.routeX)?0.f:(j?morph.y:morph.x)-.5f),0.f,1.f);
  }
- const double speed=v.inc*c.rate*std::exp2((morph.x-.5)*.8);
+ const double speed=circuit.pitch*v.inc*c.rate*std::exp2((morph.blend.load()||cfg.pad[v.pad].routeX)?0.:(morph.x-.5)*.8);
  const double step=speed/c.warp;
  // Two overlapping 46 ms grains. At unity warp both read heads coincide.
  const double span=std::max(8.,std::min(rate*.046,(v.end-v.first)/(4*speed)));
@@ -151,7 +165,14 @@ public:
     if(--v.hold<=0){v.hold=std::max(1,int(std::round(rate/(c.grit==1?26040:13020))));v.held=std::round(x*2048)/2048;}
     x=v.held;
  }
- if(v.analog>0){v.toneState+=v.toneCoeff*(x-v.toneState);x+=v.analog*(v.toneState-x);const float d=1+v.analog*(2+v.gain);const float bias=.035f*v.analog;x=std::tanh((x+bias)*d)/d-std::tanh(bias*d)/d;}env*=float(std::min(1.,std::max(0.,(v.end-v.first-v.travel)/(32*step))));bus[v.pad]+=x*env;v.pos+=v.inc;++v.age;if(finished)retire(v);}float sum=0;for(int i=0;i<count;++i)sum+=filters[i].process(bus[i]);++clock;return std::isfinite(sum)?sum:0.f;
+ if(v.analog>0){v.toneState+=v.toneCoeff*(x-v.toneState);x+=v.analog*(v.toneState-x);const float d=1+v.analog*(2+v.gain);const float bias=.035f*v.analog;x=std::tanh((x+bias)*d)/d-std::tanh(bias*d)/d;}env*=float(std::min(1.,std::max(0.,(v.end-v.first-v.travel)/(32*step))));bus[v.pad]+=x*env;v.pos+=v.inc;++v.age;if(finished)retire(v);}float sum=0;const auto& mc=cfg.machine;
+ const float bleed=mc.enabled?mc.bleed*.10f:0.f;
+ for(int i=0;i<count;++i){
+    const float neighbour=count==1?circuit.previous:bus[(i+count-1)%count];
+    sum+=filters[i].process(bus[i]+bleed*std::tanh(neighbour*1.6f));
+ }
+ circuit.previous=bus[0];++clock;
+ return std::isfinite(sum)?circuit.colour(sum,mc):0.f;
  }
 };
 inline void waveform(Sample&s){for(int bin=0;bin<256;++bin){float lo=0,hi=0;size_t a=s.data.size()*size_t(bin)/256,b=s.data.size()*size_t(bin+1)/256;for(size_t n=a;n<b;++n){lo=std::min(lo,s.data[n]);hi=std::max(hi,s.data[n]);}s.wave[size_t(bin*2)]=lo;s.wave[size_t(bin*2+1)]=hi;}}

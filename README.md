@@ -1,14 +1,10 @@
-# Machine DNA — native VST3 0.4.0
+# dvd.sampler + dvd.machine 1.2.0
 
-The `native/vst3` branch contains the new **Windows x64, 16-pad instrument**.
+Two Windows x64 VST3 instruments with a shared sound engine. Play samples chromatically in dvd.sampler (MIDI 60 = C3) or use the 16 pads in dvd.machine. Drop audio onto a pad, change pitch, resample the master on the next bar and use Mutate to explore 16 variations.
 
-0.4 adds background folder-to-kit loading (voice-name matching or random), stronger fixed-velocity MIDI variation, an Analog control and Living Kit settings. The blue-led dvd.design adaptation keeps the existing knobs and five display motifs; its reference search and prompt are in [design/dvd-modern](design/dvd-modern/README.md).
+[Download both instruments](https://github.com/therubyc/machineDNA/releases/tag/v1.2.0) · [Installation and controls](native/SAMPLER.md) · [Build and test](native/BUILD.md)
 
-[Download VST3 ZIP](native/dist/Machine-DNA-v0.4.0-Windows-x64.zip?raw=true) · [Installation and limitations](native/README.md) · [Build instructions](native/BUILD.md)
-
-![Actual VST3 editor](native/verification/editor.png)
-
-MIDI, DSP, DNA, sample playback and sequencing run natively. The approved visual editor is embedded in the binary. Actual VST3 loading, MIDI rendering, state and editor-to-host parameter checks passed; a complete Ableton Live session and musical acceptance are still open.
+![dvd.machine](native/verification/resample12/group-resample.png)
 
 The earlier M4L version is preserved below and on `main`; its installation instructions apply only to that version.
 
