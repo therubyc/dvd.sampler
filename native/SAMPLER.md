@@ -1,10 +1,52 @@
-# dvd.sampler und dvd.machine 1.2.0 Resample
+# dvd.sampler und dvd.machine 1.4.1
+
+[Neue Bedienung, Chord Steps, Rolling Morph und Split Post](SESSION14-DE.md)
+
+## Archiv · 1.3.0 Voice
 
 Beide Windows-x64-Instrumente brauchen WebView2. ZIP entpacken und die gewünschten kompletten .vst3-Ordner nach C:\Program Files\Common Files\VST3 kopieren. In Live VST3 neu scannen und auf einer MIDI-Spur öffnen. Beide haben eigene IDs. Machine DNA 0.4 bleibt für ältere Sets installiert.
 
 **Vor dem Update** Alte Projekte und Plugins sichern. dvd.machine übernimmt die Plugin-ID von dvd.sample.grp 0.5. Nur eine der beiden Versionen im Scan-Pfad lassen. Bestehende Projekte zunächst mit einer Kopie testen. Die Wiederherstellung alter Live-Sets wurde nicht in Live geprüft.
 
-## 1.2 in einer Minute
+## 1.3 in einer Minute
+
+PLAY enthält Pads, Samples, Resample, DNA und drei Character-Slots. VOICE zeigt die Signalbearbeitung einer Stimme und darunter die gemeinsame Elektronik. MOTION bündelt Morph, Szenen, Regleraufzeichnung und Fill. MUTATE ist das Variationslabor. MORE öffnet weiterhin den älteren Pattern-Editor. Kurz über einem Bedienelement verweilen, um die Hilfe einzublenden.
+
+Ältere Sets öffnen mit Legacy-Filter und Classic-Hüllkurve. In VOICE zum Ausprobieren Low Pass 12 und One Shot wählen. Die leisere Bearbeitung einzelner Effekte und das Überblenden bei Änderungen gelten auch für alte Sets. Vor dem Update eine Projektkopie sichern.
+
+### VOICE
+
+Die Wandlung, der Filter und der Verstärker arbeiten pro Stimme. Eingang und Condition ändern die virtuelle Wandlung, Mix bestimmt den gefilterten Anteil. Die drei Character-Slots verändern bereits die Lesevorgänge am Sample. Erst nach Filter und Lautstärkehüllkurve werden die Stimmen zusammengeführt. Über dem Regler Q in PLAY lässt sich dieselbe Resonanz wie in VOICE steuern. Base und Width grenzen den Bereich ein. Für einen großen Filterhub mit Base 0 und Width 100 % anfangen.
+
+Die Filter-ADSR bestimmt den zeitlichen Verlauf der Grenzfrequenz. Envelope bestimmt den Hub in Oktaven. Negative Werte ergeben eine Öffnung nach dem Anschlag. Für eine kurze, bissige Percussion mit DVD.60 probiere Low Pass 12 bei 1100 Hz, Resonance 50 %, Drive 45 %, Envelope +3,5 Oktaven, Filter-Decay 140 ms, Filter-Sustain 0. Die 6-dB-Hat-Filter verwenden keine Resonanz.
+
+Amplitude hat drei Betriebsarten. Classic behält den alten Verlauf. One Shot hält bis Hold und löst dann Release aus. MIDI Gate reagiert auf Note Off derselben Note und desselben Kanals. Für UI-Trigger ohne Note Off gilt die interne Dauer. Bei LOOP oder einem bis zum Ende gespielten KEY-Sample wird kein automatisches Hold-Ende gesetzt. Bei endlichen Samples kann der Ton schon vor dem Release-Ende auslaufen. Ein neu übernommener Resample-Take startet in Classic, damit der ganze Take hörbar bleibt. Hüllkurvenzeiten werden beim Anschlag übernommen.
+
+Short Hits ist ein zufälliges vorzeitiges Schließen des VCA ohne zweite Stimme. Starte bei einer längeren offenen Hat mit Chance 22 %, After 45 ms und Fade 8 ms. Eine kurze Closed Hat kann schon vor dem gewählten Zeitpunkt verklungen sein. Bei Chance 0 bleibt der Effekt aus. Die normale Closed-Hat/Open-Hat-Unterbrechung ist unabhängig davon weiter aktiv.
+
+### Neun Wandlungsstile
+
+| Stil | Charakter |
+|---|---|
+| DVD.00 | Neutral bei Input 0 dB. Condition ist hier inaktiv. |
+| DVD.12 | 12 Bit, bei Condition 0 nominell 26,04 kHz. Mit zunehmender Alterung dunkler und langsamer getaktet. |
+| DVD.60 | 12 Bit mit Anschlagsbetonung. |
+| DVD.95 | Dunklere Bandbegrenzung und betonte Tiefen. |
+| DVD.08 | 8 Bit und deutlich reduziertes Taktraster. |
+| DVD.404 | Sanfte Sättigung und Gleichlaufschwankung. |
+| DVD.90 | Helle Kanten und geglättete Zwischenwerte. |
+| DVD.DUB | Kurze Rückkopplung, Tiefpass und stärkeres Eiern. |
+| DVD.FAULT | Ausgelassene Wandlungsschritte. |
+
+Die Stile sind eigene Klangentwürfe. Der Hi-Fi-Schalter im Play-Bereich steuert eine weitere, unabhängige Reduktion. Für einen Vergleich dort Hi-Fi wählen. Bei den Effekten wird bei Änderungen der drei Slots über rund sechs Millisekunden zwischen zwei Lesewegen übergeblendet. Harte Schnitte, Bitreduktion und Aliasing bleiben bei einigen Modi gewollt hörbar.
+
+### Technische Einordnung
+
+Das [Alpha Base Handbuch, Kapitel 7.2](https://www.jomox.de/upload/manuals/AlphaBase_E.pdf#page=46) beschreibt Filter vor dem VCA, getrennte Hüllkurven und andere Filter für Hi-Hats. Das [Digitakt-II-Handbuch](https://www.elektron.se/media/2026/10/Digitakt-2-User-Manual_ENG_OS1.17_260930.pdf#page=56) beschreibt die Wirkung einer festen Haltezeit. Die hier ergänzte zufällige Verkürzung ist eine eigene Spielfunktion. [Rossum](https://www.rossum-electro.com/products/sp-1200/) dokumentiert die nominale Rate der SP-1200.
+
+Ausgangspunkt ist ein trapezoidaler Zustandsvariablenfilter nach [Simper](https://cytomic.com/files/dsp/SvfLinearTrapOptimised2.pdf). Die eigene Erweiterung löst eine kubische Dämpfung im Bandpfad mit zwei Newton-Schritten bei doppelter interner Filterrate. Hintergrund zu nichtlinearen Filterstrukturen bieten [Fontana, Avanzini und Rocchesso](https://dafx.de/paper-archive/details/eQ7l7AzpW-KCyJaXhJFZTA) und [Huovilainen](https://www.dafx.de/paper-archive/details/UervgvkeeDC1a4sWDluM4Q). Keine Messung einer konkreten Hardware. Die Grafiken zeigen schematische Verläufe.
+
+## Sample-Import
 
 OPEN FILE lädt eine Datei auf das angezeigte Pad. Ziehe alternativ eine lokale Audiodatei auf die Wellenform oder direkt auf ein Pad. Mehrere Dateien belegen ab dem Ziel aufsteigende Padnummern bis 16. In MORE lädt der Drop nur die erste Datei auf die ausgewählte Stimme. Virtuelle Clips ohne Audiodatei bitte zuerst als WAV exportieren. MUTATE vor dem Laden verlassen.
 
@@ -34,9 +76,9 @@ Die sieben Regler gelten für eine Plugin-Instanz. Der Schalter MACHINE ON deakt
 2. VARIATION einstellen. Unter LOCKS einzelne Parameter oder ganze Zeilen fixieren. Das gilt ab der nächsten Generation. NEW 16 startet vom aktuellen Grundklang. EVOLVE nimmt die ausgewählte Variante als Elternklang. Angepinnte Sterne schützen die jeweiligen Plätze in beiden Fällen.
 3. KEEP übernimmt die Variante auf dieselbe Stimme. UNDO KEEP nimmt die letzte Übernahme zurück. Die 16 Plätze, Locks und Sterne werden je Pad im Projekt gespeichert. Die Bank speichert Parameter, keine weiteren Sample-Kopien. Bei Wechsel des Sample-Namens startet eine neue Bank. Aktive Modulation, Morph-Takes und Velocity-Zonen können den Klang weiterhin beeinflussen.
 
-## MORPH
+## MOTION · Morph
 
-In PLAY das gewünschte Pad auswählen. MORPH vergrößert das XY-Feld. Mit AUTO startet Zeichnen die Aufnahme. Loslassen speichert sie und hält die letzte Position. Erst Klick auf den belegten Take, Taste 1–8 oder MIDI 60–67 (Sampler auf Kanal 16) startet die Bewegung als Schleife. MANUAL oder MIDI 68 kehrt zum letzten manuellen Wert zurück. Zum Hören Noten spielen oder LOOP aktivieren.
+In PLAY das gewünschte Pad auswählen. MOTION vergrößert das XY-Feld. Mit AUTO startet Zeichnen die Aufnahme. Loslassen speichert sie und hält die letzte Position. Erst Klick auf den belegten Take, Taste 1–8 oder MIDI 60–67 (Sampler auf Kanal 16) startet die Bewegung als Schleife. MANUAL oder MIDI 68 kehrt zum letzten manuellen Wert zurück. Zum Hören Noten spielen oder LOOP aktivieren.
 
 Jede Stimme hat acht Speicher. Ist der gewählte Take belegt, nimmt die Hauptansicht den nächsten freien. Shift beim Start erlaubt Überschreiben des gewählten Takes. Der ältere MORE-Editor überschreibt den dort gewählten Speicher direkt.
 
@@ -46,7 +88,7 @@ STORE und anschließend A–D speichert die 17 Grundwerte als Ecke. Mit BLEND in
 
 ## RESAMPLE
 
-1. RESAMPLE öffnen, 1, 2 oder 4 Takte wählen und RECORD drücken. Die Aufnahme wartet auf die nächste Taktgrenze im laufenden Host. Hosttempo, Taktart und Projektposition bestimmen die Länge, inklusive Stille vor dem ersten Schlag. Bei TRANSPORT STOP bleibt eine Teilaufnahme. Die Obergrenze ist 10 Sekunden. Zu lange Takes bei niedriger BPM werden abgewiesen. FREE startet beim ersten Signal und endet mit END oder nach 10 Sekunden. Die Machine nimmt alle gleichzeitig klingenden Stimmen auf. Externe DAW-Effekte gehören nicht zum Print.
+1. In PLAY die Zeile RESAMPLE verwenden, 1, 2 oder 4 Takte wählen und RECORD drücken. Die Aufnahme wartet auf die nächste Taktgrenze im laufenden Host. Hosttempo, Taktart und Projektposition bestimmen die Länge, inklusive Stille vor dem ersten Schlag. Bei TRANSPORT STOP bleibt eine Teilaufnahme. Die Obergrenze ist 10 Sekunden. Zu lange Takes bei niedriger BPM werden abgewiesen. FREE startet beim ersten Signal und endet mit END oder nach 10 Sekunden. Die Machine nimmt alle gleichzeitig klingenden Stimmen auf. Externe DAW-Effekte gehören nicht zum Print.
 2. END beendet die Aufnahme. SAVE WAV schreibt eine 24-Bit-Mono-WAV in der Abtastrate des Hosts. DRAG WAV erzeugt eine temporäre Datei und startet einen externen Dateidrag. Die Annahme hängt vom Zielprogramm ab. Für dauerhafte Projekte SAVE WAV verwenden.
 3. Zielpad auswählen und REPLACE PAD oder REPLACE SAMPLE drücken. Das ersetzt den Sound. Der vollständige Take wird mit Host-Samplerate als One-Shot übernommen, mit neutralem Pitch, Rate, Warp und Start. Der kurze Decay ist für diesen Take ausgesetzt. Die Wiedergabe startet durch den nächsten Trigger. Für weitere Bearbeitung MUTATE öffnen. Der erneute Durchlauf durch Master und Effekte kann Lautstärke und Klang verändern. Filter und Character bleiben für die nächste Generation erhalten. Für weitere Generationen das Ergebnis spielen und erneut aufnehmen.
 4. Der Print-Puffer ist temporär. NEW ersetzt ihn sofort. Vor einer neuen Aufnahme oder dem Schließen des Projekts speichern oder resamplen. Geladene Prints werden wie andere Samples ins Set eingebettet.
@@ -67,7 +109,7 @@ Die 4×4-Matrix wählt die Stimme in dvd.machine. Das erste Pad liegt links unte
 
 HIT spielt den Ausschnitt, CHOP teilt ihn nach Transienten oder gleichmäßig. Die automatische Erkennung verwendet die 256 Peak-Paare der Übersicht, bei langen Sounds ist sie entsprechend grob. Marker ziehen oder mit Doppelklick setzen und entfernen. Bis zu 16 Slices. KEY spielt ab fünf Halbtönen unter dem Grundton. LOOP läuft nach dem Anschlag bis zum nächsten Trigger oder STOP. Für KEY und CHOP in der Machine die Noten 72–87 nutzen. Die Anschlagtasten des Samplers in HIT testen 16 feste Velocity-Werte. Die Hüllkurvenlänge unter MORE kann lange Sounds verkürzen.
 
-## MOD
+## MOTION · Modulation
 
 Oben die Quelle FILL, MORPH X oder MORPH Y auswählen. ASSIGN auf das Ziel ziehen, die Stärke mit Alt und vertikalem Ziehen verändern. Rechtsklick am Regler entfernt die Zuweisung für die aktuelle Quelle. Jede Achse wirkt bipolar um die Mitte. Die erste eigene Zuweisung ersetzt das Standardrouting der betreffenden Achse. BLEND schaltet die Standardzuweisungen beider Achsen aus. Eigene Zuweisungen und Fill wirken zusätzlich auf die gemischten Werte.
 
@@ -104,6 +146,6 @@ Im Sampler spielen alle übrigen Noten chromatisch. Für feste Zuordnungen in ei
 
 ## Klangweg
 
-Jedes Pad hat einen eigenen Hoch- und Tiefpass aus dvd.drum (therubyc/dvd.drum, 509ecbb, dsp/include/dvd/Chain.h und dsp/src/Chain.cpp). Base setzt den Hochpass, ganz links ist er aus. Width bestimmt den Abstand zum Tiefpass zwischen 0 und 10 Oktaven. Q steuert beide Resonanzen. Mit Base ganz links und Width ganz rechts ist die Filterung bei neutralem Morph-Punkt aus. Hohe Resonanz kann lauter werden. Der Color-Bereich bleibt gemeinsam.
+Im Legacy-Modus hat jedes Pad einen eigenen Hoch- und Tiefpass aus dvd.drum (therubyc/dvd.drum, 509ecbb, dsp/include/dvd/Chain.h und dsp/src/Chain.cpp). Base setzt den Hochpass, ganz links ist er aus. Width bestimmt den Abstand zum Tiefpass zwischen 0 und 10 Oktaven. Q steuert beide Resonanzen. Mit Base ganz links und Width ganz rechts ist die Filterung bei neutralem Morph-Punkt aus. Hohe Resonanz kann lauter werden. Der Color-Bereich bleibt gemeinsam.
 
 Die Instrumente sind Entwicklungsfassungen. Der Single spielt eine Sample-Quelle mit überlappenden One-Shots. Kein direktes MIDI-Learn im Plugin und keine Nachbildung einer bestimmten Hardware.

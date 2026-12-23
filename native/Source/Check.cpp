@@ -3,11 +3,44 @@
 #include <stdexcept>
 static void require(bool ok,const char*text){if(!ok)throw std::runtime_error(text);std::cout<<"PASS "<<text<<"\n";}
 #include "Checks040.h"
+#include "SessionChecks.h"
 int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI init;try{
- MachineDNAProcessor p;p.setPlayConfigDetails(0,2,48000,256);p.prepareToPlay(48000,256);juce::AudioBuffer<float>out(2,256);juce::MidiBuffer midi;midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(110)),32);p.processBlock(out,midi);double energy=0;for(int i=0;i<256;++i){if(!std::isfinite(out.getSample(0,i)))throw std::runtime_error("audio NaN");energy+=std::abs(out.getSample(0,i));if(i<32&&out.getSample(0,i)!=0)throw std::runtime_error("MIDI sample offset");}require(energy>.01,"native MIDI creates audio at specified sample offset");
- const auto snap=p.snapshot();require(snap["pads"].size()==16,"16 native pads exposed");require(p.getParameters().size()==16*(MachineDNAProcessor::PN+16)+MachineDNAProcessor::GN,"stable host parameters for pads, steps and globals");
- for(int recipe=1;recipe<=28;++recipe){MachineDNAProcessor f;f.prepareToPlay(44100,256);f.setParam("p0_recipeA",float(recipe));f.setParam("p0_intensityA",.8f);f.setParam("p0_characterA",.37f);double sum=0;for(int block=0;block<15;++block){midi.clear();if(block==0)midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(120)),0);f.processBlock(out,midi);for(int i=0;i<256;++i){auto x=out.getSample(0,i);if(!std::isfinite(x)||std::abs(x)>=1)throw std::runtime_error("invalid recipe audio");sum+=std::abs(x);}}require(sum>.01,"recipe produces finite native audio");}
- p.setParam("p0_depth",.73f);p.setParam("p0_memory",720);juce::MemoryBlock state;p.getStateInformation(state);MachineDNAProcessor restored;restored.setStateInformation(state.getData(),int(state.getSize()));require(std::abs(restored.pv[0][MachineDNAProcessor::Depth]->load()-.73f)<.002f&&restored.pv[0][MachineDNAProcessor::Memory]->load()==720,"parameter state round-trip");
+ if(argc==3&&juce::String(argv[1])=="--chords"){chordDemo(juce::File(juce::String::fromUTF8(argv[2])));return 0;}
+ md::Mapping lane;lane.nodes[1]=1;lane.arc[0]=1;
+ require(lane.at(0)==0&&lane.at(1./16)==1&&lane.at(.5/16)<.2f&&lane.at(1.5/16)==.5f,"curve segment endpoints and isolated bend");
+ lane.arc[0]=-1;require(lane.at(.5/16)>.8f,"negative curvature");
+ lane.steps=true;require(lane.at(.5/16)==0,"step hold ignores bend");
+ {
+   auto synth=std::make_unique<md::Engine>();
+   synth->prepare(44100);auto sample=md::generate(0);synth->source[0].store(&sample);auto& pad=synth->cfg.pad[0];
+   pad.hi=.01f;pad.ping=true;pad.tone.gate=1;pad.dna=false;
+   synth->noteOn(0,100);bool flipped=false,returned=false;
+   for(int i=0;i<1200;i++){
+      if(!std::isfinite(synth->render(i)))throw std::runtime_error("nonfinite ping");
+      if(synth->voices[0].backward)flipped=true;else if(flipped)returned=true;
+   }
+   require(flipped&&returned&&synth->voices[0].active,"ping pong crosses both ends");
+   synth->prepare(44100);pad.ping=false;pad.ctl.reverse=true;pad.grainOn=true;
+   synth->noteOn(0,110);float energy=0;
+   for(int i=0;i<400;i++)energy+=std::abs(synth->render(i));
+   require(std::isfinite(energy)&&energy>0,"reverse grain renders audio");
+   synth->panic();
+ }
+ sessionChecks();
+ auto pOwner=std::make_unique<MachineDNAProcessor>();auto& p=*pOwner;
+ if(argc==3&&juce::String(argv[1])=="--split-state"){
+   p.setParam("splitOut",1);
+   juce::MemoryBlock preset;p.getStateInformation(preset);
+   auto file=juce::File(juce::String::fromUTF8(argv[2]));
+   require(file.replaceWithData(preset.getData(),preset.getSize()),"write clean split state");
+   auto checkOwner=std::make_unique<MachineDNAProcessor>();auto& check=*checkOwner;check.setStateInformation(preset.getData(),int(preset.getSize()));
+   require(check.gv[check.SplitOut]->load()==1,"split state recalls");
+   return 0;
+ }
+ p.setPlayConfigDetails(0,2,48000,256);p.prepareToPlay(48000,256);juce::AudioBuffer<float>out(2,256);juce::MidiBuffer midi;midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(110)),32);p.processBlock(out,midi);double energy=0;for(int i=0;i<256;++i){if(!std::isfinite(out.getSample(0,i)))throw std::runtime_error("audio NaN");energy+=std::abs(out.getSample(0,i));if(i<32&&out.getSample(0,i)!=0)throw std::runtime_error("MIDI sample offset");}require(energy>.01,"native MIDI creates audio at specified sample offset");
+ const auto snap=p.snapshot();require(snap["pads"].size()==16,"16 native pads exposed");require(p.getParameters().size()==16*(MachineDNAProcessor::ArcA0+16)+MachineDNAProcessor::GN,"stable host parameters for pads, steps and globals");
+ for(int recipe=1;recipe<=28;++recipe){auto fOwner=std::make_unique<MachineDNAProcessor>();auto& f=*fOwner;f.prepareToPlay(44100,256);f.setParam("p0_recipeA",float(recipe));f.setParam("p0_intensityA",.8f);f.setParam("p0_characterA",.37f);double sum=0;for(int block=0;block<15;++block){midi.clear();if(block==0)midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(120)),0);f.processBlock(out,midi);for(int i=0;i<256;++i){auto x=out.getSample(0,i);if(!std::isfinite(x)||std::abs(x)>=1)throw std::runtime_error("invalid recipe audio");sum+=std::abs(x);}}require(sum>.01,"recipe produces finite native audio");}
+ p.setParam("p0_depth",.73f);p.setParam("p0_memory",720);juce::MemoryBlock state;p.getStateInformation(state);auto restoredOwner=std::make_unique<MachineDNAProcessor>();auto& restored=*restoredOwner;restored.setStateInformation(state.getData(),int(state.getSize()));require(std::abs(restored.pv[0][MachineDNAProcessor::Depth]->load()-.73f)<.002f&&restored.pv[0][MachineDNAProcessor::Memory]->load()==720,"parameter state round-trip");
  const auto wave=juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("MachineDNA-check.wav");{juce::WavAudioFormat fmt;std::unique_ptr<juce::AudioFormatWriter>w(fmt.createWriterFor(wave.createOutputStream().release(),44100,1,16,{},0));require(bool(w),"sample test writer");juce::AudioBuffer<float>b(1,4410);for(int i=0;i<4410;++i)b.setSample(0,i,.3f*std::sin(float(i)*.07f));w->writeFromAudioSampleBuffer(b,0,4410);}
  require(p.loadSample(4,wave),"sample import");p.getStateInformation(state);restored.setStateInformation(state.getData(),int(state.getSize()));require(restored.engine.source[4].load()->data.size()==4410,"sample embedded in host state and restored");check040(wave,argc,argv);
  {
@@ -35,7 +68,7 @@ int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI init;try{
  }
  wave.deleteFile();
  p.setParam("play",1);double peak=0;uint64_t notesBefore=p.engine.triggers.load();for(int n=0;n<800;++n){midi.clear();p.processBlock(out,midi);for(int i=0;i<256;++i)peak=std::max(peak,double(std::abs(out.getSample(0,i))));}require(p.engine.triggers.load()>notesBefore+10&&peak>.01&&peak<1,"native sequencer runs without editor");
- MachineDNAProcessor instrument;
+ auto instrumentOwner=std::make_unique<MachineDNAProcessor>();auto& instrument=*instrumentOwner;
  instrument.prepareToPlay(48000,256);
  instrument.setParam("p0_slices",4);instrument.setParam("p0_warp",2);
  instrument.setParam("p0_base",.2f);instrument.setParam("p0_width",.35f);
@@ -140,6 +173,69 @@ int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI init;try{
     md::MachineControls settings{true,1,1,1,1,1,1,1};md::Circuit circuit;circuit.reset(48000);
     md::Hit first,second,after; circuit.strike(settings,0,0,1,4287,first);circuit.strike(settings,0,.03,1,4287,second);circuit.strike(settings,0,10,1,4287,after);
     require(second.gain<first.gain&&std::abs(after.gain-first.gain)<.001f&&first.cents!=0,"fatigue, recovery and tolerance");
+ }
+ {
+    md::Timbre tone;
+    tone.attack=2;tone.decay=20;tone.sustain=.4f;tone.gate=2;tone.release=12;
+    md::Contour adsr;adsr.start(tone,48000,.5,false,true,.7f,1);
+    float crest=0;
+    for(int i=0;i<2400;i++)crest=std::max(crest,adsr.advance(i,200));
+    require(crest>.99f&&std::abs(adsr.amp-.4f)<.001f,"ADSR attack, decay and held sustain");
+    adsr.off(576);for(int i=0;i<576;i++)adsr.advance(i+2400,200);
+    require(!adsr.releaseLeft&&adsr.amp<.002f,"ADSR note release");
+    auto voiceOwner=std::make_unique<MachineDNAProcessor>();auto& voice=*voiceOwner;voice.prepareToPlay(48000,256);
+    voice.setParam("p0_Gate",2);voice.setParam("p0_Release",10);
+    midi.clear();midi.addEvent(juce::MidiMessage::noteOn(2,36,juce::uint8(99)),0);
+    midi.addEvent(juce::MidiMessage::noteOff(1,36),40);voice.processBlock(out,midi);
+    require(voice.engine.voices[0].contour.releaseLeft<0,"ADSR ignores other MIDI channels");
+    midi.addEvent(juce::MidiMessage::noteOff(2,36),120);voice.processBlock(out,midi);
+    require(voice.engine.voices[0].contour.releaseLeft==344,"ADSR actual note off offset");
+    voice.prepareToPlay(48000,256);voice.setParam("p0_Choke",1);voice.setParam("p0_Short",10);voice.setParam("p0_Edge",5);
+    midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(110)),0);
+    for(int b=0;b<4;b++)voice.processBlock(out,midi);
+    require(!voice.engine.voices[0].active&&out.getMagnitude(0,256)<.001f,"isolated choke without other trigger");
+    md::Controls controls;controls.q=1;tone.drive=1;
+    for(int rate:{44100,48000,96000})for(int mode=1;mode<=5;mode++){
+       md::ColourVoice path;tone.mode=mode;path.start(tone,rate);
+       for(int n=0;n<24000;++n){
+          tone.cut=((n/220)%2)?20:20000;
+          float y=path.filter(3.f*std::sin(.23f*n),tone,controls,rate,.5f);
+          if(!std::isfinite(y)||!std::isfinite(path.bp)||std::abs(y)>2)throw std::runtime_error("SVF stress");
+       }
+    }
+    {
+      md::ColourVoice path;tone.routing=0;tone.mode=1;path.start(tone,48000);
+      require(path.filter(.51f,tone,controls,48000,.5f)==.51f,"VCF routing zero passes dry signal");
+      voice.setParam("p0_FAtk",12);voice.setParam("p0_FSus",.3f);voice.setParam("p0_FRel",200);
+      voice.getStateInformation(state);restored.setStateInformation(state.getData(),int(state.getSize()));
+      require(std::abs(restored.pv[0][restored.FSus]->load()-.3f)<.001f&&restored.pv[0][restored.FRel]->load()==200,"filter ADSR saved with voice");
+    }
+    require(true,"SVF sweep extremes and hat filters, 44.1/48/96 kHz");
+    std::array<double,9> sig{};
+    for(int j=0;j<9;++j){
+       tone.style=j;tone.wear=.6f;md::ColourVoice path;path.start(tone,48000);
+       for(int i=0;i<4800;i++){
+          float x=path.convert(std::sin(i*.1f)*.3f,tone,48000,i);
+          sig[j]+=x*x;
+       }
+       for(int n=0;n<j;n++)if(std::abs(sig[n]-sig[j])<.001)throw std::runtime_error("duplicate style");
+    }
+    require(true,"nine different converter styles");
+    md::Sample sample;sample.data.resize(48000,.00001f);
+    md::Playing test;test.sample=&sample;test.end=48000;
+    for(int fx=1;fx<=28;fx++){
+      test.slot[0]={fx,.93f,1};
+      for(int i=1;i<47000;i+=101){
+         float x=voice.engine.read(test,2,i);
+         if(!std::isfinite(x)||std::abs(x)>.00025f)throw std::runtime_error("quiet FX tail amplified");
+      }
+    }
+    require(true,"all 28 FX quiet-tail bounds at -100 dBFS");
+    voice.prepareToPlay(48000,256);voice.setParam("p0_Choke",0);voice.setParam("p0_recipeA",6);
+    midi.addEvent(juce::MidiMessage::noteOn(1,36,juce::uint8(110)),0);voice.processBlock(out,midi);
+    voice.setParam("p0_characterA",1);voice.processBlock(out,midi);
+    require(voice.engine.voices[0].fade>0,"crossfade active on Character edit");
+    voice.processBlock(out,midi);require(!voice.engine.voices[0].fade,"crossfade settles");
  }
  std::cout<<"Native processor checks passed\n";return 0;
  }catch(const std::exception&e){std::cerr<<"FAIL "<<e.what()<<"\n";return 1;}}

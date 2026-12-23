@@ -28,6 +28,14 @@ s=s.replace("$('#reset').onclick=()=>{stop();pads.forEach(p=>p.voice=null);statu
 s=s.replace("$('#load').onclick=()=>$('#file').click();", "$('#load').onclick=()=>Native.send({type:'load',pad:app.selected});")
 s=s.replace("source:sample(kinds[k],id>=8?1:0)","source:{data:new Float32Array(512),sr:44100,name:'Connecting …'}")
 bridge='''
+let single=false;
+function performanceState(snapshot){
+ single=!!snapshot.single;
+ $('#machine').classList.toggle('single',single);
+ $('h2').textContent=single?'dvd.sampler':'dvd.machine';
+ $('.edition').textContent=single?'SINGLE / C3 = MIDI 60':'16 VOICES / MIDI 36–51';
+ if(single){app.selected=0;$('#living').textContent='LIVING';$('#selected-info').textContent='C3 · '+pads[0].source.name}
+}
 app.host=false;
 window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
 window.addEventListener('drop',e=>{
@@ -57,12 +65,14 @@ if(Native.backend){Native.backend.addEventListener('mdState',snapshot=>{
 '''
 s=s.replace('showGuide();render();', 'showGuide();render();'+bridge,1)
 s=s.replace('</style>',(root/'native/UI/performance.css').read_text(encoding='utf8')+'</style>')
-s=s.replace('app.host=false;\nconst nativeKeys', (root/'native/UI/performance.js').read_text(encoding='utf8')+'\napp.host=false;\nconst nativeKeys')
 s=s.replace('Native.applying=true;Native.ready=true;', 'Native.applying=true;Native.ready=true;')
 s=s.replace("app.selected=i;render();playPad(i);","app.selected=single?0:i;render();playPad(i);").replace("e.preventDefault();toggle();","e.preventDefault();if(single)playPad(0);else toggle();")
 s=s.replace("25,2000,5","25,10000,5")
 s=s.replace('</html>', '''<button onclick="location.href='/'" style="position:fixed;bottom:5px;right:10px;z-index:9999">← PLAY</button></html>''').replace('dvd.sample.grp','dvd.machine')
 s=s.replace("'Comb','Ratchet']","'Comb','Ratchet','Burn','Fold','Scratch','Laser','Buffer','Skip','Rot','Melt','Bleed','Error','Seek','Ghost','Fragment','Spindle','Layer','Rewrite','Eject','12-bit']")
+s=s.replace('</html>','<script>'+(root/'native/UI/help.js').read_text(encoding='utf-8-sig')+'</script></html>')
+s=s.replace('</style>',(root/'native/UI/pattern.css').read_text(encoding='utf8')+'</style>')
+s=s.replace('#7fa3ae','#000000').replace('#e65f1c','#aa0000')
 import runpy
 runpy.run_path(str(root/'native/tools/hardware.py'))
 (root/'native/UI/index.html').write_text(s,encoding='utf8')

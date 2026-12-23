@@ -1,0 +1,4 @@
+Loaded VST3: dvd.sampler instrument=1
+factory dna=1 depth=0.18 analog=0.35
+DNA 0 relative waveform difference RMS=0
+DNA 1 relative waveform difference RMS=0.0741088

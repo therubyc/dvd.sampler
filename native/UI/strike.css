@@ -1,0 +1,41 @@
+main.machine{background:repeating-linear-gradient(#ccc 0 2px,#c0c0c0 2px 6px,#cbcbcb 6px 7px,#c0c0c0 7px 10px);box-shadow:inset 4px 4px white,inset -4px -5px #444,inset 0 -12px #888;clip-path:polygon(0 14px,7px 14px,7px 7px,14px 7px,14px 0,calc(100% - 14px) 0,calc(100% - 14px) 7px,calc(100% - 7px) 7px,calc(100% - 7px) 14px,100% 14px,100% calc(100% - 14px),calc(100% - 14px) calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,14px calc(100% - 14px),0 calc(100% - 14px))}
+.bolt16{position:absolute;width:12px;height:12px;background:linear-gradient(135deg,#999 40%,black 40% 56%,#888 56%);outline:2px solid #222;box-shadow:2px 2px white;pointer-events:none}
+.tl,.tr{top:18px}.bl,.br{bottom:20px}.tl,.bl{left:10px}.tr,.br{right:10px}
+main.machine header{background:none;color:#0000aa;border-bottom:2px solid black;padding-inline:34px}
+header .disc{filter:brightness(.15)}
+header small{color:#444}
+main.machine header #pages button.on{background:#0000aa}
+main.machine footer{margin:0 6px 8px;padding:0 28px;border:0;height:36px}
+main.machine #library{background:#c0c0c0;margin-inline:-16px;padding-inline:16px;gap:7px}
+main.machine:not(.print16) #printer{display:none}
+main.machine:has(#printer[hidden]) #print16{display:none}
+main.machine article>section>.row:first-child{background:#a00;color:white}
+main.machine article>section>.row:first-child small,main.machine #fileName,main.machine #per+span{color:white}
+main.machine article>section>.row:first-child button.on{border-color:white}
+main.machine #bank{gap:10px}
+main.machine #bank button{height:88px;background:#d0d0d0;box-shadow:inset 3px 3px #fff,inset -3px -3px #999,0 4px #555,0 6px black}
+main.machine #bank button.on{background:#a00;box-shadow:inset 2px 2px #500,0 3px black;translate:0 3px}
+main.machine #bank button:hover{outline:2px solid #0000aa}
+main.machine.print16 #bank button{height:75px}
+main.machine #engine,main.machine article>section{background-color:#c0c0c0}
+main.machine .dial,main.machine #genes .dial{box-shadow:0 4px #555,0 6px black}
+#strike16{display:none;width:100%;height:258px;margin:6px 0;image-rendering:pixelated;cursor:pointer;border:4px inset #666;background:#0000aa}
+.print16 #strike16{height:207px}
+.memory16 #strike16{display:block}
+.memory16 #wave{display:none}
+main.machine #slots .slot .screen{box-shadow:2px 2px black}
+main.machine .scope svg{shape-rendering:crispEdges}
+main.machine .slot:not(.off) .scope svg polyline{stroke:#a00}
+
+main.machine #bank button{height:82px} #strike16{height:234px} main.machine.print16 #bank button{height:69px}.print16 #strike16{height:183px}
+
+main.machine:not(.print16) #bank button{height:92px}
+main.machine.print16 #bank button{height:78px}
+main.machine .slot.off .scope svg polyline{stroke:#444}
+main.machine:not(.focus) #genes .dial{width:55px}
+main.machine:not(.focus) #dna{margin:14px 0 24px}
+main.machine:not(.focus) #slots .slot{padding-block:14px}
+main.machine #bank button.on small{color:white}
+main.machine #bank button:active{translate:0 4px;box-shadow:0 2px black}
+main.machine .sound #fileName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+main.machine .sound .row:first-child>nav{flex-shrink:0}

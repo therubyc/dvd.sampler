@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(MachineDNA VERSION 1.2.0 LANGUAGES C CXX)
+project(MachineDNA VERSION 1.5.1 LANGUAGES C CXX)
 set(MACHINE_DNA_JUCE_PATH "" CACHE PATH "Local JUCE 8.0.12 source checkout")
 if(MACHINE_DNA_JUCE_PATH)
  add_subdirectory("${MACHINE_DNA_JUCE_PATH}" JUCE)

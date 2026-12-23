@@ -1,3 +1,7 @@
+if(group){
+ $('#midi').insertAdjacentHTML('beforebegin','<button id=splitOut title="Mix sendet alle Pads auf 1/2. Split sendet Pad 01 auf 1/2 und Pads 02–16 auf eigene Ausgänge vor dem Master. Resample bleibt der Gesamtmix.">Mix 1/2</button>');
+ $('#splitOut').onclick=()=>globalSet('splitOut',+!latest.splitOut);
+}
 const circuitLabels=[
  ['power','Supply','Loud signals pull down the shared output.'],
  ['heat','Heat','Sustained energy gradually increases saturation.'],
@@ -7,9 +11,6 @@ const circuitLabels=[
  ['wow','Clock','A shared slow drift changes playback speed.'],
  ['recovery','Recovery','Longer recovery keeps a voice fatigued between strikes.']
 ];
-$('#pages').insertAdjacentHTML('beforeend','<button>Machine</button><button>Mutate</button>');
-$('#pages').children[4].onclick=()=>studioPage(4);
-$('#pages').children[5].onclick=()=>studioPage(5);
 $('article').insertAdjacentHTML('beforebegin','<section hidden id=circuit><div class=row><button id=circuitOn>Machine</button><small id=explain>Shared supply and clock · fatigue follows each voice</small><span class=push>LOAD</span><meter id=loadMeter max=1></meter><span>HEAT</span><meter id=heatMeter max=1></meter></div><div id=circuits></div></section>');
 $('footer').lastElementChild.remove();
 $('footer').insertAdjacentHTML('beforeend','<div class=push id=masterBus></div><meter id=levelMeter max=1 high=".81" optimum=".4"></meter><output id=db>−∞</output>');
@@ -30,7 +31,12 @@ addFader('masterDrive','Drive','Full mix saturation before gain',0,18,.1);
 addFader('masterGain','Gain','Master trim · double-click for +9 dB',-24,18,.1);
 $('#circuitOn').onclick=()=>globalSet('machineOn',+!latest.machineOn);
 function syncMaster(s){
- restoreBank(s);
+ if(group){
+    $('#splitOut').textContent=s.splitOut?'Split 16':'Mix 1/2';
+    $('#splitOut').classList.toggle('on',!!s.splitOut);
+    $('#masterBus').title=s.splitOut&&!s.splitPost?'Master und Anzeige gelten für Resample. Die 16 Ausgänge sind vor dem Master.':'Stereo master';
+ }
+ restoreBank(s);voiceSync(s.pads[pad]);
  $('#levelMeter').value=s.peak;
  $('#db').textContent=(s.peak>.0001?(20*Math.log10(s.peak)).toFixed(1):'−∞')+' dB';
  $('#loadMeter').value=s.machineOn?s.stress:0;
@@ -41,9 +47,11 @@ function syncMaster(s){
 }
 function changeLab(index){
  if(labPad>=0)exitLab();
- $('#library').hidden=index===5;
- $('#circuit').hidden=index!==4;
- if(index===5)openLab();
- for(const id of ['#choose','#draw','#load','#midi'])$(id).disabled=index===5;
+ $('#library').hidden=index===3;
+ $('#voicePanel').hidden=index!==1;
+ $('#circuit').hidden=index!==1;
+ $('article').hidden=index===1;
+ if(index===3)openLab();
+ if(index===1&&latest)voiceSync(latest.pads[pad]);
+ for(const id of ['#choose','#draw','#load','#midi'])$(id).disabled=index===3;
 }
-

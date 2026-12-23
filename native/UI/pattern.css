@@ -1,0 +1,34 @@
+body{background:#0000aa radial-gradient(#3333cc 1px,transparent 1.4px) 0 0/8px 8px}
+#machine{--shell:#ececec;--ink:#000;--key:#fff;--line:#aaa}
+#machine .unit{background:var(--shell);border:2px solid #000;border-radius:0;box-shadow:4px 4px #000;color:black}
+#machine header{background:#0000aa;color:#fff;border-bottom:3px solid #5555ff;margin-inline:-22px;padding-inline:22px}
+#machine h2{font:800 24px Inter,'Segoe UI',sans-serif;letter-spacing:-1px}
+#machine .edition,#machine .audio-state{color:white}
+#machine .led{border-radius:0;border-color:black;background:#fff}
+#machine .pad,#machine .flat-button,#machine .rack button,#machine .strip button,#machine .step,#machine select,#machine .transport input[type=number]{background:#e6e6e6;color:#000;border:1px solid black;border-radius:0;box-shadow:2px 2px #000}
+#machine .step.on{background:#000;color:white}
+#machine .step.accent,#machine .pad[aria-pressed=true],#machine .play,#machine .lit{background:#a00;color:white;border-color:black}
+#machine .pad .pad-symbol,#machine .pad .shortcut{color:inherit!important}
+#machine .display,#machine .module .display,#machine .recipe,#machine .wave{background:white;border:1px solid #000;border-radius:0!important;box-shadow:2px 2px #000}
+#machine .display svg{color:black!important;shape-rendering:crispEdges;filter:brightness(0)}
+#machine .display-label,#machine .module,#machine .voice-meta,#machine .source-head,#machine .section-line small,#machine .slot,#machine .flow,#machine .hit-stat,#machine .step-info,#machine .status,#machine .unit output,#machine .color,#machine .library,#machine .mutations,#machine .rack,#machine .strip{color:#000}
+#machine .dial{background:#fff;border:2px solid #000;box-shadow:1px 2px #000}
+#machine .dial:after{background:#000;border-radius:0}
+#machine .sequencer,#machine .source,#machine .below,#machine .color{border-color:#333}
+#machine .wave{background:#000;color:white}
+#machine input{accent-color:#a00}
+#touch{background:#fff radial-gradient(#aaa 1px,transparent 1px) 0 0/8px 8px;border:1px solid #000;border-radius:0}
+#touch span{color:#000}
+#touch i{border-radius:0;background:#a00;border:1px solid black}
+
+#machine.single .main{display:block}
+#machine.single .main>section:first-child{display:none}
+#machine.single .below{margin-top:24px;padding-top:24px}
+#machine.single canvas#wave{height:142px}
+#machine #status{color:#fff;border-left:2px solid white}
+#machine #folder-info{color:#333}
+#machine #wave{background:white}
+#machine .mini-wrap .dial:after,#machine .meter span.lit{background:black;border-color:black}
+#machine .meter span{border-color:#777}
+#machine .status{font:13px Consolas}
+#machine .color-controls .mini-wrap .dial:after{background:black}

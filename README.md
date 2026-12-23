@@ -1,12 +1,31 @@
-# dvd.sampler + dvd.machine 1.2.0
+# dvd.sampler + dvd.machine
 
-Two Windows x64 VST3 instruments with a shared sound engine. Play samples chromatically in dvd.sampler (MIDI 60 = C3) or use the 16 pads in dvd.machine. Drop audio onto a pad, change pitch, resample the master on the next bar and use Mutate to explore 16 variations.
+Two Windows x64 VST3 instruments with a shared sound engine.
 
-[Download both instruments](https://github.com/therubyc/machineDNA/releases/tag/v1.2.0) · [Installation and controls](native/SAMPLER.md) · [Build and test](native/BUILD.md)
+| Instrument | Windows VST3 | Source for this build |
+| --- | --- | --- |
+| dvd.sampler | [1.5.1](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.sampler-1.5.1-Windows-x64.zip) | [Source ZIP](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.sampler-1.5.1-Sources.zip) |
+| dvd.machine | [1.4.2](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.machine-1.4.2-Windows-x64.zip) | [Source ZIP](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.machine-1.4.2-Sources.zip) |
 
-![dvd.machine](native/verification/resample12/group-resample.png)
+Close the DAW, back up any previous plugin outside the plugin directory and copy the entire extracted .vst3 folder into `C:\Program Files\Common Files\VST3`. Restart the DAW and rescan if necessary. The editor requires Microsoft Edge WebView2 Runtime.
 
-The earlier M4L version is preserved below and on `main`; its installation instructions apply only to that version.
+## dvd.sampler
+
+Play chromatically from C3 (MIDI 60). Open DNA for per-hit variation, use Ctrl for the modulation matrix and click an envelope control to edit playback and gate settings.
+
+![dvd.sampler](native/verification/sampler151/play.png)
+
+[Sampler guide in German](native/SAMPLER15-DE.md)
+
+## dvd.machine
+
+Load a 16-pad kit from a folder, edit individual sounds and use Split 16 for separate stereo outputs.
+
+![dvd.machine](native/verification/strike142/group-initial-play.png)
+
+[Session guide in German](native/SESSION14-DE.md) | [Build and test](native/BUILD.md)
+
+The native directory contains the latest shared development tree. Use the individual source archives above for the exact release snapshots. Older packages in dist are historical.
 
 ---
 # Machine DNA v0.2

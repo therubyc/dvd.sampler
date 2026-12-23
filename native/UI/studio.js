@@ -1,9 +1,9 @@
 const main=$('main');
 window.addEventListener('load',fit);
 $('header small').textContent='0.9';
-$('.vents').outerHTML='<nav class="push" id=pages><button class=on>Play</button><button>Morph</button><button>Fill</button><button>Print</button></nav>';
+$('.vents').outerHTML='<nav class="push" id=pages><button class=on>Play</button><button>Voice</button><button>Motion</button><button>Mutate</button></nav>';
 $('#load').textContent='Open file…';
-$('#pages').children[3].textContent='Resample';
+
 $('#midi').title=group?'Advanced editor':'C3 = MIDI 60 · Takes on channel 16';
 $('#midi').textContent='More';
 $('#fillbar').hidden=true;
@@ -13,7 +13,7 @@ $('#reverse').insertAdjacentHTML('afterend','<select id=vintage aria-label="Samp
 $('#vintage').onchange=e=>{p.grit=e.target.selectedIndex;flush()};
 $('#clear').textContent='Clear';
 $('#clear').title='Clear this source on the selected pad';
-$('#pages').children[2].textContent='Mod';
+
 
 $('#fillbar').insertAdjacentHTML('afterend',`<section id=printer hidden>
 <select id=syncLength title="Host sync • maximum 10 seconds"><option value=1>1 bar</option><option value=2>2 bars</option><option value=4>4 bars</option><option value=0>Free</option></select><button id=armPrint>● Record</button><span id=printTime>Ready</span><canvas width=480 height=58 id=printWave></canvas>
@@ -25,7 +25,7 @@ $('#takes').insertAdjacentHTML('afterend',`<div id=surface>
 <div id=hint>Store → A–D captures the 17 dials. Blend uses XY to mix them.</div>
 </div>`);
 $('#motion').parentElement.firstChild.textContent='Takes';
-$('#motion').insertAdjacentHTML('beforebegin','<button id=writeKnobs title="Record XY and all 17 knobs until Stop or 16 beats">● All</button>');
+$('#motion').insertAdjacentHTML('beforebegin','<button id=writeKnobs title="Record XY and all 17 knobs in a rolling window until Stop">● All</button>');
 $('#live').textContent='Manual';
 $('#live').onclick=()=>{endTake();send('recall',{slot:0});p.run=false};
 $('#rec').parentElement.lastChild.textContent=' Auto';
@@ -45,14 +45,14 @@ routes.forEach((knob,i)=>{
 morphPanel.firstChild.firstChild.innerHTML='<button id=expand>Morph ↗</button>';
 function studioPage(index){
  if(record||manualTake)endTake();
- main.classList.toggle('focus',index===1);
- $('#printer').hidden=index!==3;$('#fillbar').hidden=index!==2;
- $('#expand').textContent=index===1?'↙ Play':'Morph ↗';
- mark('#pages',index);if(index!==2)assign(false);
+ main.classList.toggle('focus',index===2);
+ $('#printer').hidden=index!==0;$('#fillbar').hidden=index!==2;
+ $('#expand').textContent=index===2?'↙ Play':'Morph ↗';
+ mark('#pages',index);page14(index);if(index!==2)assign(false);
  fit();
 }
 [...$('#pages').children].forEach((el,i)=>el.onclick=()=>studioPage(i));
-$('#expand').onclick=()=>studioPage(main.classList.contains('focus')?0:1);
+$('#expand').onclick=()=>studioPage(main.classList.contains('focus')?0:2);
 let manualTake=false,storing=false;
 function beginTake(mask,replace=false){
  if(!ready||record)return;
@@ -62,7 +62,7 @@ function beginTake(mask,replace=false){
     else{manualTake=false;msg('8 takes full · Shift + draw or Shift + All to overwrite selected take');return}
  }
  record=p;record.recPad=pad;record.takes[p.take]=[];record.t0=performance.now();p.run=false;
- send('record',{slot:p.take+1,mask});mark('#takes',p.take)
+ send('record',{slot:p.take+1,mask,bars:+$('#window14').value});mark('#takes',p.take)
 }
 function endTake(){
  if(record){

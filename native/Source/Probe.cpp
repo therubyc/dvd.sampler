@@ -1,7 +1,113 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <iostream>
 int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI gui;try{if(argc<2)throw std::runtime_error("Pass the VST3 bundle path");juce::AudioPluginFormatManager fm;fm.addFormat(std::make_unique<juce::VST3PluginFormat>());juce::OwnedArray<juce::PluginDescription>types;for(auto*f:fm.getFormats())f->findAllTypesForFile(types,juce::String::fromUTF8(argv[1]));if(types.isEmpty())throw std::runtime_error("No VST3 class found");juce::String error;auto p=fm.createPluginInstance(*types[0],48000,256,error);if(!p)throw std::runtime_error(error.toStdString());std::cout<<"Loaded VST3: "<<types[0]->name<<" instrument="<<types[0]->isInstrument<<"\n";if(!types[0]->isInstrument)throw std::runtime_error("Not an instrument");p->setPlayConfigDetails(0,2,48000,256);p->prepareToPlay(48000,256);juce::AudioBuffer<float>b(2,256);juce::MidiBuffer midi;
- if(argc==4&&juce::String(argv[2])=="--beat"){
+ if(argc>=3&&juce::String(argv[2])=="--rules"){
+    auto set=[&](juce::String label,float value){
+       for(auto* a:p->getParameters())if(a->getName(80)==label){a->setValueNotifyingHost(value);return;}
+       throw std::runtime_error("missing "+label.toStdString());
+    };
+    set("machineOn",0);set("Pad 1 dna",0);set("Pad 1 Release",0);set("Pad 1 Short",.01f);
+    set("Pad 1 Edge",.02f);set("Pad 1 Choke",.5f);
+    auto tail=[&](int rule,int vel,int next,int gate){
+        set("Choke rule",rule*.25f);set("Pad 1 Gate",gate*.5f);
+        double energy=0;
+        for(int k=0;k<170;++k){
+           b.clear();midi.clear();
+           if(!k)midi.addEvent(juce::MidiMessage::noteOn(1,60,juce::uint8(vel)),0);
+           if(k==4){
+             if(next)midi.addEvent(juce::MidiMessage::noteOn(1,next,juce::uint8(1)),0);
+             else midi.addEvent(juce::MidiMessage::noteOff(1,60),0);
+           }
+           p->processBlock(b,midi);if(k>=8&&k<18)energy+=b.getRMSLevel(0,0,256);
+        }
+        std::cout<<"rule="<<rule<<" velocity="<<vel<<" next="<<next<<" gate="<<gate<<" tail="<<energy<<std::endl;
+        return energy;
+    };
+    double ref=tail(0,105,0,1);
+    if(!(ref>.001&&tail(0,105,0,2)<ref*.01&&tail(1,105,60,1)<ref*.08&&tail(1,105,62,1)>ref*.7
+         &&tail(2,105,62,1)<ref*.08&&tail(3,64,0,1)<ref*.01&&tail(3,65,0,1)>ref*.25&&tail(4,105,0,1)<ref*.01))
+         throw std::runtime_error("gate or choke mismatch");
+    std::cout<<"PASS trigger rules"<<std::endl;p->releaseResources();return 0;
+ }
+ if(argc>=3&&juce::String(argv[2])=="--dna"){
+    auto param=[&](juce::String label){
+       for(auto* a:p->getParameters())if(a->getName(80)==label)return a;
+       throw std::runtime_error("missing "+label.toStdString());
+    };
+    auto* dna=param("Pad 1 dna");
+    std::cout<<"factory dna="<<dna->getValue()<<" depth="<<param("Pad 1 depth")->getValue()<<" analog="<<param("analog")->getValue()<<std::endl;
+    if(dna->getValue()<.5f)throw std::runtime_error("DNA initially disabled");
+    param("machineOn")->setValueNotifyingHost(0);
+    auto render=[&](bool enabled){
+       dna->setValueNotifyingHost(enabled?1.f:0.f);
+       std::vector<float> prev;
+       double error=0,energy=0;
+       for(int n=0;n<20;++n){
+          std::vector<float> hit;
+          for(int k=0;k<120;++k){
+             b.clear();midi.clear();
+             if(k==0)midi.addEvent(juce::MidiMessage::noteOn(1,60,juce::uint8(105)),0);
+             if(k==36)midi.addEvent(juce::MidiMessage::noteOff(1,60),0);
+             p->processBlock(b,midi);
+             if(k<36)hit.insert(hit.end(),b.getReadPointer(0),b.getReadPointer(0)+256);
+          }
+          if(n>=4)for(size_t i=0;i<hit.size();i++){double d=hit[i]-prev[i];error+=d*d;energy+=hit[i]*hit[i];}
+          prev=std::move(hit);
+       }
+       if(!(energy>.001&&std::isfinite(error)))throw std::runtime_error("bad audio");
+       double ratio=std::sqrt(error/energy);
+       std::cout<<"DNA "<<enabled<<" relative waveform difference RMS="<<ratio<<std::endl;
+       return ratio;
+    };
+    auto off=render(false),on=render(true);
+    if(on<=off+.001)throw std::runtime_error("no additional hit variation");
+    p->releaseResources();return 0;
+ }
+ if(argc>=3&&juce::String(argv[2])=="--split"){
+    p->releaseResources();
+    if(p->getBusCount(false)!=16||!p->enableAllBuses()||p->getTotalNumOutputChannels()!=32)
+        throw std::runtime_error("expected 16 stereo buses");
+    juce::AudioProcessorParameter* split=nullptr;
+    for(auto* a:p->getParameters())if(a->getName(80)=="splitOut")split=a;
+    if(!split)throw std::runtime_error("missing split parameter");
+    split->setValueNotifyingHost(1);
+    p->prepareToPlay(48000,256);
+    b.setSize(32,256);
+    for(int pad=0;pad<16;pad++){
+       midi.clear();midi.addEvent(juce::MidiMessage::allSoundOff(1),0);
+       for(int i=0;i<4;i++){b.clear();p->processBlock(b,midi);midi.clear();}
+       midi.addEvent(juce::MidiMessage::noteOn(1,36+pad,juce::uint8(115)),24);
+       b.clear();p->processBlock(b,midi);
+       for(int ch=0;ch<32;++ch){
+          float peak=b.getMagnitude(ch,0,256);
+          if((ch/2==pad?peak<.00001f:peak!=0)||!std::isfinite(peak)||b.getMagnitude(ch,0,24)>0)
+             throw std::runtime_error("routing mismatch pad "+std::to_string(pad+1)+" channel "+std::to_string(ch+1)+" peak "+std::to_string(peak));
+       }
+       std::cout<<"PASS MIDI "<<36+pad<<" -> "<<p->getBus(false,pad)->getName()<<" only"<<std::endl;
+    }
+    split->setValueNotifyingHost(0);midi.clear();b.clear();p->processBlock(b,midi);
+    if(b.getMagnitude(0,0,256)==0)throw std::runtime_error("mix silent");
+    for(int ch=2;ch<32;++ch)if(b.getMagnitude(ch,0,256)>0)throw std::runtime_error("duplicate mix");
+    p->releaseResources();
+    auto layout=p->getBusesLayout();
+    for(int j=1;j<15;++j)layout.outputBuses.set(j,juce::AudioChannelSet::disabled());
+    if(!p->setBusesLayout(layout))throw std::runtime_error("sparse layout");
+    p->prepareToPlay(48000,256);split->setValueNotifyingHost(1);b.setSize(4,256);
+    midi.clear();midi.addEvent(juce::MidiMessage::noteOn(1,51,juce::uint8(111)),0);b.clear();p->processBlock(b,midi);
+    if(b.getMagnitude(2,0,256)==0||b.getMagnitude(0,0,256)!=0)throw std::runtime_error("sparse output 16");
+    std::cout<<"PASS stereo mix, sparse pad 16 and no duplicate audio"<<std::endl;
+    p->releaseResources();return 0;
+ }
+ if(argc>=4&&juce::String(argv[2])=="--beat"){
+    if(argc>4){
+        int style=std::atoi(argv[4]);
+        for(auto* param:p->getParameters()){
+            auto name=param->getName(80);
+            if(name.endsWith(" Style"))param->setValueNotifyingHost(style/8.f);
+            if(name.endsWith(" Condition"))param->setValueNotifyingHost(.48f);
+            if(name.endsWith(" Choke")&&name.startsWith("Pad 3 "))param->setValueNotifyingHost(.37f);
+        }
+    }
     constexpr int frames=192000;
     juce::AudioBuffer<float> song(1,frames);
     for(int start=0;start<frames;start+=256){
@@ -33,6 +139,10 @@ int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI gui;try{if(argc<2)
     // Measure positive-going crossings in the pitched tail of the factory kick.
     auto measure=[&](int note){
         p->prepareToPlay(48000,256);
+        // Returning to the same host rate does not force a VST3 reset.
+        // Drain sustained voices and filter tails before measuring each octave.
+        midi.clear();midi.addEvent(juce::MidiMessage::allSoundOff(1),0);
+        for(int i=0;i<32;++i){p->processBlock(b,midi);midi.clear();}
         midi.clear();midi.addEvent(juce::MidiMessage::noteOn(1,note,juce::uint8(120)),0);
         int n=0;float last=0;
         for(int k=0;k<66;k++){

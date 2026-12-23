@@ -1,0 +1,5 @@
+Loaded VST3: dvd.machine instrument=1
+PASS actual binary MIDI render: energy=127.576 peak=0.103075
+PASS actual VST3 state roundtrip, 4369 parameters
+PASS actual VST3 editor -> host parameter roundtrip
+VST3 binary checks passed

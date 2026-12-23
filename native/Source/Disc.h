@@ -12,14 +12,16 @@ case 16: { // Skip
     wet=read(v,stage-1,index-std::fmod(k,3.)*span*s.rate);break;}
 case 17: { // Rot
     double h=std::sin(std::floor(t*610.)*31.73)*43758.54;
-    wet=h-std::floor(h)<c*.8?0.f:dry;break;}
+    wet=dry*float(1-.8*c*(h-std::floor(h)));break;}
 case 18: // Melt
     wet=read(v,stage-1,v.first+s.rate*std::log1p(std::max(0.,t)*(1+12*c))/(1+12*c));break;
 case 19: // Bleed
     wet=.68f*dry+.46f*read(v,stage-1,index-(.004+c*.082)*s.rate);break;
 case 20: { // Error
     double q=std::pow(2.,std::round(3+7*(1-c)));
-    wet=float(std::round(dry*q)/q-dry)*float(q);break;}
+    // Do not normalise the residual to full scale. Quiet tails stay quiet.
+    float error=float(std::round(dry*q)/q-dry);
+    wet=.7f*dry+error*std::min(1.4f,6.f*std::abs(dry));break;}
 case 21: { // Seek
     double span=.015+.08*(1-c),k=std::floor(std::max(0.,t)/span);
     wet=read(v,stage-1,v.first+std::fmod((t+span*std::fmod(k*7.,5.))*s.rate,std::max(1.,v.end-v.first)));break;}

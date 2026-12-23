@@ -1,0 +1,7 @@
+Loaded VST3: dvd.sampler instrument=1
+PASS actual binary MIDI render: energy=1607.31 peak=0.232955
+PASS zero reported latency, MIDI offset 35
+C2 C3 C4 tail crossings: 5 11 21
+PASS actual VST3 state roundtrip, 2379 parameters
+PASS actual VST3 editor -> host parameter roundtrip
+VST3 binary checks passed

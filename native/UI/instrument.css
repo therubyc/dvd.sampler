@@ -1,0 +1,197 @@
+/* dvd.instruments on the diagnostic desktop */
+body{--panel:#ececec;--ink:#000;--line:#aaa;--cobalt:#0000aa;--accent:#a00;--paper:#fff;--orange:#a00;--yellow:#000;--blue:#0000aa;--mono:'JetBrains Mono',Consolas,monospace;background:#0000aa radial-gradient(#3333cc 1px,transparent 1.4px) 0 0/8px 8px;color:#000;font-family:var(--mono)}
+main{border-radius:0;background:#ececec;box-shadow:4px 4px #000;outline:2px solid #000}
+main header,main footer{background:#0000aa;color:#fff}
+main header{border-bottom:3px solid #55f}
+header h1{font:800 28px Inter,'Segoe UI',sans-serif;letter-spacing:-1.6px}
+header small{font:bold 13px var(--mono);color:#aaf}
+header .disc{border:none;background:none;width:36px;height:36px}
+header .disc canvas{width:100%;height:100%;image-rendering:pixelated}
+main footer{bottom:0;left:0;right:0;height:42px;padding:0 24px;border-top:3px solid #55f}
+footer #msg{font:13px var(--mono);max-width:500px;flex:1}
+footer #msg:before{content:'> ';color:#aaf}
+footer #db,footer #masterBus *{color:white}
+main button,main select,main nav button,main .row button,#pages button,#pages button.on,header button,header #load,header #draw,#bank button,#bank button.on,#pads button,#pads button.on,#takes button,#takes button.on,.slot button,.slot.off button,main input[type=number]{
+ background:#e6e6e6;color:#000;border:1.5px solid #000;border-radius:0;box-shadow:1.5px 1.5px #000;font-family:var(--mono);font-weight:600;letter-spacing:0;text-shadow:none}
+main button:hover:not(:disabled),main select:hover,#bank button:hover,#pads button:hover,#takes button:hover,header button:hover{color:#000;background:#fff;border-color:#000;box-shadow:2px 2px #000}
+main button:active:not(:disabled){box-shadow:none;translate:1px 1px}
+main button:disabled{box-shadow:none}
+main header button,main #pages button{background:#c0c0c0;padding:8px 12px}
+#pages button+button{border-left:0}
+main #pages button:hover{background:#fff}
+main button.on,main .row button.on,#bank button.on,#pads button.on,main #pages button.on,main #pages button.on:hover,#takes button.playing,main header button.on,.slot:not(.off) button,main #writeKnobs.on,main #armPrint.on{background:#a00;color:white;border-color:black}
+main button:focus-visible,main select:focus-visible{outline:2px solid #a00;outline-offset:2px}
+#takes button.saved{border-bottom:4px solid #000}
+#takes button.on:not(.playing){background:#fff;color:#a00;border-color:#a00}
+main #library{background:#d0d0d0;margin:-10px -24px 10px;padding:10px 24px;border-bottom:1px solid #000}
+#rootName,#destination,#fileName,#focused,#tip,#count,#explain,#printTime,#hint,#timingTip{color:#333}
+main #printer{height:42px}
+#printer #printWave{background:white;border:1px solid #888}
+#printer:before,main .row>b,#quick14 label span,.params13 label span{font-family:Inter,'Segoe UI',sans-serif;font-weight:700;letter-spacing:.1px}
+main #quick14{gap:14px}
+#quick14 label{font-size:12px}
+#quick14 output,#kit14 output,#mapping14 output,.params13 output{color:#000}
+main input[type=range]{background:#999;height:4px!important;border-radius:0;box-shadow:none}
+main input[type=range]::-webkit-slider-thumb{appearance:none;background:#000;border:0;border-radius:0;width:8px;height:16px;box-shadow:none}
+main footer input[type=range]{background:#aaf}
+main footer input[type=range]::-webkit-slider-thumb{background:#fff}
+main input[type=range]:hover::-webkit-slider-thumb,main input[type=range]:active::-webkit-slider-thumb{background:#a00}
+main #kit14 #mixer14 input[type=range]::-webkit-slider-thumb{width:26px;height:12px;background:#000;border-block:2px solid #444}
+main input[type=checkbox],#roll14 progress{accent-color:#a00}
+main meter::-webkit-meter-bar{background:#ccc}main meter::-webkit-meter-optimum-value{background:black}
+main footer meter::-webkit-meter-optimum-value{background:white}
+#kit14 #mixer14 .strain14::-webkit-meter-optimum-value,main meter::-webkit-meter-suboptimum-value{background:#a00}
+main:not(.focus) article{column-gap:20px;row-gap:14px}
+article>.bankbox,article>.chars,article>.morph,article>.genebox,article>.sound,article>.keysbox{background:#d0d0d0;outline:1.5px solid #000;box-shadow:3px 3px #000;border:0!important;padding:0 9px 9px!important}
+article>.sound{background:#e6e6e6}
+article>section>.row:first-child{margin:0 -9px 8px;padding:0 8px;height:34px;background:#c0c0c0;border-bottom:1px solid #000;gap:7px}
+article>section>.row:first-child>b{font-size:13px}
+article>section>.row:first-child>b:before,#kit14>.row>b:before,#mapping14>.row>b:before{content:'';display:inline-block;width:8px;height:8px;background:currentColor;margin-right:8px;vertical-align:1px}
+article>section>.row:first-child button,#view button,#modes button{padding:4px 8px;font-size:12px;box-shadow:none}
+#view button+button,#modes button+button{border-left:0}
+article>.morph>.row:first-child,article>.bankbox>.row:first-child{background:#0000aa;color:#fff}
+.focus article>.morph>.row:first-child{background:#a00}
+article>.morph #expand{background:none;color:white;border:0;font:700 13px Inter,sans-serif}
+article>.morph label,article>.bankbox #focused{color:#fff}
+main #bank{gap:7px;margin:0}
+main #bank button{height:74px;background:#f4f4f4;box-shadow:2px 2px black}
+main #bank button.on{background:#a00;color:#fff;box-shadow:2px 2px #000}
+main #bank button:hover:not(.on){background:white;outline:1px solid black}
+#bank svg,#dna svg{shape-rendering:crispEdges}
+main #wave{background:white;border:1px solid black;box-shadow:none;border-radius:0;margin:6px 0}
+main .tools{margin:0}
+#engine{background:#f4f4f4;border:1.5px solid #000;box-shadow:3px 3px black;padding:8px 0}
+#engine .knob+.knob,#genes .knob+.knob{border-left:1px dotted #999}
+main .knob strong,main .knob small,main .knob output,.machine .knob strong,#slots .mini small{color:#000}
+main .dial,main #genes .dial,main .mini .dial{background:#fff;border:2px solid black;box-shadow:2px 3px 0 #000}
+main .dial i:before,main #genes .dial i:before{background:#000;top:1px;height:38%;width:11%;border:0;box-shadow:none}
+main .knob:hover .dial i:before,main .automated .dial i:before{background:#a00}
+main .mapped .dial,main .automated .dial{outline-color:#a00}
+main #dna{background:white;border:1px solid black;border-radius:0}
+main #dna>div{color:black!important}
+main #dna>div+div{border-left:1px dotted #aaa}
+#slots .slot{gap:7px}
+#slots .slot .screen{background:#fff;border:1px solid #000;border-radius:0;padding:4px}
+#slots .slot .screen select{color:#000;box-shadow:none;font-size:12px}
+#slots .slot+.slot{border-color:#888}
+main .slot.off button{background:#e6e6e6;color:#000}
+#slots canvas,#blocks13 canvas,#scope14,#curve14{image-rendering:pixelated;border-radius:0}
+main #blocks13 canvas,#scope14,#curve14{background:white;border:1.5px solid black;box-shadow:3px 3px #000}
+main #blocks13>div{border-color:#999}
+#voiceName,#mapTip{color:#0000aa}
+#voicePanel #blocks13 b select{background:#fff}
+#quick14 select{background:#fff}
+#kit14>.row,#mapping14>.row{border-color:#000}
+main #circuit{border-bottom:1px solid #000}
+#help13{background:#000;color:white;border:1px solid white;box-shadow:2px 2px black;border-radius:0}
+#kit14 #scope14{height:222px}
+main #kit14 .rack14{padding:35px 0}
+#kit14 #circuits label{background:#fff;padding:12px;border:1px solid #000}
+#kit14 #circuits{gap:9px}
+#depths14{gap:12px}
+#depths14>div{background:white;border:1px solid black;box-shadow:2px 2px black;padding:12px}
+#depths14>div>b{font:700 14px Inter,sans-serif}
+#depths14 label{font-size:12px}
+#lanes14{gap:8px}
+
+.plane15{display:flex;align-items:stretch;gap:12px;margin:10px 0}
+main .plane15 #xybox{display:grid;grid-template-columns:var(--side) 1fr;grid-template-rows:repeat(4,1fr);gap:7px 12px;flex:1;margin:0;height:var(--side)!important;--side:154px}
+main.sampler:not(.focus) .plane15 #xybox{--side:182px}
+main.focus .plane15 #xybox{--side:405px}
+main #xybox button:nth-child(n){position:static;color:#000;width:auto;height:auto;text-align:center;padding:0 3px;background:#ececec;border:1px solid black;box-shadow:1px 1px black;font:bold 12px var(--mono)}
+main #xybox button.active:nth-child(n){background:#a00;color:white}
+main #xybox button:nth-child(n):hover{outline:1px solid black}
+.surface15{grid-row:1/5;position:relative;background:white;border:2px solid black;box-shadow:3px 3px black}
+.surface15:hover{border-color:#a00}
+.surface15 span{position:absolute;background:black;color:white;pointer-events:none;font:700 12px var(--mono);padding:1px 4px}
+.surface15 span.stored{background:#a00}
+.surface15 span:nth-child(2){left:0;top:0}.surface15 span:nth-child(3){right:0;top:0}
+.surface15 span:nth-child(4){left:0;bottom:0}.surface15 span:nth-child(5){right:0;bottom:0}
+main #xy{height:100%;width:100%;image-rendering:pixelated;box-shadow:none;border-radius:0}
+.rail15{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;width:84px;font:700 14px var(--mono);text-align:center}
+.rail15 output{background:white;color:#000;border:1px solid black;padding:6px 0}
+.rail15 strong{padding:7px 0;background:black;color:white}
+.rail15 button{padding:7px 0}
+.focus .rail15{justify-content:center;gap:15px}
+.focus .plane15{margin:21px 0}
+main:not(.focus) #roll14{margin-top:8px}
+#roll14 button,#roll14 select{padding:5px 8px}
+main #takes button{height:30px}
+#writeKnobs{padding:4px 7px}
+main #pads button{height:32px}
+main:not(.focus) #bank button{height:73px}
+main:not(.focus) .genebox #dna{margin:7px 0 11px}
+main:not(.focus) #genes .dial{width:48px}
+main:not(.focus) #engine .dial{width:48px}
+main:not(.focus) #slots .slot{padding:8px 0}
+main.sampler:not(.focus) #slots .slot{padding:4px 0}
+main.sampler:not(.focus) #wave{height:124px}
+main.sampler:not(.focus) #dna svg{height:51px}
+main.sampler:not(.focus) #pads{margin-bottom:0}
+main #xybox .surface15 canvas{position:absolute;inset:0}
+
+main .dial,main #genes .dial,main .mini .dial{background:white var(--coat) center/100% 100%;image-rendering:pixelated}
+main .dial:after{display:none}
+main #zones{background:white;border:1px solid black;border-radius:0}
+main #zones button{background:#e6e6e6;color:#000;box-shadow:none;border:0;border-right:1px solid #000}
+main #zones button.on{background:#a00;color:white}
+main #zones button strong,main #zones button small{color:inherit}
+main #zones i{background:black;box-shadow:none}
+main #zones em{border-color:#a00;box-shadow:none;opacity:1}
+main #zones .response{background:white;border-bottom:1px solid black}
+main #zones .response path{stroke:black;shape-rendering:crispEdges}
+main #curve{border:1px solid black;background:#fff;image-rendering:pixelated}
+#variations button:first-child{border-radius:0;background:#fff;box-shadow:3px 3px #000}
+#variations button:first-child.on{background:#a00;color:white}
+#variations button+button{box-shadow:none}
+#variations .barcode i{background:black}
+#variations button.on .barcode i{background:white}
+#inspect{background:#fff;border:1px solid black;box-shadow:3px 3px black}
+main #helpLine15{font:13px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+main footer #msg[hidden]{display:none!important}
+#help13{pointer-events:none}
+main #pages button{min-width:76px}
+main #bank button.on small{color:white}
+main #kit14 #mixer14 .strain14::-webkit-meter-optimum-value{background:#a00}
+main #fillbar #source.on{color:white}
+
+#fillbar #curve{background:white;border-radius:0}
+main #xybox button:nth-child(n){font-size:13px}
+main #bank button.on{background:#a00}
+main #bank button:nth-child(n){height:79px}
+main #bank button:hover{border-color:#000}
+main #bank button small{color:#333;opacity:1}
+main #bank button.on small{color:white}
+main #quick14 label{font-size:12px}
+main #quick14{gap:10px}
+main #quick14 select{font-size:13px}
+main #quick14 label span{font-size:11px}
+main #quick14 label:first-of-type span{font-size:10px}
+main:not(.focus) .genebox #dna{margin:8px 0 19px}
+main:not(.focus) #slots .slot{padding:9px 0}
+main.sampler:not(.focus) #slots .slot{padding:5px 0}
+main #slots .slot .screen select{font-size:13px}
+main #slots .slot.off .screen{opacity:.83}
+main #xybox button.active:nth-child(n){background:#fff;color:#a00;border:2px solid #a00}
+main #xybox button.active:nth-child(n):before{content:'● ';display:inline;color:#a00}
+main.focus #xybox button:nth-child(n){font-size:14px}
+main .plane15 .rail15 strong{font-size:13px}
+main #takes button{font-size:13px}
+main:not(.focus) #xybox{--side:169px}
+main.sampler:not(.focus) .plane15 #xybox{--side:182px}
+main #roll14 progress{height:12px}
+main #dna svg{height:65px}
+main #kit14>.row,main #mapping14>.row{height:auto;min-height:44px;padding:10px 0}
+main .rack14{align-items:center}
+main #blocks13>div{padding:32px 0}
+main #variations button.on+button{color:white}
+
+main .mapped:after{background:#a00;color:white;border-radius:0}
+main .mapped .dial:after{display:block;background:conic-gradient(#a00 var(--arc),transparent 0)}
+main #zones button.on{border-bottom-color:#000}
+main #zones .response path:first-child{fill:#ececec}
+main.sampler #zones{height:92px;margin:4px 0}
+main.sampler .velocity>.row{height:31px}
+main.sampler .velocity #zoneEdit{margin-top:5px}
+main.sampler .sound:has(.velocity:not([hidden])){padding-bottom:5px!important}
+main .sound:has(.velocity:not([hidden])) #sliders{gap:0}

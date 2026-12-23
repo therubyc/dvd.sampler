@@ -190,6 +190,40 @@ body{padding:10px}
 #machine.single #touch{height:240px}
 #machine.single #slices button{height:27px}
 #machine .rack #slices button:only-child{width:100%}
+body{background:#0000aa radial-gradient(#3333cc 1px,transparent 1.4px) 0 0/8px 8px}
+#machine{--shell:#ececec;--ink:#000;--key:#fff;--line:#aaa}
+#machine .unit{background:var(--shell);border:2px solid #000;border-radius:0;box-shadow:4px 4px #000;color:black}
+#machine header{background:#0000aa;color:#fff;border-bottom:3px solid #5555ff;margin-inline:-22px;padding-inline:22px}
+#machine h2{font:800 24px Inter,'Segoe UI',sans-serif;letter-spacing:-1px}
+#machine .edition,#machine .audio-state{color:white}
+#machine .led{border-radius:0;border-color:black;background:#fff}
+#machine .pad,#machine .flat-button,#machine .rack button,#machine .strip button,#machine .step,#machine select,#machine .transport input[type=number]{background:#e6e6e6;color:#000;border:1px solid black;border-radius:0;box-shadow:2px 2px #000}
+#machine .step.on{background:#000;color:white}
+#machine .step.accent,#machine .pad[aria-pressed=true],#machine .play,#machine .lit{background:#a00;color:white;border-color:black}
+#machine .pad .pad-symbol,#machine .pad .shortcut{color:inherit!important}
+#machine .display,#machine .module .display,#machine .recipe,#machine .wave{background:white;border:1px solid #000;border-radius:0!important;box-shadow:2px 2px #000}
+#machine .display svg{color:black!important;shape-rendering:crispEdges;filter:brightness(0)}
+#machine .display-label,#machine .module,#machine .voice-meta,#machine .source-head,#machine .section-line small,#machine .slot,#machine .flow,#machine .hit-stat,#machine .step-info,#machine .status,#machine .unit output,#machine .color,#machine .library,#machine .mutations,#machine .rack,#machine .strip{color:#000}
+#machine .dial{background:#fff;border:2px solid #000;box-shadow:1px 2px #000}
+#machine .dial:after{background:#000;border-radius:0}
+#machine .sequencer,#machine .source,#machine .below,#machine .color{border-color:#333}
+#machine .wave{background:#000;color:white}
+#machine input{accent-color:#a00}
+#touch{background:#fff radial-gradient(#aaa 1px,transparent 1px) 0 0/8px 8px;border:1px solid #000;border-radius:0}
+#touch span{color:#000}
+#touch i{border-radius:0;background:#a00;border:1px solid black}
+
+#machine.single .main{display:block}
+#machine.single .main>section:first-child{display:none}
+#machine.single .below{margin-top:24px;padding-top:24px}
+#machine.single canvas#wave{height:142px}
+#machine #status{color:#fff;border-left:2px solid white}
+#machine #folder-info{color:#333}
+#machine #wave{background:white}
+#machine .mini-wrap .dial:after,#machine .meter span.lit{background:black;border-color:black}
+#machine .meter span{border-color:#777}
+#machine .status{font:13px Consolas}
+#machine .color-controls .mini-wrap .dial:after{background:black}
 </style><main><p class="intro"><strong>Spielbarer Geräte-Prototyp.</strong> Fühlt sich Sample → DNA → Mutation → Color als ein Instrument an? Native VST3-Entwicklungsfassung · MIDI 36–51 oder Pads spielen.</p>
 <div id="machine"><div class="unit"><header><span class="led" aria-hidden="true"></span><h2>Machine DNA</h2><span class="edition">16 VOICE / NATIVE VST3</span><div class="top-actions"><span class="audio-state" id="audio-state">Audio aus</span><button class="flat-button life-button" id="living" title="Alle 16 Pads: DNA an, Depth 42 %, Decay 35 %, Drift 25 %, Analog 55 %. Andere Einstellungen bleiben erhalten.">LIVING KIT</button><button class="flat-button" id="reset">SEED RESET</button><button class="flat-button" id="panic" aria-label="Alle Stimmen stoppen">■</button></div></header>
 <div class="main"><section aria-label="16 Drum Pads"><div class="voices" id="pads"></div><div class="library"><button class="flat-button" id="folder" title="Ordner auswählen, dann FILL 16 drücken">FOLDER…</button><select id="fill-mode" aria-label="Art der Ordnerbefüllung"><option value="match">Match voices</option><option value="random">Random</option></select><button class="flat-button" id="fill-folder" title="Aus dem zuletzt gewählten Ordner ein neues Kit laden; belegte Pads werden ersetzt">FILL 16</button><button class="flat-button" id="cancel-folder" hidden>STOP</button></div><span class="library-info" id="folder-info">Kein Ordner gewählt</span><div class="voice-meta"><span>16 voices</span><span>Shift + Pad = mute</span></div></section>
@@ -342,7 +376,7 @@ function colorChange(key,v){app.color[key]=v;if(ProtoAudio.master)ProtoAudio.upd
 colorSpecs.forEach(([key,label,min,max,step])=>{const div=mini(label,app.color[key],min,max,step,v=>colorChange(key,v),'yellow');div.dataset.color=key;$('#color-controls').append(div);});
 for(const [key,label,min,max,step] of [['mix','Mix',0,1,.01],['output','Output',-24,0,.5],['analog','Analog',0,1,.01]]){const el=document.createElement('label');el.className='small-field';el.dataset.global=key;el.innerHTML=`<span>${label}<output></output></span><input class="line-range" type="range" min="${min}" max="${max}" step="${step}" aria-label="Color ${label}">`;el.querySelector('input').oninput=e=>colorChange(key,Number(e.target.value));$('#color-bottom').append(el);}
 for(let i=0;i<16;i++){const b=document.createElement('button');b.className='step';b.type='button';b.dataset.step=i;b.textContent=String(i+1).padStart(2,'0');b.onclick=e=>{const p=pads[app.selected];p.steps[i]=e.shiftKey?2:p.steps[i]?0:1;render();};$('#steps').append(b);}
-function waveform(){const canvas=$('#wave'),p=pads[app.selected],r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');c.clearRect(0,0,w,h);c.strokeStyle='#7fa3ae';c.lineWidth=Math.max(1,dpr);const d=p.source.data,n=d.length;c.beginPath();for(let x=0;x<w;x++){let lo=0,hi=0;const a=Math.floor(x*n/w),b=Math.floor((x+1)*n/w);for(let i=a;i<b;i++){lo=Math.min(lo,d[i]);hi=Math.max(hi,d[i]);}c.moveTo(x,h*.5+lo*h*.46);c.lineTo(x,h*.5+hi*h*.46);}c.stroke();c.strokeStyle='#e65f1c';c.beginPath();c.moveTo(p.start*w,0);c.lineTo(p.start*w,h);c.stroke();drawnSource=p.source;}
+function waveform(){const canvas=$('#wave'),p=pads[app.selected],r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');c.clearRect(0,0,w,h);c.strokeStyle='#000000';c.lineWidth=Math.max(1,dpr);const d=p.source.data,n=d.length;c.beginPath();for(let x=0;x<w;x++){let lo=0,hi=0;const a=Math.floor(x*n/w),b=Math.floor((x+1)*n/w);for(let i=a;i<b;i++){lo=Math.min(lo,d[i]);hi=Math.max(hi,d[i]);}c.moveTo(x,h*.5+lo*h*.46);c.lineTo(x,h*.5+hi*h*.46);}c.stroke();c.strokeStyle='#aa0000';c.beginPath();c.moveTo(p.start*w,0);c.lineTo(p.start*w,h);c.stroke();drawnSource=p.source;}
 function render(){if(Native.ready&&!Native.applying)Native.push();const p=pads[app.selected];$('#source-name').textContent=p.source.name;$('#seq-name').textContent=p.label+' / pattern';$('#selected-info').textContent=`${p.label} · ${p.dna?'DNA on':'DNA off'} · ${p.muted?'muted':'ready'}`;
  document.querySelectorAll('.pad').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===app.selected));b.classList.toggle('is-muted',pads[i].muted);});
  document.querySelectorAll('.module').forEach((m,i)=>{const v=p[specs[i][0]]*(i===1?1:100),t=(v-specs[i][3])/(specs[i][4]-specs[i][3]);m.querySelector('input').value=v;m.querySelector('output').textContent=`${Number(v.toFixed(1))} ${specs[i][2]}`;m.querySelector('.dial').style.setProperty('--angle',(-135+t*270)+'deg');m.querySelector('.graph').innerHTML=graph(i,v);m.querySelectorAll('.meter span').forEach((b,k)=>b.classList.toggle('lit',k<Math.max(1,Math.ceil(t*7))));});
@@ -376,6 +410,14 @@ window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKe
 window.addEventListener('pagehide',stop);window.addEventListener('resize',()=>waveform());
 window.MachineDNADevicePrototype={pads,app,select(i){app.selected=clamp(Math.floor(i),0,15);render();},playPad,stop,render,renderDemo:()=>ProtoAudio.demo(pads,app.color,app.bpm)};
 $('#living').onclick=()=>Native.send({type:'life'});$('#folder').onclick=()=>Native.send({type:'folder',mode:$('#fill-mode').value});$('#fill-folder').onclick=()=>Native.send({type:'fillFolder',mode:$('#fill-mode').value});$('#cancel-folder').onclick=()=>Native.send({type:'cancelFolder'});showGuide();render();
+let single=false;
+function performanceState(snapshot){
+ single=!!snapshot.single;
+ $('#machine').classList.toggle('single',single);
+ $('h2').textContent=single?'dvd.sampler':'dvd.machine';
+ $('.edition').textContent=single?'SINGLE / C3 = MIDI 60':'16 VOICES / MIDI 36–51';
+ if(single){app.selected=0;$('#living').textContent='LIVING';$('#selected-info').textContent='C3 · '+pads[0].source.name}
+}
 app.host=false;
 window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
 window.addEventListener('drop',e=>{
@@ -405,4 +447,62 @@ if(Native.backend){Native.backend.addEventListener('mdState',snapshot=>{
 
 })();
 
-</script><button onclick="location.href='/'" style="position:fixed;bottom:5px;right:10px;z-index:9999">← PLAY</button></html>
+</script><button onclick="location.href='/'" style="position:fixed;bottom:5px;right:10px;z-index:9999">← PLAY</button><script>// Delegated help also covers dynamically rebuilt pad, preset and variation buttons.
+;(()=>{
+ const advanced=!!document.querySelector('#fill-folder');
+ const extra={audition:'Gewähltes Pad vorhören.',bpm:'Tempo des internen Sequenzers.',swing:'Jeden zweiten Schritt nach hinten verschieben.',seed:'Startwert der Zufallsfolge. Reset startet diese erneut.',clear:'Nur die Steps des aktuellen Pads löschen.',reset:'Memory und Zufallsfolge auf den Startwert zurücksetzen.',play:'Internes Pattern starten oder anhalten.',panic:'Alle Stimmen und den Sequenzer stoppen.',living:'DNA und stärkere Variation für alle Pads setzen.',mute:'Aktuelles Pad stummschalten.',folder:'Quellordner auswählen. Erst Fill 16 lädt ein Kit.',perhit:'Character bei jedem Treffer neu variieren.','fill-mode':'Padnamen abgleichen oder Dateien zufällig ziehen.','fill-folder':'Kit aus dem gewählten Ordner ersetzen.','cancel-folder':'Ordnersuche abbrechen.','color-mode':'Farbe der gemeinsamen Ausgangsstufe.','host-sync':'Pattern an Hostposition und Tempo koppeln.','dna-on':'Spielabhängige Variation aktivieren.','mutation-on':'Character-Kette dieser Stimme aktivieren.','guide-apply':'Aktuelle Auswahl übernehmen.',wave:'Übersicht des geladenen Samples.'};
+ const help={
+ strength:'Abstand der nächsten Generation zum Ausgangsklang.',unlock:'Alle gesperrten Parameter freigeben.',newSet:'Neue Varianten erzeugen. Sterne schützen einzelne Felder.',original:'Zum Vergleich die ursprüngliche Stimme anhören.', 
+ load:'Eine Audiodatei auf die gewählte Stimme laden. Alternativ Datei direkt aufs Pad ziehen.',choose:'Quellordner auswählen. Die aktuellen Sounds bleiben erhalten.',draw:'Nur den gewählten Sound durch ein zufälliges Sample aus dem Ordner ersetzen.',match:'Für Fill 16 nach Instrumentennamen suchen oder zufällig auswählen.',fillKit:'Alle 16 Pads aus dem Ordner neu belegen. Vorhandene Sounds können ersetzt werden.',cancelKit:'Die Suche stoppen. Bereits geladene Sounds bleiben.',
+ down:'Einen Halbton tiefer stimmen.',up:'Einen Halbton höher stimmen.',zero:'Stimmung auf den Grundton zurücksetzen.',pitch:'Grundton dieser Stimme um bis zu zwei Oktaven verschieben. Wirkt beim nächsten Anschlag.',stop:'Alle Stimmen und den internen Sequenzer stoppen.',midi:'Erweiterter Editor für Pattern, Seed und Master-Farbe.',strike13:'Diese Stimme mit den aktuellen Einstellungen anspielen.',
+ play:'Ausschnitt einmal auslösen. Leertaste funktioniert ebenfalls.',wave:'Ausschnitt oder Slice-Marker ziehen. Doppelklick fügt einen Schnitt hinzu oder entfernt ihn.',reverse:'Ab dem nächsten Anschlag rückwärts spielen.',method:'An Transienten oder in gleich große Abschnitte schneiden.',equal:'Anzahl gleich langer Slices.',threshold:'Empfindlichkeit der Transientenerkennung.',reset:'Wiedergabebereich oder Schnittpunkte zurücksetzen.',vintage:'Zusätzliche 12-Bit-Wandlung vor der gewählten Sample-Maschine. Hi-Fi lässt sie aus.',
+ syncLength:'Host-Takte ab der nächsten Taktgrenze aufnehmen. Free wartet auf Ton. Maximal 10 Sekunden.',armPrint:'Aufnahme des Masters starten oder beenden. New verwirft den letzten Take.',printWave:'Pegelverlauf der letzten Master-Aufnahme.',loadPrint:'Aktuelles Sample durch die Aufnahme ersetzen.',savePrint:'Master-Take als 24-Bit-Mono-WAV speichern.',dragPrint:'Die aufgenommene WAV in eine Spur oder einen Ordner ziehen.',
+ per:'Character bei jedem Treffer leicht variieren.',dnaSwitch:'Spielabhängige Variation dieser Stimme ein- oder ausschalten.',bypass:'Die drei Character-Effekte gemeinsam umgehen.',xy:'Ziehen moduliert die Stimme. Auto speichert die Bewegung beim Loslassen.',expand:'Zwischen Play und der großen Motion-Ansicht wechseln.',rec:'Bei einer Bewegung automatisch aufnehmen. Wiedergabe erst durch Klick auf einen Take.',autoDial:'Beim Drehen eines Reglers eine Bewegung aufnehmen.',writeKnobs:'Alle 17 Regler und XY zusammen aufnehmen.',live:'Aufgezeichnete Bewegung stoppen und manuell regeln.',blend:'Zwischen vier gespeicherten Reglerzuständen über XY mischen.',storeCorner:'Anschließend A bis D zum Speichern anklicken.',
+ source:'Fill oder eine Achse des Morph-Pads als Modulationsquelle wählen.',assign:'Auf einen Regler ziehen oder aktivieren und einen Regler bewegen.',every:'Alle wie viele Takte der Fill am Ende einsetzt.',span:'Dauer der Modulation vor dem Taktende.',shape:'Zeitlicher Verlauf der Modulation.',enable:'Periodische Fill-Modulation einschalten.',clear:'Alle Zuweisungen der aktuellen Quelle auf diesem Pad löschen.',test:'Gedrückt halten, um die maximale Fill-Wirkung vorzuhören.',curve:'Form und aktuelle Position der Fill-Modulation.',
+ circuitOn:'Gemeinsame Elektronik für alle Stimmen aktivieren. Voice-Filter bleiben separat.',vel:'Anschlagstärke beim Vorhören.',velOn:'Vier anschlagabhängige Bereiche einschalten.',hear:'Aktuelle Velocity-Zone vorhören.',fx:'Zusätzlicher Effekt für die gewählte Velocity-Zone.',keep:'Diese Variation auf die Stimme übernehmen.',undoVar:'Letzte Übernahme zurücknehmen.',breed:'Aus der gewählten Variante eine neue Generation bilden.',back:'Vorschau verlassen und zu Play zurückkehren.',levelMeter:'Ausgangsspitze nach Master Gain.',loadMeter:'Momentane Belastung der virtuellen Stromversorgung.',heatMeter:'Aufgebaute Wärme der gemeinsamen Elektronik.'
+ };
+ const groups={pages:['Samples, Pads, Character und Resampling.','Maschine, Filter, ADSR, kurze Hits.','Morph aufnehmen, Szenen mischen und Fill zuweisen.','Gemeinsame Klangfarbe, Elektronik und Lautstärken.'],modes:['Ausschnitt als einzelnen Schlag spielen.','Sample in bis zu 16 Abschnitte schneiden.','Chromatisch spielen. Im Sampler ist MIDI 60 der Grundton.','Ausschnitt bis zum nächsten Trigger oder Stop wiederholen.'],view:['Wellenform und Schnittpunkte bearbeiten.','Klang und Länge abhängig vom Anschlag ändern.']};
+ const knobs=['Abspielgeschwindigkeit und Tonhöhe zusammen verändern.','Dauer mit überlappenden Körnern dehnen.','Startpunkt innerhalb der Auswahl.','Untere Filtergrenze. Ganz links ohne Hochpass.','Abstand zur oberen Filtergrenze. Ganz rechts volle Breite.','Resonanz der 12-dB-Filter.','Stärke der DNA-Variation.','Wie lange vorherige Schläge nachwirken.','Streuung der Ausklangzeit. Die ADSR-Zeit liegt in Voice.','Akzent bei hohem Anschlag.','Langsame, zusammenhängende Verstimmung.'];
+ const fxHelp=['Unbearbeitet','Schwankendes Lesetempo','Kurzer wiederholter Ausschnitt','Schneller Tonhöhenabfall','Anschlag verstärken','Bit- und Taktraster reduzieren','Phase des Lesekopfs modulieren','Ringmodulation','Rückwärts lesen','Kurze verzögerte Kopie','Gedämpfte Wiederholungen','Weich sättigen','Wellenform falten','Lesekopf zurückziehen','Abfallende Ringfrequenz','Puffer vor und zurück lesen','Abschnitte wiederholen','Pegel unregelmäßig absenken','Tempo auslaufen lassen','Verzögerte Kopie zumischen','Leise Quantisierungsreste','Zwischen Positionen springen','Vorgezogene Kopie','Fragmente umkehren','Gleichlaufschwankung','Zweite Tonlage','Rhythmische Sättigung','Bandstopp','12-Bit-Takt reduzieren'];
+ const tip=document.createElement('aside');tip.id='help13';tip.hidden=true;
+ tip.style.cssText='position:fixed;z-index:9999;max-width:320px;pointer-events:none;background:#142148;color:white;font:14px/1.45 Consolas;padding:9px 13px;border-radius:3px;white-space:normal;text-transform:none';
+ document.body.append(tip);
+ let tid,active;
+ function hide(){clearTimeout(tid);active=null;tip.hidden=true}
+ function describe(el){
+   if(advanced&&extra[el.id])return extra[el.id];
+   if(help[el.id])return help[el.id];
+   let parent=el.parentElement;
+   if(groups[parent.id])return groups[parent.id][Array.from(parent.children).indexOf(el)];
+   if(parent.id==='xybox')return ['Sample rückwärts spielen.','Aktuellen Klang auslösen.','Automatische Aufnahme bei Berührung umschalten.','Stimmen und Sequenzer stoppen.'][Array.from(parent.children).indexOf(el)-1];
+   if(el.closest('#takes'))return 'Take auswählen und starten. Leer wählt das Aufnahmeziel.';
+   if(el.closest('#scenes'))return 'Mit Store Regler hier sichern. Blend mischt die vier Ecken.';
+   if(el.closest('#bank'))return 'Stimme auswählen und spielen. Audiodatei hier ablegen, um dieses Pad zu ersetzen.';
+   if(el.closest('#pads'))return 'Anschlagstärke, Slice oder Tonhöhe dieses Feldes anspielen.';
+   if(el.closest('#locks'))return 'Diesen Parameter bei der nächsten Mutation festhalten oder freigeben.';
+   if(el.closest('#variations'))return el.textContent.includes('★')||el.textContent.includes('☆')?'Favoriten in der nächsten Generation behalten.':'Variante vorhören. Erst Keep übernimmt die Werte.';
+   if(el.closest('#slots')&&el.matches('select'))return fxHelp[el.selectedIndex]+' · Character-Modus wählen.';
+   if(el.closest('#slots')&&el.matches('button'))return 'Diesen Character-Slot ein- oder ausschalten.';
+   if(el.matches('.knob')&&typeof routes!=='undefined'){
+     const n=routes.indexOf(el);
+     return (knobs[n]||(n%2?'Effektcharakter einstellen.':'Anteil des Effekts im Signal.'))+' Alt + Ziehen für Modulation, Rechtsklick zum Entfernen.'
+   }
+   return el.title||el.closest('[title]')?.title||el.getAttribute('aria-label')||el.labels?.[0]?.innerText||el.closest('label')?.innerText||el.innerText?.trim()||el.id||'Wert ändern';
+ }
+ function point(e){
+   const el=e.target.closest('button,input,select,meter,canvas,.knob,[role=button],[title],[draggable=true]');
+   if(!el){hide();return}
+   if(active===el)return;
+   hide();active=el;
+   tid=setTimeout(()=>{
+     if(!el.isConnected)return;
+     const r=el.getBoundingClientRect();tip.textContent=describe(el);tip.hidden=false;
+     tip.style.left=Math.max(5,Math.min(innerWidth-tip.offsetWidth-8,r.left))+'px';
+     tip.style.top=(r.bottom+tip.offsetHeight+12<innerHeight?r.bottom+7:Math.max(3,r.top-tip.offsetHeight-7))+'px'
+   },520)
+ }
+ document.addEventListener('pointerover',point);document.addEventListener('focusin',point);
+ for(const ev of ['pointerdown','keydown','focusout','wheel'])document.addEventListener(ev,hide,true);
+ document.documentElement.addEventListener('mouseleave',hide);
+})();
+</script></html>

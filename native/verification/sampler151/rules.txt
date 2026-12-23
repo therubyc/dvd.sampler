@@ -1,0 +1,10 @@
+Loaded VST3: dvd.sampler instrument=1
+rule=0 velocity=105 next=0 gate=1 tail=1.51462
+rule=0 velocity=105 next=0 gate=2 tail=0
+rule=1 velocity=105 next=60 gate=1 tail=0.0153225
+rule=1 velocity=105 next=62 gate=1 tail=1.51741
+rule=2 velocity=105 next=62 gate=1 tail=0.0149295
+rule=3 velocity=64 next=0 gate=1 tail=0
+rule=3 velocity=65 next=0 gate=1 tail=0.942161
+rule=4 velocity=105 next=0 gate=1 tail=0
+PASS trigger rules
