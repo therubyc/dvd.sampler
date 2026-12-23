@@ -2003,49 +2003,35 @@ const clip=t=>Math.max(0,Math.min(1,t)),tau=Math.PI*2;
 let modes=['PITCH DROP','BIT DUST','MICRO LOOP','COMB','REVERSE','RING'],slots=[0,1,2],on=[true,true,true],gate=0,run=false,phase=0,active=-1,file='GLASS CHORD',msg='Hold SHIFT or CTRL   /   Click to lock   /   SPACE to play',sr=44100,ctx,source,started,dur,sample,peaks=Array(128).fill(0),grab=0,sy,sv,auto=false;
 v=[.5,.36,.25,.5,.21,.76,.65];fx=[.28,.68,.34,.45,.52,.33];xy=[.5,.5]
 const banks=[v,[.45,.32,1,.5,.58,.14,0],Array(7).fill(.5)],names=['RATE WARP START PITCH DRIFT CUTOFF VOL','GRAIN OVERLAP LENGTH FINE ENV RES DRIVE','COND CUTOFF START PITCH DRIVE HOLD VOL'].map(s=>s.split(' ')),sh=banks[1],mod=banks[2]
-let hold=0,lock=0,edit=0,hide,focus=-1,osc=0
+let hold=0,lock=0,edit=0,hide,focus=-1,peek=false
+// SHIFT knobs with their own picture: GRAIN, OVERLAP, ENV, RES. Every other knob keeps the sample view.
+const shaped=[0,1,4,5]
 function layer(){return grab&&drag>=0&&drag<7?edit:hold||lock}
 function depth(i){return 2*mod[i]-1}
 function value(l,i){
  let t=banks[l][i],pct=Math.round(t*100)+'%'
  return l===0?[(.25+1.75*t).toFixed(2)+'x',(.25+3.75*t).toFixed(2)+'x',Math.round(95*t)+'%',Math.round(t*48-24)+' st',pct,Math.round(20*1000**t)+' Hz',pct][i]:l===1?[Math.round(10+140*t)+' ms',pct,Math.round(25+9975*t)+'ms',Math.round(t*200-100)+' ct',signed(t),pct,pct][i]:(depth(i)>0?'+':'')+Math.round(depth(i)*100)+'%'
 }
-function resetScreen(){clearTimeout(hide);focus=-1}
-function linger(){clearTimeout(hide);hide=setTimeout(()=>{if(!grab){focus=-1;draw()}},1050)}
+function rest(){focus=-1;if(peek)detail='';peek=false}
+function resetScreen(){clearTimeout(hide);rest()}
+function linger(){clearTimeout(hide);hide=setTimeout(()=>{if(!grab){rest();draw()}},1050)}
 function modifier(e){
  let next=e.ctrlKey?2:e.shiftKey?1:0
  if(next!==hold){hold=next;if(!hold&&!lock&&detail==='MAPPING'){detail='';quickRec=false}if(!grab)resetScreen();draw()}
 }
 function graph(){
  const old=a;a=low.getContext('2d');box(0,0,192,56,B)
- let l=layer(),i=focus,t=i>=9?fx[i-9]:banks[l][i],cursor=Math.round(5+t*180)
- const curve=(fn,k=W)=>{let prev;for(let j=0;j<=180;j++){let y=49-Math.round(43*clip(fn(j/180)));if(j)line(j+4,prev,j+5,y,k);prev=y}}
+ let i=focus,t=sh[i],cursor=Math.round(5+t*180)
+ const curve=fn=>{let prev;for(let j=0;j<=180;j++){let y=49-Math.round(43*clip(fn(j/180)));if(j)line(j+4,prev,j+5,y,W);prev=y}}
  for(let x=5;x<190;x+=6)for(let y=6;y<51;y+=6)box(x,y,1,1,W)
- if(i>=9){
-   let s=(i-9)>>1,h=fx[s*2],m=fx[s*2+1],n=slots[s]
-   curve(x=>{let u=tau*4*x,z=Math.sin(u),w=[Math.sin(u+h*10*(1-Math.exp(-7*x))),Math.round(z*2**(5-5*h))/2**(5-5*h),Math.sin(u%(1+9*h)),(z+Math.sin(u*1.1+h*6))*.5,Math.sin(-u*(.5+h)),z*Math.cos((1+6*h)*u)][n];return .5+.48*(z+((w??z)-z)*m)})
- }else if(l===2){
-   curve(x=>v[i]+depth(i)*Math.sin(tau*x));let x=5+Math.round(osc*180);line(x,5,x,50,W)
- }else if(l===1){
-   if(i<2){let spacing=10+Math.round(37*(1-sh[1])),w=16+sh[0]*52;for(let j=4;j<180;j+=spacing)for(let k=0;k<w&&j+k<187;k++)box(j+k,47-37*Math.sin(Math.PI*k/w)**2,1,2,W)}
-   if(i===2){for(let j=0;j<180;j++){let h=peaks[Math.floor(128*((j/180+v[2])%1))]*20|0;box(j+5,28-h,1,2*h+1,j<180*(.01+.99*t)?W:B);if(j>180*t)box(j+5,28-h,1,1,W)}}
-   if(i===3){curve(x=>.49+.42*Math.sin(x*31));curve(x=>.49+.42*Math.sin(x*31*(1+.25*(t-.5))))}
-   if(i===4)curve(x=>.5+(t-.5)*envAt(fe,x*2,2))
-   if(i===6)curve(x=>.5+.47*Math.tanh((2*x-1)*10**(.9*t)))
- }
- if(i<7&&l!==2){
+ if(i<2){let spacing=10+Math.round(37*(1-sh[1])),w=16+sh[0]*52;for(let j=4;j<180;j+=spacing)for(let k=0;k<w&&j+k<187;k++)box(j+k,47-37*Math.sin(Math.PI*k/w)**2,1,2,W)}
+ if(i===4)curve(x=>.5+(t-.5)*envAt(fe,x*2,2))
  if(i===5){
    const cut=clip(v[5]+xyVal(5)),q=.55+sh[5]*6
    function response(x){let f=100**(x-cut);return .68+.087*Math.log(responseShape(f,q))}
    for(let j=0;j<180;j+=2)for(let k=0;k<clip(response(j/180))*42;k+=3)box(5+j,49-k-(j%4?1:0),1,1,W)
    curve(response);line(5+Math.round(180*cut),4,5+Math.round(180*cut),50,W)
- }else if(!l){
-   if(i===0){let s=.25+1.75*t;for(let j=0;j<180;j++){let h=peaks[Math.floor(128*(j/180*s%1))]*18|0;box(j+5,28-h,1,2*h+1,W)}for(let j=0;j<180;j+=22.5/s)box(5+j,3,2,4,W)}
-   if(i===1){for(let j=0;j<=14;j++){let x=j/14;line(5+Math.round(180*x),7,5+Math.round(180*x**(1+2*t)),48,W)}box(5,6,181,1,W);box(5,49,181,1,W)}
-   if(i===2||i===6){for(let j=0;j<180;j++){let h=peaks[Math.floor(128*j/180)]*20*(i===6?t:1)|0;box(5+j,28-h,1,2*h+1,W)}if(i===2){box(cursor-1,4,3,46,B);box(cursor,4,1,46,W)}}
-   if(i===3)curve(x=>.5+.45*Math.sin(x*tau*4*2**(Math.round(t*48-24)/12)))
-   if(i===4)curve(x=>.5+t*.27*(Math.sin(x*16)+.6*Math.sin(x*43)+.19*Math.sin(x*87)))
- }}
+ }
  box(5,54,181,1,W);box(cursor-2,52,5,4,W)
  a=old;a.imageSmoothingEnabled=false;a.drawImage(low,128,73,384,112)
 }
@@ -2066,7 +2052,7 @@ function reel(x,y,r,th,k,bg){
 }
 function lcd(){
  const old=a;a=low.getContext('2d');box(0,0,192,56,B)
- let pos=run?phase:Math.min(.999,v[2]),q=Math.min(7,Math.floor(pos*8))
+ let pos=run&&!(focus===2&&!layer())?phase:Math.min(.999,v[2]),q=Math.min(7,Math.floor(pos*8))
  for(let i=0;i<8;i++){
    let x=32+16*i;if(i===q)box(x,4,16,40,W)
    for(let j=0;j<16;j++){
@@ -2163,7 +2149,7 @@ function dial(x,y,r,label,arr,i,format=pct,inspect=''){
  knob(x,y,r,arr[i]);txt(x,y+r+8,label,6,K,'center');txt(x,y+r+16,format(arr[i]),6,ink,'center')
  let initial,origin;zone(x-r-6,y-r-4,2*r+12,2*r+25,(X,Y,first)=>{
  if(first){initial=arr[i];origin=Y}
- arr[i]=clip(initial+(origin-Y)/87);detail=inspect;msg=label+'   '+format(arr[i])
+ arr[i]=clip(initial+(origin-Y)/87);detail=inspect;peek=inspect==='FILTER'||inspect==='GRAINS';if(!inspect)focus=7;msg=label+'   '+format(arr[i])
  })
 }
 function plot(x,y,w,h,fn,color=ink,bar=-1){
@@ -2330,7 +2316,7 @@ function quickKnob(x,i){
 }
 function home(){
  frame(24,48,592,201,'01   READ',file.slice(0,23),R)
- const l=layer();let caption=l===2?'MOD MATRIX  /  '+quickNames[quickSource]:detail||(focus<0?'':focus>=9?modes[slots[(focus-9)>>1]]:names[l][focus]+'   '+value(l,focus))
+ const l=layer();let caption=l===2?'MOD MATRIX  /  '+quickNames[quickSource]:detail||(focus<0?'':focus>=9?modes[slots[(focus-9)>>1]]+'   '+msg:focus===7?msg:names[l][focus]+'   '+value(l,focus))
  txt(320,59,caption||['SAMPLE','SHAPE','DRIFT DEPTH'][l],7,W,'center')
  cut(124,69,392,120,4,K)
  if(l===2)quickMatrix();else if(detail.endsWith('ADSR'))envelopeScreen();else if(detail==='MACHINE DNA')dnaScreen();else if(detail.startsWith('FX ')){
@@ -2350,11 +2336,10 @@ function home(){
  const w=30+135*sh[0],step=Math.max(9,w*(1-.88*sh[1]))
  for(let x=129;x<510;x+=step)for(let k=0;k<w&&x+k<510;k++)box(Math.round(x+k),Math.round(175-90*Math.sin(Math.PI*k/w)**2),2,2,W)
  }
- else if(detail==='DRIVE')plot(128,73,384,112,t=>.5+.47*Math.tanh((2*t-1)*10**(.9*sh[6])))
  else if(detail==='FILTER')filterPlot(128,73,384,112)
  else if(detail==='SAMPLE MODE')modePlot(128,73,384,112)
  else if(detail==='MAPPING')lcd();else if(detail)envPlot(128,73,384,112)
- else if(focus>=0)graph();else lcd()
+ else if(l===1&&shaped.includes(focus))graph();else lcd()
  if(l!==2&&!detail.endsWith("ADSR")&&detail!=="MACHINE DNA"&&detail!=="CHOOSE MODE"&&!detail.startsWith("FX "))zone(128,73,384,112,(x,y,first)=>{if(first&&wasDetail){detail='';action=null;return}if(kind===1){which=bound(Math.floor((x-192)*extra.slices/256),0,extra.slices-1);if(first)play()}else v[2]=clip((x-192)/256)})
  for(let i=0;i<2;i++){let x=i?523:34;txt(x+41,78,i?'DIRECTION':'PLAYBACK',6,K,'center')
  for(let j=0;j<3;j++)key(x,88+j*33,82,28,(i?['FORWARD','REVERSE','PING PONG']:['TAPE','GRAIN','SLICE'])[j],(i?gate:p)===j,()=>{if(i){gate=j;if(j===2)extra.Fixed=0}else{grain=j===1;kindSet(j===2?1:kind===1?0:kind)}})}
@@ -2362,9 +2347,8 @@ function home(){
  if(l===2){quickKnob(x,i);return}
  if(!l&&(i===5||grain&&i===4)){
  const k=grain?i-4:2
- dial(x,211,12,['GRAIN','OVERLAP','HOLD'][k],sh,k,t=>value(1,k),k===2?'AMP ADSR':'GRAINS')
- if(k===2){let z=areas.at(-1),fn=z.fn;z.fn=(...args)=>{envIndex=0;fn(...args)}}
- hintDNA(['Grain window in milliseconds.','Overlap of the two grain windows.','One Shot time before release. Click for gate options.'][k]);return}
+ dial(x,211,12,['GRAIN','OVERLAP','HOLD'][k],sh,k,t=>value(1,k),k===2?'':'GRAINS')
+ hintDNA(['Grain window in milliseconds.','Overlap of the two grain windows.','One Shot time before release. Click the ADSR graph for gate options.'][k]);return}
  if(i===focus)cut(x-35,229,70,7,2,R)
  knob(x,211,12,banks[l][i]);txt(x,232,s,6,i===focus?W:K,'center');txt(x,241,value(l,i),6,B,'center')
  zone(x-40,193,80,54,(X,Y,first)=>{if(first){drag=i;edit=l;sv=banks[l][i];sy=Y}focus=i;detail='';banks[l][i]=clip(sv+(sy-Y)/85)})})
@@ -2378,14 +2362,14 @@ function home(){
  key(30,367,21,19,'<',false,()=>changeMode(-1));key(154,367,21,19,'>',false,()=>changeMode(1))
  key(55,367,95,19,models[model]+' / '+nick[model],!bypass,()=>{detail='CHOOSE MODE';msg='Pick a converter above   /   Arrows step through the nine models'},R)
  badge(31,394,65,54,model,aux[0]);tap(31,394,65,54,()=>detail='SAMPLE MODE')
- dial(117,410,10,'COND',aux,0,pct,'SAMPLE MODE');dial(155,410,10,'INPUT',aux,1,t=>(24*t-9).toFixed(1)+'dB','SAMPLE MODE')
+ dial(117,410,10,'COND',aux,0);dial(155,410,10,'INPUT',aux,1,t=>(24*t-9).toFixed(1)+'dB')
  frame(188,344,137,112,'04   FILTER','ADSR >');tap(190,347,133,16,()=>{envIndex=1;detail='FILTER ADSR'})
  key(195,367,43,33,filt[filter],true,()=>{filter=(filter+1)%7;detail='FILTER'})
  hintDNA('Filter type. DRY and LEGACY bypass the per-voice filter envelope.')
  filterPlot(241,367,77,33);tap(241,367,77,33,()=>detail='FILTER')
  dial(208,418,9,'CUTOFF',v,5,t=>Math.round(20*1000**t)+'Hz','FILTER')
  hintDNA('Base cutoff before VCF envelope, Morph and MOD.')
- dial(240,418,9,'RES',sh,5,pct,'FILTER');dial(272,418,9,'DRIVE',sh,6,pct,'DRIVE')
+ dial(240,418,9,'RES',sh,5,pct,'FILTER');dial(272,418,9,'DRIVE',sh,6)
  dial(304,418,9,'ENV',sh,4,t=>(14*t-7).toFixed(1),'FILTER ADSR')
  {let z=areas.at(-1),fn=z.fn;z.fn=(...args)=>{envIndex=1;fn(...args)}}
  hintDNA('Filter envelope amount in octaves. Selects VCF ADSR on the right.')
@@ -2415,7 +2399,7 @@ function restore(s){
  if(lastHits!==z.hits){lastHits=z.hits;hitAt=performance.now()}
  run=s.readHead>=0;headTime=run?clip(s.headAge/Math.max(.025,z.length/1000)):0
  phase=run?s.readHead:z.start
- stepPhase=curveBank?z.phaseB:z.phase14;osc=stepPhase
+ stepPhase=curveBank?z.phaseB:z.phase14
  if(s.outputTrace?.some(x=>Math.abs(x)>.0005))meters=s.outputTrace
  takeLengths=z.lengths
  if(z.active||z.writing){let n=(z.active||z.writing)-1;takes[n]=z.trail.map(q=>[Math.floor(q/4096)/4095,(q%4096)/4095]);if(!grab)take=n}
