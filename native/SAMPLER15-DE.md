@@ -11,7 +11,7 @@ Open öffnet eine Datei, Random wählt aus einem Ordner. Alternativ eine Datei a
 1. Tape, Grain oder Slice auswählen. Im Slice-Modus wählt ein Klick auf die Welle den Ausschnitt. Die Tasten 36–51 triggern Slices. Exakte Schnittmarken unter Trigger → Wave Edit.
 2. Die Überschrift einer Character-Maschine öffnet die Effektauswahl im Hauptdisplay. Klick auf die kleine Zeichnung aktiviert oder deaktiviert den Slot. Die drei Slots haben jeweils Amount und Mix.
 3. Klick auf den Modellnamen öffnet alle neun Wandler im Display. Pfeile wechseln direkt. ON im Sample-Mode-Titel schaltet die Wandlung um. Condition wirkt auf die Alterung der acht gefärbten Modelle. Das Symbol und die Miniaturkurve beschreiben den Typ. Die farbigen Diagramme sind schematisch.
-4. Über LP12 den Filtertyp wechseln. Cutoff, Resonanz, Drive und ENV sitzen am Filter. ENV wählt zugleich die VCF-Hüllkurve. DRY und LEGACY umgehen diese Hüllkurve. In GRAIN ersetzen Grain und Overlap die oberen Regler Drift und Hold. AMP und VCF schalten zwischen beiden ADSRs um. Das Diagramm vergrößert sich beim Bearbeiten. Shift → ENV bestimmt den Filterhub.
+4. Über LP12 den Filtertyp wechseln. Cutoff, Resonanz, Drive und ENV sitzen am Filter. ENV wählt zugleich die VCF-Hüllkurve. DRY und LEGACY umgehen diese Hüllkurve. In GRAIN ersetzen Grain und Overlap die oberen Regler Drift und Hold. AMP und VCF schalten zwischen beiden ADSRs um. Nur Cutoff, Resonanz, ENV, die ADSR-Regler sowie Grain und Overlap blenden im Hauptdisplay ein eigenes Diagramm ein. Alle anderen Regler lassen das Sample-Bild stehen und zeigen ihren Wert in der Titelzeile. RATE, WARP, PITCH, DRIFT, HOLD, VOL und DRIVE verformen die Welle beim Drehen, die gepunktete Kontur bleibt das Original. Jeder Regler zeigt nur seine eigene Wirkung, schematisch. START verschiebt die Marke. Ein Klick auf ein kleines Diagramm vergrößert es. Shift → ENV bestimmt den Filterhub.
 5. Shift und Strg halten oder per Klick einrasten. Shift zeigt Grain, Überlappung, Hold, Feinstimmung, Filterhub, Resonanz und Drive. Strg öffnet die Modulationsmatrix. Die Host-Tastaturbelegung kann Modifier abfangen.
 
 ## Trigger
@@ -34,7 +34,7 @@ Der bisherige Zufallsgenerator für kurze Schläge entfällt im Sampler. Alte Pr
 
 ### Hüllkurven
 
-Auf PLAY den AMP- oder VCF-Regler drehen. Oben erscheinen Spielmodus, HOLD und Filterhub in Oktaven. Der rote Strich markiert die nominale HOLD-Zeit vor Release. Bei MIDI Gate ist dies die Vorschauzeit. Die Kurve zeigt Grundwerte ohne Variation. CLASSIC umgeht die Amp-ADSR. Anfassen eines Amp-Reglers aktiviert dann ONE SHOT. Nach dem Laden eines Resamples ist zunächst CLASSIC aktiv.
+Auf PLAY einen ADSR-Regler oder ENV drehen oder die ADSR-Kurve anklicken. HOLD in der oberen Reihe wechselt das Bild nicht. Oben erscheinen Spielmodus, HOLD und Filterhub in Oktaven. Der rote Strich markiert die nominale HOLD-Zeit vor Release. Bei MIDI Gate ist dies die Vorschauzeit. Die Kurve zeigt Grundwerte ohne Variation. CLASSIC umgeht die Amp-ADSR. Anfassen eines Amp-Reglers aktiviert dann ONE SHOT. Nach dem Laden eines Resamples ist zunächst CLASSIC aktiv.
 
 ### LIFE
 
