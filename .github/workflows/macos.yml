@@ -7,10 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix: {os: [macos-15, macos-14, macos-15-intel]}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-15-intel # builds arm64 + x86_64
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -55,4 +52,4 @@ jobs:
           screencapture -x out/editor.png; wait
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: '${{ matrix.os }}', path: out}
+        with: {name: macos-15-intel, path: out}
