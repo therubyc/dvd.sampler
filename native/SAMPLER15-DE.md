@@ -1,4 +1,4 @@
-# dvd.sampler 1.5.1 · Windows x64
+# dvd.sampler 1.6.0 · Windows x64
 
 ## Installation
 
@@ -20,22 +20,31 @@ Hit, Slice, Key und Loop wählen den Abspielmodus. Classic nutzt den früheren V
 
 Die vier Velocity-Bereiche über Split 1–3 trennen. Bereich anklicken, Effekt, Stärke, Hold und Level einstellen. Bei aktiven Zonen kann der Hold-Faktor die Länge verändern.
 
-### Choke in 1.5.1
+### Choke
 
 Der bisherige Zufallsgenerator für kurze Schläge entfällt im Sampler. Alte Projekte starten mit OFF. Der gespeicherte Choke-Wert wird nur bei SOFT als Velocity-Grenze verwendet. Die Kopfzeile meldet die Regel beim letzten Trigger.
 
 - OFF lässt bis zu 32 Stimmen ausklingen. Danach wird die älteste ersetzt.
 - SAME blendet die frühere Stimme derselben Note auf demselben MIDI-Kanal aus. MONO reagiert auf jede neue Note. FADE bestimmt die Ausblendzeit.
 - SOFT kürzt nur Anschläge bis einschließlich VEL. SHORT kürzt alle Anschläge. AFTER ist die Wartezeit bis zum Beginn von FADE.
+- HAT macht aus einem Sample eine Hi-Hat. Anschläge bis einschließlich VEL sind geschlossen und kurz, darüber offen. Jeder Schlag schneidet den vorigen ab. Im Slice-Modus erscheinen stattdessen 16 Felder. Rot markierte Slices schneiden sich gegenseitig ab, alle anderen klingen aus.
+- TIGHT lässt sich mit jeder Regel kombinieren. Je dichter die Schläge, desto kürzer klingt der vorige aus. Ab Achtelabstand passiert nichts, Akkorde bleiben unberührt.
+- TURN 2, 4 oder 8 wirkt auf den letzten Offbeat des jeweils letzten Takts. Mit HAT tauschen dort offen und geschlossen, ohne HAT wird der Schlag gekürzt. Der Host muss laufen.
 - FIXED übersteuert diese Regeln. LOOP und PING PONG ersetzen ihre vorige Stimme unabhängig von OFF. Bei laufenden Loops beendet MIDI Gate die Stimme nach Loslassen.
 
 ### Hüllkurven
 
 Auf PLAY den AMP- oder VCF-Regler drehen. Oben erscheinen Spielmodus, HOLD und Filterhub in Oktaven. Der rote Strich markiert die nominale HOLD-Zeit vor Release. Bei MIDI Gate ist dies die Vorschauzeit. Die Kurve zeigt Grundwerte ohne Variation. CLASSIC umgeht die Amp-ADSR. Anfassen eines Amp-Reglers aktiviert dann ONE SHOT. Nach dem Laden eines Resamples ist zunächst CLASSIC aktiv.
 
+### LIFE
+
+LIFE variiert jeden Schlag ohne weiteres Zutun: ein Akzentmuster über zwei Takte, eine langsame Drift und kleine Unterschiede in Klangfarbe, Tonhöhe und Ausklang. Neue Instanzen starten mit 40 %, 0 % schaltet LIFE ab. Der Regler sitzt unter TRIGGER und hinter dem Knopf oben neben dem Logo. DRIFT auf PLAY verstärkt die langsame Bewegung, MEMORY bestimmt, wie lange dichte Schläge nachwirken.
+
+Dieselbe Songposition klingt immer gleich, auch beim Export. Ohne laufenden Host entfällt das Akzentmuster. Das Timing bleibt unverändert. Projekte aus 1.5 öffnen mit LIFE 0 % und behalten ihre DNA-Einstellung.
+
 ### Machine DNA und Circuit
 
-DNA oben neben dem Logo öffnet sechs Regler. ORIGINAL lädt die bisherigen Grundwerte, LIVING und WILD verstärken die Variation. DNA ON im Display schaltet für neue Noten um. Unten stehen die Änderungen des letzten Anschlags vor Circuit. MEMORY bestimmt, wie lange vorherige Schläge nachwirken. ACCENT reagiert ab Velocity 100.
+DNA ist die bisherige Variation und in neuen Instanzen aus. Der Knopf oben neben dem Logo öffnet LIFE und die sechs DNA-Regler. ORIGINAL, LIVING und WILD setzen LIFE auf 0 %. ORIGINAL lädt die bisherigen Grundwerte, LIVING und WILD verstärken die Variation. DNA ON im Display schaltet für neue Noten um. Unten stehen die Änderungen des letzten Anschlags vor Circuit. MEMORY bestimmt, wie lange vorherige Schläge nachwirken. ACCENT reagiert ab Velocity 100.
 
 MASTER → CIRCUIT arbeitet separat. HEAT regelt die pegelabhängige Sättigung mit langsamer Erwärmung und Abkühlung. POWER reagiert schneller. FATIGUE und RECOVERY ändern dicht gespielte Schläge, TRIM ist ein vom Seed abhängiger fester Versatz. RETURN mischt im Sampler eine gesättigte Kopie mit einem Sample Verzögerung bei. Für einen isolierten DNA-Vergleich Circuit ausschalten und MOD neutral stellen.
 

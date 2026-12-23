@@ -241,14 +241,14 @@ function xyPad(x,y,w,h){
 function xyVal(){return 0}
 function curveAt(j,u){let pos=(u%1)*16,i=Math.floor(pos),a=cv[j][i];return smooth[j]?a+(cv[j][(i+1)%16]-a)*(pos-i):a}
 function sendMod(i,u){return (curveAt(0,u)-.5)*(cm[0][i]*2-1)+(curveAt(1,u)-.5)*(cm[1][i]*2-1)}
-function startPage(i){if(pg===3&&i!==3&&before){send('mutate',{action:'exit'});before=null}pg=i;detail='';focus=-1;msg=['Drop a sample   /   Drag knobs   /   Click a graph to enlarge','Draw a take, release, then press LOOP   /   host sync','Draw the curve, set mapping depth below   /   Centre = off','Click a card to audition   /   KEEP commits the current variation','Output after the shared drive stage   /   Click CIRCUIT to bypass','Choose trigger behaviour, velocity splits and choke probability'][i];if(i===3&&!before)generate()}
+function startPage(i){if(pg===3&&i!==3&&before){send('mutate',{action:'exit'});before=null}pg=i;detail='';focus=-1;msg=['Drop a sample   /   Drag knobs   /   Click a graph to enlarge','Draw a take, release, then press LOOP   /   host sync','Draw the curve, set mapping depth below   /   Centre = off','Click a card to audition   /   KEEP commits the current variation','Output after the shared drive stage   /   Click CIRCUIT to bypass','Choose trigger behaviour, velocity splits and choke rules'][i];if(i===3&&!before)generate()}
 function shell(){
  areas=[];T=[];ink=pal[pg];box(0,0,640,516,B);for(let i=0;i<640;i+=4)for(let j=0;j<516;j+=4)box(i,j,1,1,'#3333cc')
  panel(8,7,624,499,13);for(let x of [19,620])for(let y of [18,495])screw(x,y)
  dot(41,29,11,ink);dot(41,29,4,G);line(31,38,51,20,G);txt(57,29,'dvd.sampler',16,ink,'left','Arial')
  titles.forEach((s,i)=>key(203+i*69,18,65,21,s,pg===i,()=>startPage(i)))
- key(155,18,44,21,extra.dna?'DNA ON':'DNA OFF',!!extra.dna,()=>{startPage(0);detail='MACHINE DNA';msg='Every hit varies   /   Toggle DNA to compare   /   PLAY returns to sample'},R)
- hintDNA('Machine DNA: open per-hit variation. Separate from MOD, Morph and Master.')
+ key(155,18,44,21,extra.Life>0?'LIFE '+Math.round(100*extra.Life):extra.dna?'DNA ON':'DNA OFF',extra.Life>0||!!extra.dna,()=>{startPage(0);detail='MACHINE DNA';msg='LIFE = groove and drift   /   0% turns it off   /   DNA = previous engine'},R)
+ hintDNA('Open per-hit variation: LIFE follows the song position, DNA is the previous engine.')
  key(25,465,52,17,'OPEN',false,()=>send('load'));key(81,465,52,17,'RANDOM',false,()=>send('randomOne',{mode:'random'}))
  key(137,465,35,17,'▶',run,play,R);key(175,465,30,17,'■',false,stop)
  key(209,465,55,17,'NORM',norm,()=>norm=!norm)
@@ -257,7 +257,8 @@ function shell(){
  txt(33,495,'> '+(c.title||msg).slice(0,105),7,K)
 }
 function hintDNA(s){areas.at(-1).hint=s}
-const dnaHelp=['Strength of hit variation. Use DNA OFF for a full bypass.','Recovery time. Fast repeated hits lose energy until the circuit recovers.','Variation in note length and decay. FIXED locks timing.','Accents MIDI velocity 100 and above.','Slow pitch and decay movement between hits.','Pitch, attack and tone colour per hit. Independent of master drive.']
+const lifeHelp='Two-bar accents, slow drift and small tone changes per hit. Same song position = same hit. 0% = off.'
+const dnaHelp=['Strength of hit variation. Use DNA OFF for a full bypass.','Recovery time. Fast repeated hits lose energy until the circuit recovers.','Variation in note length and decay. FIXED locks timing.','Accents MIDI velocity 100 and above.','Slow pitch and decay movement. Works with LIFE and DNA.','Pitch, attack and tone colour per hit. Independent of master drive.']
 function dnaScreen(){
  box(128,73,384,112,G)
  const stay=()=>detail='MACHINE DNA'
@@ -266,14 +267,17 @@ function dnaScreen(){
  const sets=[[.18,380,.16,.08,.05,.35],[.42,380,.35,.08,.25,.55],[.66,580,.54,.24,.45,.68]]
  ;['ORIGINAL','LIVING','WILD'].forEach((name,i)=>{
  const [d,m,t,a,r,h]=sets[i]
- key(204+i*75,77,71,17,name,!!extra.dna&&[extra.depth-d,extra.memory-(m-20)/980,extra.decay-t,extra.accent-a,v[4]-r,globals.analog-h].every(x=>Math.abs(x)<.0006),()=>{
- Object.assign(extra,{dna:1,depth:d,memory:(m-20)/980,decay:t,accent:a});v[4]=r;globals.analog=h;stay()
+ key(204+i*75,77,71,17,name,!!extra.dna&&[extra.Life,extra.depth-d,extra.memory-(m-20)/980,extra.decay-t,extra.accent-a,v[4]-r,globals.analog-h].every(x=>Math.abs(x)<.0006),()=>{
+ Object.assign(extra,{Life:0,dna:1,depth:d,memory:(m-20)/980,decay:t,accent:a});v[4]=r;globals.analog=h;stay()
  })
- hintDNA(['Original subtle variation','Stronger pitch, tone and decay movement','Extreme hit variation'][i]+' / replaces the six DNA settings only.')
+ hintDNA(['Original subtle variation','Stronger pitch, tone and decay movement','Extreme hit variation'][i]+' / previous DNA engine. Sets LIFE to 0.')
  })
  key(431,77,76,17,'BACK',false,()=>startPage(0));hintDNA('Return to sample view.')
+ dial(156,117,17,'LIFE',extra,'Life',pct,'MACHINE DNA')
+ hintDNA(lifeHelp)
+ for(let y=100;y<150;y+=4)box(186,y,1,2,D)
  ;['depth','memory','decay','accent','drift','analog'].forEach((s,i)=>{
- dial(160+i*64,118,15,s.toUpperCase(),i===4?v:i===5?globals:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct,'MACHINE DNA')
+ dial(213+i*54,118,15,s.toUpperCase(),i===4?v:i===5?globals:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct,'MACHINE DNA')
  hintDNA(dnaHelp[i])
  })
  box(132,157,376,24,ink)
@@ -283,7 +287,7 @@ function dnaScreen(){
  txt(x,165,['GAIN','DECAY','PITCH'][i]+' '+(n>0?'+':'')+(i===2?n.toFixed(1)+' ct':(n*100).toFixed(1)+'%'),6,W)
  box(x,173,92,2,M);let len=Math.round(bound(n*(i===2?1.2:100),-46,46));box(x+46+Math.min(0,len),172,Math.abs(len),4,W);box(x+46,171,1,6,R)
  })
- zone(132,157,376,24,stay);hintDNA('Last hit: DNA gain, decay factor and pitch before master circuit. Changes apply on the next hit.')
+ zone(132,157,376,24,stay);hintDNA('Last hit: gain, decay factor and pitch before master circuit. Changes apply on the next hit.')
 }
 let quickSource=0,quickTarget=1,quickRec=false,gesture=[],quickRate=3
 const quickLfo=Array(7).fill(.5),quickNames=['DRIFT','CURVE A','CURVE B','LFO']
@@ -347,7 +351,7 @@ function quickKnob(x,i){
 function home(){
  frame(24,48,592,201,'01   READ',file.slice(0,23),R)
  const l=layer();let caption=l===2?'MOD MATRIX  /  '+quickNames[quickSource]:detail||(focus<0?'':focus>=9?modes[slots[(focus-9)>>1]]:names[l][focus]+'   '+value(l,focus))
- txt(320,59,caption||['SAMPLE','SHAPE','DRIFT DEPTH'][l],7,W,'center')
+ txt(320,59,caption==='MACHINE DNA'?'LIFE   /   MACHINE DNA':caption||['SAMPLE','SHAPE','DRIFT DEPTH'][l],7,W,'center')
  cut(124,69,392,120,4,K)
  if(l===2)quickMatrix();else if(detail.endsWith('ADSR'))envelopeScreen();else if(detail==='MACHINE DNA')dnaScreen();else if(detail.startsWith('FX ')){
  const n=Number(detail.at(-1));box(128,73,384,112,B)
@@ -420,7 +424,7 @@ modes=nativeTypes.map(i=>types[i].toUpperCase())
 const destinations=['Wear','Cut','Start','Pitch','Drive','Hold','Vol'],shortNames=['COND','CUTOFF','START','PITCH','DRIVE','HOLD','VOL']
 const motionNames=['RATE','WARP','START','BASE','WIDTH','Q','DEPTH','MEM','DECAY','ACCENT','DRIFT','A AMT','A MIX','B AMT','B MIX','C AMT','C MIX']
 const arcs=[Array(16).fill(0),Array(16).fill(0)],bends=[0,0],barsPer=[2,2],extra={},globals={},nativeMap=[Array(17).fill(.5),Array(17).fill(.5)]
-const controls={length:[25,10000],Choke:[0,1],Short:[3,600],Edge:[1,100],depth:[0,1],memory:[20,1000],decay:[0,1],accent:[0,1],drift:[0,1],Routing:[0,1]}
+const controls={length:[25,10000],Choke:[0,1],Short:[3,600],Edge:[1,100],depth:[0,1],memory:[20,1000],decay:[0,1],accent:[0,1],drift:[0,1],Life:[0,1],Tight:[0,1],Routing:[0,1]}
 const circuits=['power','heat','bleed','fatigue','tolerance','wow','recovery']
 let snap,voice,wait=0,prevValues={},prevGlobal={},bendLock=false,alt=false,kind=0,grain=false,zoneIndex=0,velocity=106,which=0,printBars=1,lastHits=0,hitAt=0,altStart,altY,altIndex,controlPage=0,lastStatus='',takeLengths=Array(8).fill(0)
 takes=Array.from({length:8},()=>[])
@@ -452,7 +456,7 @@ function restore(s){
  }
  for(let i=0;i<7;i++)mod[i]=(1+z['D'+destinations[i]])/2
  for(let [key,[a,b]] of Object.entries(controls))extra[key]=(z[key]-a)/(b-a)
- for(let key of ['Gate','Fixed','Zones','Split1','Split2','Split3','Period','ChokeRule','dna','perhit','mutationOn','slices','Custom','grit'])extra[key]=z[key]
+ for(let key of ['Gate','Fixed','Zones','Split1','Split2','Split3','Period','ChokeRule','Hat','Turn','HatGroup','dna','perhit','mutationOn','slices','Custom','grit'])extra[key]=z[key]
  for(let i=0;i<16;i++)extra['Z'+i]=z['Z'+i]
  quickRate=z.LfoRate;for(let i=0;i<7;i++)quickLfo[i]=(1+z['Lfo'+i])/2
  globals.analog=s.color.analog
@@ -543,16 +547,29 @@ function triggers(){
  for(let j=1;j<=3;j++){let arr=[bounds[j]/127];dial(61+j*59-59,276,14,'SPLIT '+j,arr,0,t=>Math.round(t*127));let k=areas.at(-1),fn=k.fn;k.fn=(...args)=>{fn(...args);extra['Split'+j]=bound(Math.round(arr[0]*127),bounds[j-1]+1,bounds[j+1]-1)}}
  key(222,260,107,34,['DRY','DUST','PUNCH','LOOP','DROP','REVERSE'][extra['Z'+z]],true,()=>extra['Z'+z]=(extra['Z'+z]+1)%6)
  ;['AMOUNT','HOLD','LEVEL'].forEach((s,i)=>dial(385+87*i,276,14,s,extra,'Z'+(z+1+i)))
- frame(24,342,291,114,'CHOKE',extra.Fixed?'FIXED MONO':kind===3||gate===2?'LOOP MONO':['NO CUT','SAME NOTE','GROUP','LOOP','FIXED','VOICE LIMIT','SHORT HIT'][voice?.cutReason||0])
- ;['OFF','SAME','MONO','SOFT','SHORT'].forEach((label,i)=>{
- key(31+55*i,366,52,18,label,extra.ChokeRule===i,()=>extra.ChokeRule=i,R)
- hintDNA(['No added choke. Loop, Ping Pong and Fixed still retrigger.','Only the same MIDI key and channel fade the previous voice.','Any new note fades the previous voice.','Velocity at or below VEL ends after AFTER. Disabled by Fixed.','All notes end after AFTER. Disabled by Fixed.'][i])})
- ;['Choke','Short','Edge'].forEach((s,i)=>{
- dial(74+i*92,405,11,['VEL <=','AFTER','FADE'][i],extra,s,i?t=>Math.round(controls[s][0]+t*(controls[s][1]-controls[s][0]))+'ms':t=>String(Math.round(127*t)))
- hintDNA(['SOFT velocity threshold. Zero matches no notes.','SOFT and SHORT time before fade.','Fade time for explicit choke rules.'][i])})
- frame(324,342,292,114,'MACHINE DNA',extra.dna?'ON':'OFF')
+ frame(24,342,291,114,'CHOKE',extra.Fixed?'FIXED MONO':kind===3||gate===2?'LOOP MONO':['NO CUT','SAME NOTE','GROUP','LOOP','FIXED','VOICE LIMIT','SHORT HIT','HAT','TIGHT','TURN'][voice?.cutReason||0])
+ ;['OFF','SAME','MONO','SOFT','SHORT','HAT'].forEach((label,i)=>{
+ key(31+46*i,366,44,18,label,i===5?!!extra.Hat:!extra.Hat&&extra.ChokeRule===i,()=>{extra.Hat=+(i===5);extra.ChokeRule=i%5;if(i===5&&!extra.Choke)extra.Choke=.5},R)
+ hintDNA(['No added choke. Loop, Ping Pong and Fixed still retrigger.','Only the same MIDI key and channel fade the previous voice.','Any new note fades the previous voice.','Velocity at or below VEL ends after AFTER. Disabled by Fixed.','All notes end after AFTER. Disabled by Fixed.',kind===1?'Marked slices cut each other. Others ring out.':'Closed hat at or below VEL, open above. Every hit cuts the one before.'][i])})
+ const cuts=extra.Hat&&kind===1
+ if(cuts){
+ for(let i=0;i<16;i++){
+ const x=36+i%8*9,y=393+Math.floor(i/8)*12,set=extra.HatGroup>>i&1
+ box(x,y,8,10,K);box(x+1,y+1,6,8,i>=extra.slices?M:set?R:W)
+ tap(x,y,9,12,()=>{if(i<extra.slices)extra.HatGroup^=1<<i})
+ hintDNA('Slice '+(i+1)+(set?' cuts and is cut by the marked slices.':' rings out. Click to add it to the choke group.'))}
+ txt(72,426,'CUT GROUP',6,K,'center')
+ }
+ ;['Choke','Short','Edge','Tight'].forEach((s,i)=>{
+ if(cuts&&!i)return
+ dial([60,cuts?130:108,cuts?170:156,cuts?210:204][i],405,11,['VEL <=','AFTER','FADE','TIGHT'][i],extra,s,i===3?pct:i?t=>Math.round(controls[s][0]+t*(controls[s][1]-controls[s][0]))+'ms':t=>String(Math.round(127*t)))
+ hintDNA(['SOFT and HAT velocity limit. Zero matches no notes.','SOFT, SHORT, HAT and TURN time before fade.','Fade time for explicit choke rules.','The closer the hits, the shorter the previous one. Starts below an eighth note. Works with every rule.'][i])})
+ key(238,396,68,26,extra.Turn?'TURN '+2**extra.Turn:'TURN OFF',!!extra.Turn,()=>extra.Turn=(extra.Turn+1)%4,R)
+ hintDNA('Last off-beat of every 2, 4 or 8 bars: HAT swaps open and closed, otherwise the hit is cut short. Needs a running host.')
+ frame(324,342,292,114,'LIFE   /   MACHINE DNA',extra.dna?'DNA ON':'DNA OFF')
  tap(325,343,289,20,()=>extra.dna=+!extra.dna);hintDNA('Click to toggle DNA. Open DNA at the top for presets and live hit values.')
- ;['depth','memory','decay','accent','drift'].forEach((s,i)=>dial(355+i*57,395,15,s.toUpperCase(),i===4?v:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct))
+ dial(349,395,15,'LIFE',extra,'Life');hintDNA(lifeHelp)
+ ;['depth','memory','decay','accent','drift'].forEach((s,i)=>dial(400+i*47,395,15,s.toUpperCase(),i===4?v:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct))
 }
 function master(){
  frame(24,48,361,176,run?'OUTPUT   /   LIVE':'OUTPUT   /   LAST HIT',(20*Math.log10(Math.max(.00001,snap?.peak||0))).toFixed(1)+' dBFS')
