@@ -261,6 +261,7 @@ const lifeHelp='Two-bar accents, slow drift and small tone changes per hit. Same
 const dnaHelp=['Strength of hit variation. Use DNA OFF for a full bypass.','Recovery time. Fast repeated hits lose energy until the circuit recovers.','Variation in note length and decay. FIXED locks timing.','Accents MIDI velocity 100 and above.','Slow pitch and decay movement. Works with LIFE and DNA.','Pitch, attack and tone colour per hit. Independent of master drive.']
 function dnaScreen(){
  box(128,73,384,112,G)
+ T.find(t=>t[2]==='MACHINE DNA')[2]='LIFE   /   MACHINE DNA'
  const stay=()=>detail='MACHINE DNA'
  key(133,77,66,17,extra.dna?'DNA ON':'DNA OFF',!!extra.dna,()=>{extra.dna=+!extra.dna;stay()},R)
  hintDNA('Toggle per-hit DNA for new notes. Master and manual modulation stay active.')
@@ -351,7 +352,7 @@ function quickKnob(x,i){
 function home(){
  frame(24,48,592,201,'01   READ',file.slice(0,23),R)
  const l=layer();let caption=l===2?'MOD MATRIX  /  '+quickNames[quickSource]:detail||(focus<0?'':focus>=9?modes[slots[(focus-9)>>1]]:names[l][focus]+'   '+value(l,focus))
- txt(320,59,caption==='MACHINE DNA'?'LIFE   /   MACHINE DNA':caption||['SAMPLE','SHAPE','DRIFT DEPTH'][l],7,W,'center')
+ txt(320,59,caption||['SAMPLE','SHAPE','DRIFT DEPTH'][l],7,W,'center')
  cut(124,69,392,120,4,K)
  if(l===2)quickMatrix();else if(detail.endsWith('ADSR'))envelopeScreen();else if(detail==='MACHINE DNA')dnaScreen();else if(detail.startsWith('FX ')){
  const n=Number(detail.at(-1));box(128,73,384,112,B)
