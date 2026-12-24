@@ -38,9 +38,14 @@ Auf PLAY einen ADSR-Regler oder ENV drehen oder die ADSR-Kurve anklicken. HOLD i
 
 ### LIFE
 
-LIFE variiert jeden Schlag ohne weiteres Zutun: ein Akzentmuster über zwei Takte, eine langsame Drift und kleine Unterschiede in Klangfarbe, Tonhöhe und Ausklang. Neue Instanzen starten mit 40 %, 0 % schaltet LIFE ab. Der Regler sitzt unter TRIGGER und hinter dem Knopf oben neben dem Logo. DRIFT auf PLAY verstärkt die langsame Bewegung, MEMORY bestimmt, wie lange dichte Schläge nachwirken.
+LIFE variiert jeden Schlag ohne weiteres Zutun. Es gibt zwei Modi:
 
-Dieselbe Songposition klingt immer gleich, auch beim Export. Ohne laufenden Host entfällt das Akzentmuster. Das Timing bleibt unverändert. Projekte aus 1.5 öffnen mit LIFE 0 % und behalten ihre DNA-Einstellung.
+- MACHINE bringt nur minimale Unterschiede in Pegel, Tonhöhe, Klangfarbe und Ausklang, ohne Akzente. Dichte Schläge variieren etwas mehr.
+- GROOVE ist deutlich hörbar und ergänzt ein Akzentmuster über zwei Takte und eine langsame Pegeldrift.
+
+Neue Instanzen starten mit MACHINE und 40 %, 0 % schaltet LIFE ab. Regler und Umschalter sitzen unter TRIGGER und hinter dem Knopf oben neben dem Logo. DRIFT auf PLAY verstärkt die langsame Bewegung, MEMORY bestimmt, wie lange dichte Schläge nachwirken.
+
+Dieselbe Songposition klingt immer gleich, auch beim Export. Ohne laufenden Host entfällt in GROOVE das Akzentmuster. Das Timing bleibt unverändert. Projekte aus 1.5 öffnen mit LIFE 0 % und behalten ihre DNA-Einstellung.
 
 ### Machine DNA und Circuit
 

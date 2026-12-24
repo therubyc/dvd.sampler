@@ -2252,7 +2252,7 @@ function shell(){
  panel(8,7,624,499,13);for(let x of [19,620])for(let y of [18,495])screw(x,y)
  dot(41,29,11,ink);dot(41,29,4,G);line(31,38,51,20,G);txt(57,29,'dvd.sampler',16,ink,'left','Arial')
  titles.forEach((s,i)=>key(203+i*69,18,65,21,s,pg===i,()=>startPage(i)))
- key(155,18,44,21,extra.Life>0?'LIFE '+Math.round(100*extra.Life):extra.dna?'DNA ON':'DNA OFF',extra.Life>0||!!extra.dna,()=>{startPage(0);detail='MACHINE DNA';msg='LIFE = groove and drift   /   0% turns it off   /   DNA = previous engine'},R)
+ key(155,18,44,21,extra.Life>0?'LIFE '+Math.round(100*extra.Life):extra.dna?'DNA ON':'DNA OFF',extra.Life>0||!!extra.dna,()=>{startPage(0);detail='MACHINE DNA';msg='MACHINE = subtle analog   /   GROOVE = accents and drift   /   DNA = previous engine'},R)
  hintDNA('Open per-hit variation: LIFE follows the song position, DNA is the previous engine.')
  key(25,465,52,17,'OPEN',false,()=>send('load'));key(81,465,52,17,'RANDOM',false,()=>send('randomOne',{mode:'random'}))
  key(137,465,35,17,'▶',run,play,R);key(175,465,30,17,'■',false,stop)
@@ -2262,23 +2262,28 @@ function shell(){
  txt(33,495,'> '+(c.title||msg).slice(0,105),7,K)
 }
 function hintDNA(s){areas.at(-1).hint=s}
-const lifeHelp='Two-bar accents, slow drift and small tone changes per hit. Same song position = same hit. 0% = off.'
+const lifeHelp='Amount of the selected mode. Same song position = same hit. 0% = off.'
+const modeHelp=['MACHINE: tiny analog differences in level, pitch, tone and decay. No accents.','GROOVE: adds two-bar accents and slow level drift. Clearly audible.']
 const dnaHelp=['Strength of hit variation. Use DNA OFF for a full bypass.','Recovery time. Fast repeated hits lose energy until the circuit recovers.','Variation in note length and decay. FIXED locks timing.','Accents MIDI velocity 100 and above.','Slow pitch and decay movement. Works with LIFE and DNA.','Pitch, attack and tone colour per hit. Independent of master drive.']
 function dnaScreen(){
  box(128,73,384,112,G)
  T.find(t=>t[2]==='MACHINE DNA')[2]='LIFE   /   MACHINE DNA'
  const stay=()=>detail='MACHINE DNA'
- key(133,77,66,17,extra.dna?'DNA ON':'DNA OFF',!!extra.dna,()=>{extra.dna=+!extra.dna;stay()},R)
+ ;['MACHINE','GROOVE'].forEach((name,i)=>{
+ key(133+i*53,77,51,17,name,extra.Life>0&&extra.LifeMode===i,()=>{extra.LifeMode=i;if(!(extra.Life>0))extra.Life=.4;stay()})
+ hintDNA(modeHelp[i])
+ })
+ key(243,77,48,17,extra.dna?'DNA ON':'DNA OFF',!!extra.dna,()=>{extra.dna=+!extra.dna;stay()},R)
  hintDNA('Toggle per-hit DNA for new notes. Master and manual modulation stay active.')
  const sets=[[.18,380,.16,.08,.05,.35],[.42,380,.35,.08,.25,.55],[.66,580,.54,.24,.45,.68]]
  ;['ORIGINAL','LIVING','WILD'].forEach((name,i)=>{
  const [d,m,t,a,r,h]=sets[i]
- key(204+i*75,77,71,17,name,!!extra.dna&&[extra.Life,extra.depth-d,extra.memory-(m-20)/980,extra.decay-t,extra.accent-a,v[4]-r,globals.analog-h].every(x=>Math.abs(x)<.0006),()=>{
+ key(293+i*54,77,52,17,name,!!extra.dna&&[extra.Life,extra.depth-d,extra.memory-(m-20)/980,extra.decay-t,extra.accent-a,v[4]-r,globals.analog-h].every(x=>Math.abs(x)<.0006),()=>{
  Object.assign(extra,{Life:0,dna:1,depth:d,memory:(m-20)/980,decay:t,accent:a});v[4]=r;globals.analog=h;stay()
  })
  hintDNA(['Original subtle variation','Stronger pitch, tone and decay movement','Extreme hit variation'][i]+' / previous DNA engine. Sets LIFE to 0.')
  })
- key(431,77,76,17,'BACK',false,()=>startPage(0));hintDNA('Return to sample view.')
+ key(457,77,50,17,'BACK',false,()=>startPage(0));hintDNA('Return to sample view.')
  dial(156,117,17,'LIFE',extra,'Life',pct,'MACHINE DNA')
  hintDNA(lifeHelp)
  for(let y=100;y<150;y+=4)box(186,y,1,2,D)
@@ -2460,7 +2465,7 @@ function restore(s){
  }
  for(let i=0;i<7;i++)mod[i]=(1+z['D'+destinations[i]])/2
  for(let [key,[a,b]] of Object.entries(controls))extra[key]=(z[key]-a)/(b-a)
- for(let key of ['Gate','Fixed','Zones','Split1','Split2','Split3','Period','ChokeRule','Hat','Turn','HatGroup','dna','perhit','mutationOn','slices','Custom','grit'])extra[key]=z[key]
+ for(let key of ['Gate','Fixed','Zones','Split1','Split2','Split3','Period','ChokeRule','Hat','Turn','HatGroup','LifeMode','dna','perhit','mutationOn','slices','Custom','grit'])extra[key]=z[key]
  for(let i=0;i<16;i++)extra['Z'+i]=z['Z'+i]
  quickRate=z.LfoRate;for(let i=0;i<7;i++)quickLfo[i]=(1+z['Lfo'+i])/2
  globals.analog=s.color.analog
@@ -2573,6 +2578,8 @@ function triggers(){
  frame(324,342,292,114,'LIFE   /   MACHINE DNA',extra.dna?'DNA ON':'DNA OFF')
  tap(325,343,289,20,()=>extra.dna=+!extra.dna);hintDNA('Click to toggle DNA. Open DNA at the top for presets and live hit values.')
  dial(349,395,15,'LIFE',extra,'Life');hintDNA(lifeHelp)
+ key(330,434,96,16,extra.LifeMode?'GROOVE':'MACHINE',extra.Life>0,()=>extra.LifeMode=+!extra.LifeMode)
+ hintDNA(modeHelp[extra.LifeMode||0]+' Click to switch.')
  ;['depth','memory','decay','accent','drift'].forEach((s,i)=>dial(400+i*47,395,15,s.toUpperCase(),i===4?v:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct))
 }
 function master(){

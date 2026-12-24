@@ -9,6 +9,7 @@
 #include <cmath>
 #include <algorithm>
 #include "Performance.h"
+#include "Life.h"
 #include "Fill.h"
 namespace md {
 constexpr int pads=16, steps=16, maxVoices=96;
@@ -17,7 +18,7 @@ template<class T>T clip(T x,T a,T b){return std::max(a,std::min(b,x));}
 struct Sample { float normGain=1; bool printed=false; std::vector<float> data; double rate=44100; std::string name; std::string saved; std::array<float,512> wave{}; mutable std::atomic<int> users{0}; Sample()=default; Sample(Sample&&s) noexcept:normGain(s.normGain),printed(s.printed),data(std::move(s.data)),rate(s.rate),name(std::move(s.name)),saved(std::move(s.saved)),wave(s.wave){} };
 struct Slot { int recipe=0; float character=.3f, mix=0; };
 #include "Voice13.h"
-#include "Groove.h"
+#include "Choke.h"
 struct Mapping {
  float arc[16]{};float bars=1,bend=0,nodes[16]{},random[7]{},curve[7]{};
  int period=1;bool steps=false;
@@ -31,7 +32,7 @@ struct Mapping {
     return nodes[i]+f*(nodes[(i+1)%16]-nodes[i]);
  }
 };
-struct Pad { float life=0;ChokeRules choke;float lfoBars=1,lfo[7]{}; int rule=0; bool ping=false,grainOn=false;float fine=0,windowMs=46,overlap=1; Mapping mod,second;bool norm=false,fixed=false; Timbre tone;Controls ctl; float depth=.18f,memory=180,decay=.16f,accent=.08f,drift=.05f,pitch=0,length=450,start=0,level=.72f; bool dna=true,mutation=true,perhit=false,mute=false; Slot slot[3]; bool enabled[3]={true,true,true},zoned=false,custom=false;
+struct Pad { float life=0;bool lifeGroove=false;ChokeRules choke;float lfoBars=1,lfo[7]{}; int rule=0; bool ping=false,grainOn=false;float fine=0,windowMs=46,overlap=1; Mapping mod,second;bool norm=false,fixed=false; Timbre tone;Controls ctl; float depth=.18f,memory=180,decay=.16f,accent=.08f,drift=.05f,pitch=0,length=450,start=0,level=.72f; bool dna=true,mutation=true,perhit=false,mute=false; Slot slot[3]; bool enabled[3]={true,true,true},zoned=false,custom=false;
  int kind=0,split[3]={41,86,116};float z[16]{},amount[17]{},mx[17]{},my[17]{},lo=0,hi=1,cuts[17]{};bool routeX=false,routeY=false;
  std::array<int,16> pattern{}; };
 struct Hit {float gain=1,decay=1,cents=0,tone=0,attack=1;};
@@ -39,7 +40,7 @@ struct Hit {float gain=1,decay=1,cents=0,tone=0,attack=1;};
 struct Config {bool sync=false;double beatPerBar=0,beats=4;MachineControls machine;Fill fill;std::array<Pad,16> pad;uint32_t seed=4287;double bpm=126,swing=0,ppq=0;float analog=.35f;bool running=false,host=false;};
 struct History { uint32_t rng=1; double last=-1,charge=0,drift=0;float random(){rng=1664525u*rng+1013904223u;return float(double(rng)/4294967296.0);} };
 struct Playing {float driftValue=0,volume=1;
- Contour contour,filterContour;ColourVoice colour;int key=-1,channel=0,slice=0;float tilt=0,tiltState=0;
+ Contour contour,filterContour;ColourVoice colour;int key=-1,channel=0,slice=0;dvd::LifeTone lifeTone;
  Slot prior[3];int fade=0;float fxLow=0;bool oldChain=false;
  bool active=false,openHat=false;int pad=0,kill=0;const Sample* sample=nullptr;double pos=0,inc=1,age=0,duration=.5;double first=0,end=0,travel=0,grain=0;float held=0;int hold=0;float chars[3]{};bool backward=false,loop=false,sustain=false;Slot zone;float gain=1,analog=0,toneCoeff=1,toneState=0,attack=.0015f;Slot slot[3];};
 class Engine {
@@ -176,14 +177,19 @@ public:
  p.length*=std::exp2(3*r*p.mod.random[5]);
  if(p.fixed){p.tone.gate=1;p.tone.chance=0;h.decay=1;h.attack=1;}
  const double songBar=cfg.sync?cfg.fill.bar+cursor*cfg.beatPerBar:freeBar;
- Groove groove;
+ dvd::LifeHit life;
  if(DVD_SINGLE){
     const double now=clock/rate;
-    const int64_t place=cfg.sync?std::llround(songBar*cfg.beats*96):int64_t(serial);
-    groove=Groove::make(p.life,songBar,cfg.beats,cfg.sync,place,slice*128+std::max(0,key),(now-lastHit[id])*1000,p.memory,p.drift,cfg.seed);
+    dvd::LifeSettings knobs;
+    knobs.mode=p.lifeGroove?dvd::LifeMode::groove:dvd::LifeMode::machine;
+    knobs.amount=p.life;knobs.drift=p.drift;knobs.memoryMs=p.memory;knobs.seed=cfg.seed;
+    dvd::LifePlace place;
+    place.bar=songBar;place.beatsPerBar=cfg.beats;place.synced=cfg.sync;
+    place.hit=int64_t(serial);place.gapMs=(now-lastHit[id])*1000;
+    life=dvd::makeLife(knobs,place,slice*128+std::max(0,key));
     lastHit[id]=now;
-    h.gain*=std::pow(10.f,groove.db/20);h.cents+=groove.cents;
-    if(!p.fixed)h.decay*=groove.decay;
+    h.gain*=life.gain();h.cents+=life.cents;
+    if(!p.fixed)h.decay*=life.decay;
     dnaPitch[id].store(h.cents);
     dnaGain[id].store(h.gain*127.f/std::max(1,velocity)-1.f);
     dnaTime[id].store(h.decay-1.f);
@@ -224,10 +230,10 @@ public:
     const bool shorten=!p.fixed&&(p.rule==4||(p.rule==3&&soft)||(rules.hat&&!sliced?soft!=turned:turned));
     p.tone.chance=shorten?1.f:0.f;
     cutReason.store(turned?9:shorten?6:reason);
-    v.slice=slice;v.tilt=groove.tilt;
+    v.slice=slice;v.lifeTone.start(life,rate);
  }
  if(p.kind==3||p.ping||p.fixed){v.loop=(p.kind==3||p.ping)&&!p.fixed;for(auto& prior:voices)if(&prior!=&v&&prior.active&&prior.pad==id)prior.kill=64;}
- if(DVD_SINGLE&&!v.loop&&groove.offset>0)v.first+=std::min(double(groove.offset)*s->rate,.02*std::max(0.,v.end-v.first));
+ if(DVD_SINGLE&&!v.loop&&life.offset>0)v.first+=std::min(double(life.offset)*s->rate,.02*std::max(0.,v.end-v.first));
  v.pos=v.first;v.duration=p.length/1000.*h.decay;
  if((s->printed&&p.tone.gate==0) || (DVD_SINGLE && !s->saved.empty() && p.kind==2 && !p.tone.gate))v.sustain=true;
  if(count>1&&!p.tone.gate)v.duration=std::max(.012,(v.end-v.first)/s->rate*p.ctl.warp/p.ctl.rate*h.decay);
@@ -341,7 +347,7 @@ public:
  x=v.colour.convert(x,tone,rate,int(v.age));
  float sweepLevel=v.filterContour.advance(int(v.age),1);
  if(tone.mode!=6)x=v.colour.filter(x,tone,c,rate,(morph.blend.load()||cfg.pad[v.pad].routeY)?.5f:morph.y,sweepLevel);
- if(v.tilt!=0){v.tiltState+=std::min(1.f,float(18850/rate))*(x-v.tiltState);x+=v.tilt*(x-v.tiltState);}
+ x=v.lifeTone.process(x);
  if(v.analog>0){v.toneState+=v.toneCoeff*(x-v.toneState);x+=v.analog*(v.toneState-x);const float d=1+v.analog*(2+v.gain);const float bias=.035f*v.analog;x=std::tanh((x+bias)*d)/d-std::tanh(bias*d)/d;}env*=float(std::min(1.,std::max(0.,(v.end-v.first-v.travel)/(32*step))));bus[v.pad]+=x*env*v.volume;v.pos+=v.inc;++v.age;if(finished)retire(v);}float sum=0;const auto& mc=cfg.machine;
  const float bleed=mc.enabled?mc.bleed*.10f:0.f;
  for(int i=0;i<count;++i){

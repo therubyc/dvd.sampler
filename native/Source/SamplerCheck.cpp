@@ -60,15 +60,29 @@ int main(){juce::ScopedJuceInitialiser_GUI init;try{
     require(energy(stopped,0,8)>.001&&difference(stopped,off)>.001,"LIFE works without a running host");
  }
  {
-    double worst=0,sum=0;int n=0;
-    for(int bar=0;bar<256;bar++)for(int k=0;k<16;k++){
-       const double at=bar+k/16.;const auto g=md::Groove::make(1,at,4,true,int64_t(at*384),60,125,180,.05f,4287);
-       if(!(std::isfinite(g.db)&&g.decay>.4f&&g.decay<2.2f&&std::abs(g.cents)<=15.1f&&g.offset<=.0011f))throw std::runtime_error("LIFE out of range");
-       worst=std::max(worst,double(std::abs(g.db)));sum+=g.db;n++;
+    double spread[2]{};
+    for(int mode=0;mode<2;mode++){
+       dvd::LifeSettings knobs;knobs.amount=1;knobs.mode=mode?dvd::LifeMode::groove:dvd::LifeMode::machine;
+       double worst=0,sum=0,square=0;int n=0;
+       for(int bar=0;bar<256;bar++)for(int k=0;k<16;k++){
+          dvd::LifePlace place;place.bar=bar+k/16.;place.synced=true;place.gapMs=125;
+          const auto g=dvd::makeLife(knobs,place,60);
+          if(!(std::isfinite(g.db)&&g.decay>.4f&&g.decay<2.2f&&std::abs(g.cents)<=15.1f&&g.offset>=0&&g.offset<=.0011f))throw std::runtime_error("LIFE out of range");
+          worst=std::max(worst,double(std::abs(g.db)));sum+=g.db;square+=g.db*g.db;n++;
+       }
+       spread[mode]=std::sqrt(square/n-sum/n*sum/n);
+       std::cout<<(mode?"GROOVE":"MACHINE")<<" 100 %: spread "<<spread[mode]<<" dB, max "<<worst<<" dB, mean "<<sum/n<<" dB\n";
+       require(worst<(mode?7:2)&&std::abs(sum/n)<(mode?1:.1),"LIFE stays bounded and centred");
     }
-    std::cout<<"LIFE 100 %: max "<<worst<<" dB, mean "<<sum/n<<" dB\n";
-    require(worst<7&&std::abs(sum/n)<1,"LIFE stays bounded and centred");
-    for(double beats:{3.,3.5,4.,5.,.25})require(std::isfinite(md::Groove::accent(-1.3,beats))&&std::isfinite(md::Groove::accent(7.9,beats)),"accents accept any meter");
+    require(spread[0]*3<spread[1],"MACHINE is far subtler than GROOVE");
+    for(double beats:{3.,3.5,4.,5.,.25})require(std::isfinite(dvd::life::accent(-1.3,beats))&&std::isfinite(dvd::life::accent(7.9,beats)),"accents accept any meter");
+ }
+ {
+    auto p=fresh();require(p->parameters.getRawParameterValue("p0_LifeMode")->load()==0,"new instances start with MACHINE");
+    const auto machine=play(*p,sixteenths,8);
+    p->setParam("p0_LifeMode",1);const auto groove=play(*p,sixteenths,8);
+    p->setParam("p0_LifeMode",0);require(difference(machine,play(*p,sixteenths,8))==0,"switching back restores MACHINE");
+    require(difference(machine,groove)>.005,"mode switch changes the sound");
  }
  {
     auto p=fresh();p->setParam("p0_Life",0);
@@ -113,11 +127,11 @@ int main(){juce::ScopedJuceInitialiser_GUI init;try{
     require(fading(0)&&!fading(1)&&!fading(2),"grouped slices cut each other only");
  }
  {
-    auto p=fresh();p->setParam("p0_Life",.7f);p->setParam("p0_Hat",1);p->setParam("p0_Turn",2);p->setParam("p0_HatGroup",4097);p->setParam("p0_dna",1);
+    auto p=fresh();p->setParam("p0_Life",.7f);p->setParam("p0_LifeMode",1);p->setParam("p0_Hat",1);p->setParam("p0_Turn",2);p->setParam("p0_HatGroup",4097);p->setParam("p0_dna",1);
     juce::MemoryBlock saved;p->getStateInformation(saved);
     auto q=std::make_unique<MachineDNAProcessor>();q->setStateInformation(saved.getData(),int(saved.getSize()));
     auto value=[&](const char* id){return q->parameters.getRawParameterValue(id)->load();};
-    require(std::abs(value("p0_Life")-.7f)<.001f&&value("p0_Hat")==1&&value("p0_Turn")==2&&value("p0_HatGroup")==4097,"state round trip");
+    require(std::abs(value("p0_Life")-.7f)<.001f&&value("p0_LifeMode")==1&&value("p0_Hat")==1&&value("p0_Turn")==2&&value("p0_HatGroup")==4097,"state round trip");
     auto xml=juce::AudioProcessor::getXmlFromBinary(saved.getData(),int(saved.getSize()));
     for(int i=xml->getNumChildElements();--i>=0;)for(auto* key:{"p0_Life","p0_Hat","p0_Tight","p0_Turn","p0_HatGroup"})
        if(auto* child=xml->getChildElement(i))if(child->getStringAttribute("id")==key){xml->removeChildElement(child,true);break;}
