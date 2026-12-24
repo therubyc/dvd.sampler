@@ -52,4 +52,4 @@ jobs:
           screencapture -x out/editor.png; wait
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: dvd.sampler-macOS, path: out}
+        with: {name: dvd.sampler-macOS-LIFE, path: out}
