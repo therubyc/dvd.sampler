@@ -1,5 +1,5 @@
 #include "Plugin.h"
-const char*MachineDNAProcessor::pkeys[PN]={"depth","memory","decay","accent","drift","pitch","length","start","level","dna","mutationOn","perhit","muted","recipeA","characterA","intensityA","recipeB","characterB","intensityB","base","width","q","rate","warp","x","y","slices","grit","reverse","take","RecipeC","CharC","MixC","OnA","OnB","OnC","Kind","Lo","Hi","Zones","Split1","Split2","Split3","Z0","Z1","Z2","Z3","Z4","Z5","Z6","Z7","Z8","Z9","Z10","Z11","Z12","Z13","Z14","Z15","F0","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","F13","F14","F15","F16","Cut0","Cut1","Cut2","Cut3","Cut4","Cut5","Cut6","Cut7","Cut8","Cut9","Cut10","Cut11","Cut12","Cut13","Cut14","Custom","Mx0","Mx1","Mx2","Mx3","Mx4","Mx5","Mx6","Mx7","Mx8","Mx9","Mx10","Mx11","Mx12","Mx13","Mx14","Mx15","Mx16","My0","My1","My2","My3","My4","My5","My6","My7","My8","My9","My10","My11","My12","My13","My14","My15","My16","Style","VCF","Gate","Condition","Input","Freq","Push","Sweep","Fall","Attack","DecayMs","Sustain","Release","Choke","Short","Edge","FAtk","FSus","FRel","Routing","Norm","Fixed","CurveBars","Steps","Period","Bend","Node0","Node1","Node2","Node3","Node4","Node5","Node6","Node7","Node8","Node9","Node10","Node11","Node12","Node13","Node14","Node15","DWear","DCut","DStart","DPitch","DDrive","DHold","DVol","LWear","LCut","LStart","LPitch","LDrive","LHold","LVol","BarsB","StepsB","BendB","BNode0","BNode1","BNode2","BNode3","BNode4","BNode5","BNode6","BNode7","BNode8","BNode9","BNode10","BNode11","BNode12","BNode13","BNode14","BNode15","BWear","BCut","BStart","BPitch","BDrive","BHold","BVol","ArcA0","ArcA1","ArcA2","ArcA3","ArcA4","ArcA5","ArcA6","ArcA7","ArcA8","ArcA9","ArcA10","ArcA11","ArcA12","ArcA13","ArcA14","ArcA15","ArcB0","ArcB1","ArcB2","ArcB3","ArcB4","ArcB5","ArcB6","ArcB7","ArcB8","ArcB9","ArcB10","ArcB11","ArcB12","ArcB13","ArcB14","ArcB15","PingPong","GrainMs","Overlap","FineTune","ModeOff","GrainOn","ChokeRule","LfoRate","Lfo0","Lfo1","Lfo2","Lfo3","Lfo4","Lfo5","Lfo6"};
+const char*MachineDNAProcessor::pkeys[PN]={"depth","memory","decay","accent","drift","pitch","length","start","level","dna","mutationOn","perhit","muted","recipeA","characterA","intensityA","recipeB","characterB","intensityB","base","width","q","rate","warp","x","y","slices","grit","reverse","take","RecipeC","CharC","MixC","OnA","OnB","OnC","Kind","Lo","Hi","Zones","Split1","Split2","Split3","Z0","Z1","Z2","Z3","Z4","Z5","Z6","Z7","Z8","Z9","Z10","Z11","Z12","Z13","Z14","Z15","F0","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","F13","F14","F15","F16","Cut0","Cut1","Cut2","Cut3","Cut4","Cut5","Cut6","Cut7","Cut8","Cut9","Cut10","Cut11","Cut12","Cut13","Cut14","Custom","Mx0","Mx1","Mx2","Mx3","Mx4","Mx5","Mx6","Mx7","Mx8","Mx9","Mx10","Mx11","Mx12","Mx13","Mx14","Mx15","Mx16","My0","My1","My2","My3","My4","My5","My6","My7","My8","My9","My10","My11","My12","My13","My14","My15","My16","Style","VCF","Gate","Condition","Input","Freq","Push","Sweep","Fall","Attack","DecayMs","Sustain","Release","Choke","Short","Edge","FAtk","FSus","FRel","Routing","Norm","Fixed","CurveBars","Steps","Period","Bend","Node0","Node1","Node2","Node3","Node4","Node5","Node6","Node7","Node8","Node9","Node10","Node11","Node12","Node13","Node14","Node15","DWear","DCut","DStart","DPitch","DDrive","DHold","DVol","LWear","LCut","LStart","LPitch","LDrive","LHold","LVol","BarsB","StepsB","BendB","BNode0","BNode1","BNode2","BNode3","BNode4","BNode5","BNode6","BNode7","BNode8","BNode9","BNode10","BNode11","BNode12","BNode13","BNode14","BNode15","BWear","BCut","BStart","BPitch","BDrive","BHold","BVol","ArcA0","ArcA1","ArcA2","ArcA3","ArcA4","ArcA5","ArcA6","ArcA7","ArcA8","ArcA9","ArcA10","ArcA11","ArcA12","ArcA13","ArcA14","ArcA15","ArcB0","ArcB1","ArcB2","ArcB3","ArcB4","ArcB5","ArcB6","ArcB7","ArcB8","ArcB9","ArcB10","ArcB11","ArcB12","ArcB13","ArcB14","ArcB15","PingPong","GrainMs","Overlap","FineTune","ModeOff","GrainOn","ChokeRule","LfoRate","Lfo0","Lfo1","Lfo2","Lfo3","Lfo4","Lfo5","Lfo6","Life","Hat","Tight","Turn","HatGroup","LifeMode"};
 const char*MachineDNAProcessor::gkeys[GN]={"bpm","swing","seed","mode","cutoff","resonance","drive","mix","output","play","host","analog","FillOn","Every","Span","Shape","masterGain","masterDrive","machineOn","power","heat","bleed","fatigue","tolerance","wow","recovery","splitPost","splitOut"};
 static juce::String pid(int i,const char*k){return "p"+juce::String(i)+"_"+k;}
 static juce::var object(){return juce::var(new juce::DynamicObject());}
@@ -47,7 +47,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout MachineDNAProcessor::layout(
  hi[CurveBars]=4;d[CurveBars]=2;
  for(int j=Bend;j<PN;j++)lo[j]=-1;
  lo[BarsB]=lo[StepsB]=0;hi[BarsB]=4;d[BarsB]=2;st[StepsB]=st[BarsB]=1;
- if(DVD_SINGLE)d[Length]=2000;
+ if(DVD_SINGLE){d[Length]=2000;d[Dna]=0;d[Choke]=.5f;} // LIFE is the default variation in the sampler
  for(int j=0;j<ArcA0;++j)add(pid(i,pkeys[j]),"Pad "+juce::String(i+1)+" "+pkeys[j],lo[j],hi[j],st[j],d[j]);
  for(int s=0;s<16;++s){int v=0;if(i==0&&(s==0||s==6||s==8||s==11))v=s==0?2:1;if(i==1&&(s==4||s==12))v=2;if(i==2&&s%2==0)v=s%4==0?2:1;if(i==3&&s==14)v=1;if(i==6&&s==10)v=1;if(i==13&&s==15)v=1;add(pid(i,("s"+juce::String(s)).toRawUTF8()),"Pad "+juce::String(i+1)+" step "+juce::String(s+1),0,2,1,float(v));}}
  float lo[GN]={50,0,1,0,100,.5f,0,0,-24,0,0,0},hi[GN]={220,.6f,16777215,2,18000,8,24,1,0,1,1,1},st[GN]={1,.01f,1,1,1,.01f,.1f,.001f,.1f,1,1,.001f},d[GN]={126,0,4287,0,12000,.7f,3,.22f,-3,0,0,.35f};lo[Every]=1;hi[Every]=32;d[Every]=4;hi[Span]=4;d[Span]=2;hi[Shape]=4;hi[FillOn]=1;
@@ -69,6 +69,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout MachineDNAProcessor::layout(
    add(pid(0,"ChokeRule"),"Choke rule",0,4,1,0);
    add(pid(0,"LfoRate"),"LFO sync",0,5,1,3);
    for(int k=0;k<7;k++)add(pid(0,pkeys[Lfo0+k]),juce::String("LFO ")+(pkeys[DWear+k]+1),-1,1,.001f,0);
+   add(pid(0,"Life"),"Life",0,1,.001f,.4f);
+   add(pid(0,"Hat"),"Choke hat",0,1,1,0);
+   add(pid(0,"Tight"),"Choke tight",0,1,.001f,0);
+   add(pid(0,"Turn"),"Choke turn",0,3,1,0);
+   add(pid(0,"HatGroup"),"Choke slice group",0,65535,1,65535);
+   add(pid(0,"LifeMode"),"Life groove",0,1,1,0);
  }
  return l;
 }
@@ -102,6 +108,8 @@ void MachineDNAProcessor::processBlock(juce::AudioBuffer<float>&buffer,juce::Mid
     p.ping=v[PingPong]->load()>.5f;p.fine=v[FineTune]->load();
     p.lfoBars=std::exp2(v[LfoRate]->load()-3);
     for(int k=0;k<7;k++)p.lfo[k]=v[Lfo0+k]->load();
+    p.life=v[Life]->load();p.lifeGroove=v[LifeMode]->load()>.5f;
+    p.choke={v[Hat]->load()>.5f,v[Tight]->load(),int(v[Turn]->load())?1<<int(v[Turn]->load()):0,int(v[HatGroup]->load())};
     p.rule=int(v[ChokeRule]->load());p.grainOn=v[GrainOn]->load()>.5f;p.windowMs=v[GrainMs]->load();p.overlap=v[Overlap]->load();
     if(v[ModeOff]->load()>.5f){p.tone.style=0;p.tone.input=0;}
  }
@@ -124,11 +132,13 @@ void MachineDNAProcessor::processBlock(juce::AudioBuffer<float>&buffer,juce::Mid
  p.cuts[p.ctl.slices]=1;
  p.depth=v[Depth]->load();p.memory=v[Memory]->load();p.decay=v[Decay]->load();p.accent=v[Accent]->load();p.drift=v[Drift]->load();p.pitch=v[Pitch]->load();p.length=v[Length]->load();p.start=v[Start]->load();p.level=v[Level]->load();p.dna=v[Dna]->load()>.5f;p.mutation=v[Mutation]->load()>.5f;p.perhit=v[PerHit]->load()>.5f;p.mute=v[Mute]->load()>.5f;p.slot[0]={int(v[RecipeA]->load()),v[CharA]->load(),v[MixA]->load()};p.slot[1]={int(v[RecipeB]->load()),v[CharB]->load(),v[MixB]->load()};for(int s=0;s<16;++s)p.pattern[s]=int(sv[i][s]->load());}
  c.analog=gv[Analog]->load();c.seed=uint32_t(gv[Seed]->load());c.bpm=gv[Bpm]->load();c.swing=gv[Swing]->load();c.running=gv[Play]->load()>.5f;c.host=gv[Host]->load()>.5f;if(c.host||DVD_SINGLE){c.running=false;if(auto*ph=getPlayHead())if(auto pos=ph->getPosition()){c.bpm=md::clip(pos->getBpm().orFallback(c.bpm),20.,400.);c.ppq=pos->getPpqPosition().orFallback(0.);c.running=pos->getIsPlaying()&&pos->getPpqPosition().hasValue();}}if(DVD_SINGLE)c.running=false;effectiveBpm.store(c.bpm);
+ double hostBeats=4;
  auto& f=c.fill;f.bars=int(gv[Every]->load());f.shape=int(gv[Shape]->load());
  f.length=std::ldexp(1.,int(gv[Span]->load())-4);f.audition=preview.load();
  if(auto* ph=getPlayHead())if(auto pos=ph->getPosition())if(pos->getIsPlaying()&&pos->getPpqPosition()){
     double beats=4;
     if(auto sig=pos->getTimeSignature())if(sig->numerator>0&&sig->denominator>0)beats=sig->numerator*4./sig->denominator;
+    hostBeats=beats;
     f.active=true;f.bar=*pos->getPpqPosition()/beats;
     if(pos->getBarCount()&&pos->getPpqPositionOfLastBarStart())f.bar=double(*pos->getBarCount())+(*pos->getPpqPosition()-*pos->getPpqPositionOfLastBarStart())/beats;
     f.increment=pos->getBpm().orFallback(c.bpm)/(60*sr*beats);
@@ -136,7 +146,7 @@ void MachineDNAProcessor::processBlock(juce::AudioBuffer<float>&buffer,juce::Mid
  const bool rolling=f.active;
  if(!c.running)internalBar=0;
  if(c.running&&!c.host&&!f.active){f.active=true;f.bar=internalBar;f.increment=c.bpm/(240*sr);internalBar+=f.increment*buffer.getNumSamples();}
- c.sync=f.active;c.beatPerBar=f.active?f.increment:0;
+ c.beats=hostBeats;c.sync=f.active;c.beatPerBar=f.active?f.increment:0;
  barPhase.store(f.active?float(f.phase(0)):-1.f);f.active=f.active&&gv[FillOn]->load()>.5f;fillValue.store(f.value(0));
  c.machine={gv[MachineOn]->load()>.5f,gv[Power]->load(),gv[Heat]->load(),gv[Bleed]->load(),gv[Fatigue]->load(),gv[Tolerance]->load(),gv[Wow]->load(),gv[Recovery]->load()};
  masterGain.setTargetValue(juce::Decibels::decibelsToGain(gv[MasterGain]->load()));
@@ -169,7 +179,7 @@ void MachineDNAProcessor::processBlock(juce::AudioBuffer<float>&buffer,juce::Mid
  else if(cmd.type==5)engine.motion[cmd.pad].finish();
  else if(cmd.type==6){auto& m=engine.motion[cmd.pad];m.finish();m.choose(cmd.velocity);}else if(cmd.type==1)engine.panic();else if(cmd.type==2){engine.panic();engine.reset();for(auto& mo:engine.motion)mo.finish();}};for(int i=0;i<n;++i)handle(a+i);for(int i=0;i<m;++i)handle(b+i);queue.finishedRead(n+m);
  const float cutoff=std::min(gv[Cutoff]->load(),float(sr*.49));low1.setCutoffFrequency(cutoff);low2.setCutoffFrequency(cutoff);low1.setResonance(gv[Resonance]->load());low2.setResonance(.707f);wet.setTargetValue(gv[Mix]->load());output.setTargetValue(.4f*std::pow(10.f,gv[Output]->load()/20));drive.setTargetValue(std::pow(10.f,gv[Drive]->load()/20));const int mode=int(gv[Mode]->load());auto it=midi.cbegin();
- for(int s=0;s<buffer.getNumSamples();++s){if(s%32==0)engine.modulate(s);while(it!=midi.cend()&&(*it).samplePosition<=s){const auto msg=(*it).getMessage();if(msg.isNoteOn())engine.midi(msg.getNoteNumber(),msg.getVelocity(),msg.getChannel());else if(msg.isNoteOff())engine.noteOff(msg.getNoteNumber(),msg.getChannel());else if(msg.isAllNotesOff()||msg.isAllSoundOff())engine.panic();++it;}const float dry=engine.render(s);
+ for(int s=0;s<buffer.getNumSamples();++s){engine.cursor=s;if(s%32==0)engine.modulate(s);while(it!=midi.cend()&&(*it).samplePosition<=s){const auto msg=(*it).getMessage();if(msg.isNoteOn())engine.midi(msg.getNoteNumber(),msg.getVelocity(),msg.getChannel());else if(msg.isNoteOff())engine.noteOff(msg.getNoteNumber(),msg.getChannel());else if(msg.isAllNotesOff()||msg.isAllSoundOff())engine.panic();++it;}const float dry=engine.render(s);
  // Keep one linear filter history per source. Apply the shared nonlinear
  // transfer as a common gain at each stage, including the final soft knee.
  constexpr int pads=DVD_SINGLE?1:16;
@@ -394,6 +404,10 @@ void MachineDNAProcessor::setStateInformation(const void*data,int size){if(size<
      if(!node.isValid()){node=juce::ValueTree("PARAM");node.setProperty("id",gkeys[j],nullptr);tree.addChild(node,-1,nullptr);}
      node.setProperty("value",0.f,nullptr);
    }
+ }
+ // Sessions saved before LIFE keep their sound.
+ if(DVD_SINGLE&&!tree.getChildWithProperty("id",pid(0,"Life")).isValid()){
+   juce::ValueTree node("PARAM");node.setProperty("id",pid(0,"Life"),nullptr);node.setProperty("value",0.f,nullptr);tree.addChild(node,-1,nullptr);
  }
  if(!tree.hasProperty("voice13")){
    for(int i=0;i<(DVD_SINGLE?1:16);++i)for(int j=Style;j<(DVD_SINGLE?PN:ArcA0);++j){

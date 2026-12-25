@@ -76,4 +76,9 @@ s=s.replace('#7fa3ae','#000000').replace('#e65f1c','#aa0000')
 import runpy
 runpy.run_path(str(root/'native/tools/hardware.py'))
 (root/'native/UI/index.html').write_text(s,encoding='utf8')
+import re
+for name in ('index','sampler','machine'): # macOS has no Consolas; without a fallback it shows Times
+    page=root/f'native/UI/{name}.html'
+    t=page.read_text(encoding='utf8').replace("'Consolas',monospace","Consolas,monospace")
+    page.write_text(re.sub(r"Consolas(?!,Menlo)(,monospace)?","Consolas,Menlo,monospace",t),encoding='utf8')
 print('Embedded UI built; Web Audio backend removed')

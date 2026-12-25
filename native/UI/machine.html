@@ -4,7 +4,7 @@
 main{max-width:1230px;margin:1.6vh auto;background:linear-gradient(116deg,#335998,#23427e 62%,#274d8c);border-radius:16px;box-shadow:inset 0 2px #88a6cf,inset 0 -5px #142b59,0 16px 42px #081026;padding:0 24px 18px}
 header,.row,footer,nav,.tools{display:flex;align-items:center;gap:8px}header{height:66px;border-bottom:1px solid var(--line);margin-bottom:16px}
 h1{font-size:26px;letter-spacing:-1.3px;margin:0 6px 0 0}.disc{width:31px;height:31px;border:2px solid;border-radius:50%;background:radial-gradient(circle,#23427e 14%,#fff 16% 21%,transparent 23% 36%,#ffffff65 38% 40%,transparent 42%),conic-gradient(#fff 0 12%,transparent 12% 66%,#ff7b37 66% 80%,transparent 80%)}
-small,footer,output,button,select,.mono{font:12px Consolas,monospace;font-variant-numeric:tabular-nums}small,footer,.muted{color:#c3d6f1}b{letter-spacing:1.3px;font-size:11px}.push{margin-left:auto}
+small,footer,output,button,select,.mono{font:12px Consolas,Menlo,monospace;font-variant-numeric:tabular-nums}small,footer,.muted{color:#c3d6f1}b{letter-spacing:1.3px;font-size:11px}.push{margin-left:auto}
 button,select{cursor:pointer;border:none;background:var(--cream);color:#142441;border-radius:5px;padding:8px 12px;box-shadow:0 2px 0 #152c52,inset 0 1px #fff;white-space:nowrap}button:hover,select:hover{filter:brightness(1.13)}button:active{transform:translateY(1px)}button.on{background:var(--red);color:white;box-shadow:inset 0 1px #ff8585,0 2px #122647}
 nav{background:#152d58;border-radius:6px;gap:2px;padding:3px}nav button{background:none;color:#ccdafa;box-shadow:none;padding:6px 11px}nav button.on{background:#f3f1e8;color:#142744;box-shadow:none}
 .grid{display:grid;grid-template-columns:27% minmax(0,1fr);gap:20px}.row{height:35px}.glass{background:#101a25;border-radius:7px;box-shadow:inset 0 2px 4px #050910,0 1px #ffffff42;overflow:hidden}
@@ -73,12 +73,12 @@ footer{padding-top:13px;gap:12px}footer span:last-of-type{margin-left:auto}input
 @media(min-width:981px) and (max-width:1px){.machine #genes .dial{width:42px}.machine #dna span{font-size:8px}.machine #genes strong{font-size:9px}.machine #takes{gap:4px}#zoneEdit{display:block;padding:4px 10px}#sliders{gap:2px}.velocity{align-content:center}#zones{height:61px}}
 @media(max-width:1px){#genes .dial{width:36px}#genes strong{font-size:9px;letter-spacing:0}#dna span{font-size:8px;letter-spacing:0}.slot{padding-left:4px}.scope{width:25%}.row{height:auto}.screen select{font-size:11px}.mini small{font-size:9px}}
 body{overflow:auto}main{margin:4px auto}header{height:56px;margin-bottom:8px}
-#fillbar,#fillbar label{display:flex;align-items:center;gap:10px;white-space:nowrap}#fillbar{background:#162f5e;border-radius:8px;box-shadow:inset 0 2px 3px #102344,0 1px #7f9bbb;padding:8px 12px 10px;margin-bottom:10px;gap:17px;font:13px Consolas}
-#fillbar input,#curve{background:#101a25;color:#ffd2a2;font:bold 16px Consolas;border:none;border-radius:4px;padding:4px;width:50px}
+#fillbar,#fillbar label{display:flex;align-items:center;gap:10px;white-space:nowrap}#fillbar{background:#162f5e;border-radius:8px;box-shadow:inset 0 2px 3px #102344,0 1px #7f9bbb;padding:8px 12px 10px;margin-bottom:10px;gap:17px;font:13px Consolas,Menlo,monospace}
+#fillbar input,#curve{background:#101a25;color:#ffd2a2;font:bold 16px Consolas,Menlo,monospace;border:none;border-radius:4px;padding:4px;width:50px}
 #curve{flex:1;min-width:40px;height:34px}#phase{width:37px;text-align:center}
 .routing .dial,.mapped .dial{outline:2px solid #ffab66;outline-offset:3px}
 .mapped .dial:after{content:'';position:absolute;inset:-7px;transform:scaleX(var(--dir)) rotate(-135deg);background:conic-gradient(#ff8830 var(--arc),transparent 0);mask:radial-gradient(closest-side,transparent 87%,black 89%);border-radius:50%;pointer-events:none}
-.mapped:after{content:attr(data-mod);position:absolute;top:-3px;right:0;font:11px Consolas;background:#ffab66;color:#102040;padding:1px 3px;border-radius:3px;z-index:2}
+.mapped:after{content:attr(data-mod);position:absolute;top:-3px;right:0;font:11px Consolas,Menlo,monospace;background:#ffab66;color:#102040;padding:1px 3px;border-radius:3px;z-index:2}
 #view button{padding:5px 9px}.velocity{display:block;border:0;padding:0}.velocity>.row{height:36px}
 #zones{height:72px;margin:6px 0;background:linear-gradient(165deg,#17232f,#0a1018)}
 #zones button{background:linear-gradient(to top,var(--z),#111c2c);position:relative;font-size:12px}
@@ -100,7 +100,7 @@ body{overflow:auto}main{margin:4px auto}header{height:56px;margin-bottom:8px}
 #vel{width:180px}#zones{height:110px;margin:6px 0}
 #zones button{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:3px;padding-bottom:7px;background:linear-gradient(180deg,#131e2ada 30%,color-mix(in srgb,var(--z),#101625 30%))}
 #zones button:before{display:none}#zones button small{display:block;color:#d2ebff;font-size:11px}
-#zones strong{font:12px Consolas;color:#ffdeae}
+#zones strong{font:12px Consolas,Menlo,monospace;color:#ffdeae}
 .response{position:absolute;inset:0 0 60% 0;pointer-events:none}
 .response svg{width:100%;height:100%}#zones em{opacity:.7}
 #zoneEdit{display:flex;gap:24px;padding:3px 12px 7px}
@@ -111,15 +111,15 @@ body{overflow:auto}main{margin:4px auto}header{height:56px;margin-bottom:8px}
 @container(max-width:65px){#zones button strong,#zones button small{font-size:10px}}
 /* Cobalt study. One grid unit = 4 px. */
 :root{--ink:#131c42;--cobalt:#172fa6;--panel:#e7e7e2;--white:#fafaf5;--light:#bfc7de;--accent:#ed5926;--edge:#747e9a}
-body{background:#a6abc0;color:var(--ink);font:14px Consolas,monospace;--line:#8c91a6;--red:var(--cobalt)}
+body{background:#a6abc0;color:var(--ink);font:14px Consolas,Menlo,monospace;--line:#8c91a6;--red:var(--cobalt)}
 main{background:var(--panel);box-shadow:inset 2px 2px white,inset -3px -4px #888fa5,0 0 0 2px var(--ink);border-radius:8px;border:0;padding:0 22px 13px;overflow:hidden}
 header{margin:0 -22px 14px;padding:0 22px;height:62px;background:var(--cobalt);color:white;border-bottom:2px solid var(--ink)}
 h1{font:900 32px Arial;letter-spacing:-2px}header:before,header:after,footer:before,footer:after{display:none}
 header small{color:white;letter-spacing:1px}.vents{background:repeating-linear-gradient(90deg,white 0 2px,transparent 2px 6px);height:19px;width:62px;opacity:.7}.disc{border-radius:50%;box-shadow:3px 2px var(--ink)}
-small,.muted,output,footer,#phase,#padinfo{color:var(--ink);font:13px Consolas,monospace}
-b{font:700 14px Consolas;letter-spacing:1px}
+small,.muted,output,footer,#phase,#padinfo{color:var(--ink);font:13px Consolas,Menlo,monospace}
+b{font:700 14px Consolas,Menlo,monospace;letter-spacing:1px}
 button,select,nav button,nav button.on,button.on,.slot button,#bank button,#bank button.on{
- font:700 13px Consolas,monospace;letter-spacing:.25px;text-transform:uppercase;
+ font:700 13px Consolas,Menlo,monospace;letter-spacing:.25px;text-transform:uppercase;
  color:var(--ink);background:var(--panel);border:1.6px solid var(--ink);border-radius:3px;box-shadow:none;padding:7px 11px}
 button:hover,select:hover{filter:none;background:#fff}button:active{transform:translate(1px,2px)}
 nav{gap:0;box-shadow:none;background:none;border:0;padding:0;border-radius:0}
@@ -128,12 +128,12 @@ button.on,nav button.on,#bank button.on,#load,#draw,#play{background:var(--cobal
 header button,header #load,header #draw{background:none;color:white;border:1px solid white;padding:7px 14px}header button:hover,header #draw:hover{background:#fff;color:var(--cobalt)}
 header #load{background:var(--white);color:var(--cobalt)}header #draw{background:var(--accent);border-color:#ffb089}
 #fillbar,#engine,#bank,.slot,#zoneEdit{background:transparent;box-shadow:none;border:0;border-radius:0}
-#fillbar{padding:0 0 13px;margin:0 0 12px;border-bottom:2px solid;gap:14px;font:14px Consolas}
+#fillbar{padding:0 0 13px;margin:0 0 12px;border-bottom:2px solid;gap:14px;font:14px Consolas,Menlo,monospace}
 #fillbar input,#curve{background:var(--ink);color:white;border-radius:2px}
 #curve{height:33px}#fillbar button,#fillbar select{height:34px}
 #fillbar button.on,#rec{background:var(--accent)}input{accent-color:var(--cobalt)}
 article{gap:16px 21px}.machine article{grid-template-columns:33% 1fr 33%}
-.row{height:34px}#fileName{font:700 14px Consolas}#view button{padding:6px 9px}
+.row{height:34px}#fileName{font:700 14px Consolas,Menlo,monospace}#view button{padding:6px 9px}
 .glass,.screen{border:2px solid var(--ink);border-radius:2px;background:#111b43;box-shadow:none}
 #wave{margin:10px 0;height:185px}.machine #wave{height:214px}
 #engine{padding:10px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -153,7 +153,7 @@ article{gap:16px 21px}.machine article{grid-template-columns:33% 1fr 33%}
 .dial:before{background:repeating-conic-gradient(from -135deg,var(--ink) 0deg 2deg,transparent 2deg 13.5deg);inset:-9px}
 .dial:after{content:'';position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(var(--ink) .8px,transparent 1px) 0 0/3px 3px;mask:radial-gradient(circle at 32% 28%,transparent 50%,black 52%);opacity:.7}
 .dial i:before{background:var(--c);box-shadow:0 0 0 1px var(--ink);border-radius:1px;width:17%;height:26%;top:6%}
-.knob strong,.machine .knob strong{font:700 13px Consolas;letter-spacing:0;margin-top:3px}
+.knob strong,.machine .knob strong{font:700 13px Consolas,Menlo,monospace;letter-spacing:0;margin-top:3px}
 #slots{margin-top:11px;gap:10px}.slot{padding:3px 0 8px;border-bottom:1px solid var(--line);gap:10px}
 .slot button{height:54px;padding:0;background:var(--cobalt);color:white}.slot.off button{background:transparent;color:var(--ink)}
 .slot button:before,.off button:before{border-radius:0;background:var(--c);box-shadow:none}.off button:before{background:#afb2bf}
@@ -230,7 +230,7 @@ article{gap:20px 24px}
 #slots .mini .dial{width:35px}
 #xybox,.machine #xybox{height:182px;margin-top:12px}
 .sampler #xybox{height:256px}
-#expand{padding:0 2px;font:bold 14px Consolas;letter-spacing:1px;color:var(--cobalt);border:none}
+#expand{padding:0 2px;font:bold 14px Consolas,Menlo,monospace;letter-spacing:1px;color:var(--cobalt);border:none}
 #motion{font-size:12px}#writeKnobs{padding:5px 8px;margin-left:auto}
 #takes{margin-right:0}
 #bankbox,.genebox,.chars,.machine .morph,.keysbox{border-top:1.5px solid var(--ink);padding-top:12px}
@@ -277,7 +277,7 @@ footer{margin-top:18px;border-top:1px solid var(--line)}
 header{gap:7px}header button,header #load,header #draw{padding:9px 10px}
 #masterBus,#masterBus label,#circuits label{display:flex;align-items:center;gap:8px}
 #masterBus{gap:24px}#masterBus input{width:125px}#masterBus output,#db{width:70px;text-align:right}
-#masterBus span,#db,#circuits span{font:bold 12px Consolas;text-transform:uppercase}
+#masterBus span,#db,#circuits span{font:bold 12px Consolas,Menlo,monospace;text-transform:uppercase}
 #msg{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 meter{width:108px;height:16px}meter::-webkit-meter-bar{background:#c9cdd7;border:0;border-radius:0}
 meter::-webkit-meter-optimum-value{background:var(--cobalt)}
@@ -315,7 +315,7 @@ main:has(#lab:not([hidden])) header #load, main:has(#lab:not([hidden])) header #
 
 #library,#whole,#tune{display:flex;align-items:center;gap:8px}
 #library{border-bottom:1px solid var(--ink);padding:0 0 12px;margin:0 0 14px}
-#library b,#tune label{font:700 14px Consolas;text-transform:uppercase;white-space:nowrap;margin-right:5px}
+#library b,#tune label{font:700 14px Consolas,Menlo,monospace;text-transform:uppercase;white-space:nowrap;margin-right:5px}
 #library button,#library select{padding:7px 11px;white-space:nowrap}
 #library #draw{color:var(--cobalt);background:none;border-color:var(--cobalt)}
 #library #load,#library button:hover{background:var(--cobalt);color:white}
@@ -341,7 +341,7 @@ main:has(#lab:not([hidden])) header #load, main:has(#lab:not([hidden])) header #
 .params13 input{width:100%;margin:0;accent-color:var(--cobalt)}
 #printer:before{content:'RESAMPLE';font-weight:bold}
 #pages button,#pages button.on{padding:9px 23px}
-#help13{position:fixed;z-index:9999;max-width:320px;pointer-events:none;background:#142148;color:white;line-height:1.45;font:14px/1.45 Consolas;padding:9px 13px;border-radius:3px;white-space:normal;text-transform:none;box-shadow:2px 3px #0002}
+#help13{position:fixed;z-index:9999;max-width:320px;pointer-events:none;background:#142148;color:white;line-height:1.45;font:14px/1.45 Consolas,Menlo,monospace;padding:9px 13px;border-radius:3px;white-space:normal;text-transform:none;box-shadow:2px 3px #0002}
 #blocks13 b{font-size:15px;text-transform:uppercase}
 #voicePanel small{color:#485475}
 main{height:1060px;position:relative;margin:5px auto;overflow:hidden}
@@ -352,7 +352,7 @@ header #mutate14{margin-right:auto}
 header button.on{color:white;background:var(--cobalt)}
 #quick14,#roll14,#mods14,#colours14{display:flex;gap:12px;align-items:center}
 #quick14{margin-bottom:13px;border-bottom:1px solid var(--ink);padding-bottom:14px}
-#quick14 label,#kit14 label,#mapping14 label{display:grid;grid-template-columns:1fr auto;row-gap:7px;min-width:0;font: bold 13px Consolas;text-transform:uppercase}
+#quick14 label,#kit14 label,#mapping14 label{display:grid;grid-template-columns:1fr auto;row-gap:7px;min-width:0;font: bold 13px Consolas,Menlo,monospace;text-transform:uppercase}
 #quick14 label{flex:1}
 #quick14 input,#kit14 input,#mapping14 input{width:100%;margin:0;grid-column:span 2;accent-color:var(--cobalt)}
 #quick14 output,#kit14 output,#mapping14 output{color:var(--cobalt)}
@@ -408,7 +408,7 @@ main:not(.focus) #roll14{margin-top:5px}
 #kit14 input[type=number],#mapping14 input[type=number],#quick14 input[type=number]{background:white;color:var(--ink);max-height:23px}
 #lanes14{display:flex;gap:4px}
 /* dvd.instruments on the diagnostic desktop */
-body{--panel:#ececec;--ink:#000;--line:#aaa;--cobalt:#0000aa;--accent:#a00;--paper:#fff;--orange:#a00;--yellow:#000;--blue:#0000aa;--mono:'JetBrains Mono',Consolas,monospace;background:#0000aa radial-gradient(#3333cc 1px,transparent 1.4px) 0 0/8px 8px;color:#000;font-family:var(--mono)}
+body{--panel:#ececec;--ink:#000;--line:#aaa;--cobalt:#0000aa;--accent:#a00;--paper:#fff;--orange:#a00;--yellow:#000;--blue:#0000aa;--mono:'JetBrains Mono',Consolas,Menlo,monospace;background:#0000aa radial-gradient(#3333cc 1px,transparent 1.4px) 0 0/8px 8px;color:#000;font-family:var(--mono)}
 main{border-radius:0;background:#ececec;box-shadow:4px 4px #000;outline:2px solid #000}
 main header,main footer{background:#0000aa;color:#fff}
 main header{border-bottom:3px solid #55f}
@@ -1583,7 +1583,7 @@ function voiceSync(a){
  const knobs=['Abspielgeschwindigkeit und Tonhöhe zusammen verändern.','Dauer mit überlappenden Körnern dehnen.','Startpunkt innerhalb der Auswahl.','Untere Filtergrenze. Ganz links ohne Hochpass.','Abstand zur oberen Filtergrenze. Ganz rechts volle Breite.','Resonanz der 12-dB-Filter.','Stärke der DNA-Variation.','Wie lange vorherige Schläge nachwirken.','Streuung der Ausklangzeit. Die ADSR-Zeit liegt in Voice.','Akzent bei hohem Anschlag.','Langsame, zusammenhängende Verstimmung.'];
  const fxHelp=['Unbearbeitet','Schwankendes Lesetempo','Kurzer wiederholter Ausschnitt','Schneller Tonhöhenabfall','Anschlag verstärken','Bit- und Taktraster reduzieren','Phase des Lesekopfs modulieren','Ringmodulation','Rückwärts lesen','Kurze verzögerte Kopie','Gedämpfte Wiederholungen','Weich sättigen','Wellenform falten','Lesekopf zurückziehen','Abfallende Ringfrequenz','Puffer vor und zurück lesen','Abschnitte wiederholen','Pegel unregelmäßig absenken','Tempo auslaufen lassen','Verzögerte Kopie zumischen','Leise Quantisierungsreste','Zwischen Positionen springen','Vorgezogene Kopie','Fragmente umkehren','Gleichlaufschwankung','Zweite Tonlage','Rhythmische Sättigung','Bandstopp','12-Bit-Takt reduzieren'];
  const tip=document.createElement('aside');tip.id='help13';tip.hidden=true;
- tip.style.cssText='position:fixed;z-index:9999;max-width:320px;pointer-events:none;background:#142148;color:white;font:14px/1.45 Consolas;padding:9px 13px;border-radius:3px;white-space:normal;text-transform:none';
+ tip.style.cssText='position:fixed;z-index:9999;max-width:320px;pointer-events:none;background:#142148;color:white;font:14px/1.45 Consolas,Menlo,monospace;padding:9px 13px;border-radius:3px;white-space:normal;text-transform:none';
  document.body.append(tip);
  let tid,active;
  function hide(){clearTimeout(tid);active=null;tip.hidden=true}
@@ -1725,7 +1725,7 @@ function scope14(s){
  history14.push([s.peak,s.machineOn?s.stress:0,s.machineOn?Math.min(1,s.temperature*4):0]);
  if(history14.length>120)history14.shift();
  const c=$('#scope14'),g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,920,320);
- g.font='bold 22px Consolas';
+ g.font='bold 22px Consolas,Menlo,monospace';
  ['PEAK','SUPPLY LOAD','HEAT'].forEach((name,j)=>{
   let top=103+j*104;g.fillStyle='#aaaaaa';g.fillRect(0,top,920,2);
   g.fillStyle=['#000000','#555555','#aa0000'][j];g.fillText(name,20,top-59);
@@ -1958,7 +1958,7 @@ function wave(){
   })
  }
  const [g]=canvas(el);g.imageSmoothingEnabled=false;g.drawImage(wave.surface,0,0,w,h-23);
- g.font='12px Consolas';g.fillStyle='#333';
+ g.font='12px Consolas,Menlo,monospace';g.fillStyle='#333';
  for(let i=0;i<8;i++){g.fillText((i/8*(p.duration||p.data.length/p.sr)).toFixed(2)+'s',i*w/8+5,h-6);g.fillRect(i*w/8,h-22,1,10)}
  const m=ch?p.cuts:[a,b];m.forEach((v,i)=>{
    let x=Math.round(cl(v*w,1,w-2));g.fillStyle=v===a||v===b?'#a00':'#555';g.fillRect(x,0,2,h-22);

@@ -10,7 +10,9 @@ const c=root.querySelector('canvas'),g=c.getContext('2d'),b=document.createEleme
 let a=b.getContext('2d'),K='#000',B='#0000aa',R='#aa0000',W='#fff',G='#c0c0c0',D='#484848',M='#808080',L='#aaaaff',T=[],p=0,xy=[.66,.35],v=[.47,.36,.6,.21,.65,.78,.35,.55],fx=[.2,.62,.45,.47,.7,.32],labels='BD SD CH OH CP TM PC FX'.split(' '),hits=[.54,.6,.45,.51,.7,.53,.45,.95],drag=-1
 function box(x,y,w,h,k=K){a.fillStyle=k;a.fillRect(Math.floor(x),Math.floor(y),w,h)}
 function line(x,y,u,o,k=K){let n=Math.max(Math.abs(u-x),Math.abs(o-y),1);for(let i=0;i<=n;i++)box(x+(u-x)*i/n,y+(o-y)*i/n,1,1,k)}
-function txt(x,y,s,z=6,k=K,j='left',f='Consolas'){T.push([x,y,s,z,k,j,f])}
+const MONO='Consolas,Menlo,monospace' // Menlo: macOS has no Consolas
+let monoFit=0
+function txt(x,y,s,z=6,k=K,j='left',f=MONO){T.push([x,y,s,z,k,j,f])}
 function plate(x,y,w,h,k=G){box(x,y,w,h);box(x+1,y+1,w-2,h-2,W);box(x+2,y+2,w-3,h-3,D);box(x+2,y+2,w-4,h-4,k)}
 function dot(x,y,r,k){for(let j=-r;j<=r;j++){let i=Math.floor(Math.sqrt(r*r-j*j));box(x-i,y+j,i*2+1,1,k)}}
 function knob(x,y,r,t){dot(x+1,y+1,r,K);dot(x,y,r,K);for(let i=-r+1;i<r;i++)for(let j=-r+1;j<r;j++){let d=Math.hypot(i,j)/r;if(d<.95){let l=(i+j)/r;box(x+i,y+j,1,1,d>.79?(l<-.4?W:l>.45?D:G):l<-.6?W:(i+j*3)%4===0&&l>.1?M:G)}}
@@ -19,49 +21,35 @@ const clip=t=>Math.max(0,Math.min(1,t)),tau=Math.PI*2;
 let modes=['PITCH DROP','BIT DUST','MICRO LOOP','COMB','REVERSE','RING'],slots=[0,1,2],on=[true,true,true],gate=0,run=false,phase=0,active=-1,file='GLASS CHORD',msg='Hold SHIFT or CTRL   /   Click to lock   /   SPACE to play',sr=44100,ctx,source,started,dur,sample,peaks=Array(128).fill(0),grab=0,sy,sv,auto=false;
 v=[.5,.36,.25,.5,.21,.76,.65];fx=[.28,.68,.34,.45,.52,.33];xy=[.5,.5]
 const banks=[v,[.45,.32,1,.5,.58,.14,0],Array(7).fill(.5)],names=['RATE WARP START PITCH DRIFT CUTOFF VOL','GRAIN OVERLAP LENGTH FINE ENV RES DRIVE','COND CUTOFF START PITCH DRIVE HOLD VOL'].map(s=>s.split(' ')),sh=banks[1],mod=banks[2]
-let hold=0,lock=0,edit=0,hide,focus=-1,osc=0
+let hold=0,lock=0,edit=0,hide,focus=-1,peek=false,dialed=''
+// SHIFT knobs with their own picture: GRAIN, OVERLAP, ENV, RES. Every other knob keeps the sample view, reshape() bends the wave.
+const shaped=[0,1,4,5]
 function layer(){return grab&&drag>=0&&drag<7?edit:hold||lock}
 function depth(i){return 2*mod[i]-1}
 function value(l,i){
  let t=banks[l][i],pct=Math.round(t*100)+'%'
  return l===0?[(.25+1.75*t).toFixed(2)+'x',(.25+3.75*t).toFixed(2)+'x',Math.round(95*t)+'%',Math.round(t*48-24)+' st',pct,Math.round(20*1000**t)+' Hz',pct][i]:l===1?[Math.round(10+140*t)+' ms',pct,Math.round(25+9975*t)+'ms',Math.round(t*200-100)+' ct',signed(t),pct,pct][i]:(depth(i)>0?'+':'')+Math.round(depth(i)*100)+'%'
 }
-function resetScreen(){clearTimeout(hide);focus=-1}
-function linger(){clearTimeout(hide);hide=setTimeout(()=>{if(!grab){focus=-1;draw()}},1050)}
+function rest(){focus=-1;if(peek)detail='';peek=false}
+function resetScreen(){clearTimeout(hide);rest()}
+function linger(){clearTimeout(hide);hide=setTimeout(()=>{if(!grab){rest();draw()}},1050)}
 function modifier(e){
- let next=e.ctrlKey?2:e.shiftKey?1:0
+ let next=e.metaKey?0:e.ctrlKey?2:e.shiftKey?1:0
  if(next!==hold){hold=next;if(!hold&&!lock&&detail==='MAPPING'){detail='';quickRec=false}if(!grab)resetScreen();draw()}
 }
 function graph(){
  const old=a;a=low.getContext('2d');box(0,0,192,56,B)
- let l=layer(),i=focus,t=i>=9?fx[i-9]:banks[l][i],cursor=Math.round(5+t*180)
- const curve=(fn,k=W)=>{let prev;for(let j=0;j<=180;j++){let y=49-Math.round(43*clip(fn(j/180)));if(j)line(j+4,prev,j+5,y,k);prev=y}}
+ let i=focus,t=sh[i],cursor=Math.round(5+t*180)
+ const curve=fn=>{let prev;for(let j=0;j<=180;j++){let y=49-Math.round(43*clip(fn(j/180)));if(j)line(j+4,prev,j+5,y,W);prev=y}}
  for(let x=5;x<190;x+=6)for(let y=6;y<51;y+=6)box(x,y,1,1,W)
- if(i>=9){
-   let s=(i-9)>>1,h=fx[s*2],m=fx[s*2+1],n=slots[s]
-   curve(x=>{let u=tau*4*x,z=Math.sin(u),w=[Math.sin(u+h*10*(1-Math.exp(-7*x))),Math.round(z*2**(5-5*h))/2**(5-5*h),Math.sin(u%(1+9*h)),(z+Math.sin(u*1.1+h*6))*.5,Math.sin(-u*(.5+h)),z*Math.cos((1+6*h)*u)][n];return .5+.48*(z+((w??z)-z)*m)})
- }else if(l===2){
-   curve(x=>v[i]+depth(i)*Math.sin(tau*x));let x=5+Math.round(osc*180);line(x,5,x,50,W)
- }else if(l===1){
-   if(i<2){let spacing=10+Math.round(37*(1-sh[1])),w=16+sh[0]*52;for(let j=4;j<180;j+=spacing)for(let k=0;k<w&&j+k<187;k++)box(j+k,47-37*Math.sin(Math.PI*k/w)**2,1,2,W)}
-   if(i===2){for(let j=0;j<180;j++){let h=peaks[Math.floor(128*((j/180+v[2])%1))]*20|0;box(j+5,28-h,1,2*h+1,j<180*(.01+.99*t)?W:B);if(j>180*t)box(j+5,28-h,1,1,W)}}
-   if(i===3){curve(x=>.49+.42*Math.sin(x*31));curve(x=>.49+.42*Math.sin(x*31*(1+.25*(t-.5))))}
-   if(i===4)curve(x=>.5+(t-.5)*envAt(fe,x*2,2))
-   if(i===6)curve(x=>.5+.47*Math.tanh((2*x-1)*10**(.9*t)))
- }
- if(i<7&&l!==2){
+ if(i<2){let spacing=10+Math.round(37*(1-sh[1])),w=16+sh[0]*52;for(let j=4;j<180;j+=spacing)for(let k=0;k<w&&j+k<187;k++)box(j+k,47-37*Math.sin(Math.PI*k/w)**2,1,2,W)}
+ if(i===4)curve(x=>.5+(t-.5)*envAt(fe,x*2,2))
  if(i===5){
    const cut=clip(v[5]+xyVal(5)),q=.55+sh[5]*6
    function response(x){let f=100**(x-cut);return .68+.087*Math.log(responseShape(f,q))}
    for(let j=0;j<180;j+=2)for(let k=0;k<clip(response(j/180))*42;k+=3)box(5+j,49-k-(j%4?1:0),1,1,W)
    curve(response);line(5+Math.round(180*cut),4,5+Math.round(180*cut),50,W)
- }else if(!l){
-   if(i===0){let s=.25+1.75*t;for(let j=0;j<180;j++){let h=peaks[Math.floor(128*(j/180*s%1))]*18|0;box(j+5,28-h,1,2*h+1,W)}for(let j=0;j<180;j+=22.5/s)box(5+j,3,2,4,W)}
-   if(i===1){for(let j=0;j<=14;j++){let x=j/14;line(5+Math.round(180*x),7,5+Math.round(180*x**(1+2*t)),48,W)}box(5,6,181,1,W);box(5,49,181,1,W)}
-   if(i===2||i===6){for(let j=0;j<180;j++){let h=peaks[Math.floor(128*j/180)]*20*(i===6?t:1)|0;box(5+j,28-h,1,2*h+1,W)}if(i===2){box(cursor-1,4,3,46,B);box(cursor,4,1,46,W)}}
-   if(i===3)curve(x=>.5+.45*Math.sin(x*tau*4*2**(Math.round(t*48-24)/12)))
-   if(i===4)curve(x=>.5+t*.27*(Math.sin(x*16)+.6*Math.sin(x*43)+.19*Math.sin(x*87)))
- }}
+ }
  box(5,54,181,1,W);box(cursor-2,52,5,4,W)
  a=old;a.imageSmoothingEnabled=false;a.drawImage(low,128,73,384,112)
 }
@@ -80,10 +68,43 @@ function reel(x,y,r,th,k,bg){
  for(let i=0;i<5;i++){let u=th+i*tau/5;dot(Math.round(x+Math.cos(u)*r*.54),Math.round(y+Math.sin(u)*r*.54),Math.max(1,Math.floor(r*.16)),bg)}
  dot(x,y,2,bg);box(x,y,1,1,k)
 }
+// Shows what the turned knob does to the sample. Dotted contour = untouched source. Returns the column of the read head.
+function reshape(name){
+ const t=name==='HOLD'||name==='LENGTH'?sh[2]:name==='DRIVE'?sh[6]:v[names[0].indexOf(name)],n=extra.slices||1
+ const from=(which+v[2]*.95)/n,to=(which+1)/n,back=gate===1,start=back?to:from,dir=back?-1:1,span=to-from
+ const rate=.25+1.75*v[0],warp=.25+3.75*v[1],tune=2**(Math.round(v[3]*48-24)/12)
+ const speed={RATE:rate,WARP:1/warp,PITCH:tune}[name]||1
+ const held=name==='HOLD'||name==='LENGTH'?duration4()*rate*tune/warp/Math.max(.01,sample.length/sr):Infinity
+ const push=10**(.9*t)-.999
+ const peak=(m,k)=>{const d=dir*((m+.5)/128-start)*k;return d<0||d>=span?0:peaks[bound(Math.floor(128*(start+dir*d)),0,127)]}
+ for(let m=0;m<128;m++){
+   const x=32+m,d=dir*((m+.5)/128-start)
+   let z=peak(m,speed)
+   if(name==='VOL')z*=t
+   if(name==='DRIVE')z=Math.tanh(z*push)/Math.tanh(push)
+   if(d>=held)z=0
+   const h=Math.round(z*17),raw=Math.round(peaks[m]*17)
+   // PITCH: stripe spacing follows the pitch. WARP: slices keep their content but move apart.
+   const open=name==='PITCH'&&h>1&&(Math.max(0,d)*16*tune)%1>=.5,gap=name==='WARP'&&(Math.max(0,d)*speed*16)%1<speed/8
+   if(h&&!gap){box(x,24-h,1,2*h+1,W);if(open)box(x,25-h,1,2*h-1,B)
+   else for(let k=3;k<h;k++)if((m+k)%(k>h*.55?2:4)===0)box(x,24+k,1,1,B)}
+   const dots=q=>{if(q>0)for(const y of [24-q,24+q])box(x,y,1,1,Math.abs(y-24)<=h&&!open&&!gap?B:W)}
+   if(m%3===0&&raw!==h)dots(raw)
+   if(name==='DRIFT'&&t&&m%2)for(const k of [1-.4*t,1+.6*t])dots(Math.round(peak(m,k)*17))
+ }
+ for(let i=0;i<=8;i++){
+   const e=start+dir*i*span/8/speed;if(e<0||e>1.001)continue
+   const x=32+Math.min(127,Math.round(e*128));box(x,2,1,2,W);box(x,45,1,2,W);box(x-1,51,3,2,W)
+ }
+ return start+dir*(run?Math.max(0,dir*(phase-start)):0)/speed
+}
 function lcd(){
+ const turned=focus===7?dialed:focus<0||focus>7?'':names[layer()][focus],bend=['RATE','WARP','PITCH','DRIFT','HOLD','LENGTH','VOL','DRIVE'].includes(turned)
  const old=a;a=low.getContext('2d');box(0,0,192,56,B)
- let pos=run?phase:Math.min(.999,v[2]),q=Math.min(7,Math.floor(pos*8))
- for(let i=0;i<8;i++){
+ let pos=run&&!(focus===2&&!layer())?phase:Math.min(.999,v[2]),q=Math.min(7,Math.floor(pos*8))
+ let at=pos
+ if(bend)at=reshape(turned)
+ else for(let i=0;i<8;i++){
    let x=32+16*i;if(i===q)box(x,4,16,40,W)
    for(let j=0;j<16;j++){
     const m=i*16+j,h=Math.round(peaks[m]*17);
@@ -93,12 +114,12 @@ function lcd(){
    }
    box(x,2,1,2,W);box(x,45,1,2,W);box(x,51,14,i===q?4:1,W)
  }
- box(160,2,1,2,W);box(160,45,1,2,W)
+ if(!bend){box(160,2,1,2,W);box(160,45,1,2,W)}
  for(let i=0;i<2;i++){
    let x=i?176:15;reel(x,23,13,pos*tau*4,W,B);line(x+(i?13:-13),23,x+(i?7:-7),44,W)
    dot(x,44,4,W);dot(x,44,2,B);box(x,48,i?1:162,1,W)
  }
- let x=32+Math.min(127,Math.floor(pos*128));for(let i=0;i<4;i++)box(x-i,i,2*i+1,1,W)
+ let x=32+bound(Math.floor(at*128),0,127);for(let i=0;i<4;i++)box(x-i,i,2*i+1,1,W)
  for(let y=4;y<45;y++)box(x,y,1,1,y%2?B:W)
  a=old;a.imageSmoothingEnabled=false;a.drawImage(low,128,73,384,112)
 }
@@ -179,7 +200,7 @@ function dial(x,y,r,label,arr,i,format=pct,inspect=''){
  knob(x,y,r,arr[i]);txt(x,y+r+8,label,6,K,'center');txt(x,y+r+16,format(arr[i]),6,ink,'center')
  let initial,origin;zone(x-r-6,y-r-4,2*r+12,2*r+25,(X,Y,first)=>{
  if(first){initial=arr[i];origin=Y}
- arr[i]=clip(initial+(origin-Y)/87);detail=inspect;msg=label+'   '+format(arr[i])
+ arr[i]=clip(initial+(origin-Y)/87);detail=inspect;peek=inspect==='FILTER'||inspect==='GRAINS';if(!inspect){focus=7;dialed=label}msg=label+'   '+format(arr[i])
  })
 }
 function plot(x,y,w,h,fn,color=ink,bar=-1){
@@ -241,14 +262,14 @@ function xyPad(x,y,w,h){
 function xyVal(){return 0}
 function curveAt(j,u){let pos=(u%1)*16,i=Math.floor(pos),a=cv[j][i];return smooth[j]?a+(cv[j][(i+1)%16]-a)*(pos-i):a}
 function sendMod(i,u){return (curveAt(0,u)-.5)*(cm[0][i]*2-1)+(curveAt(1,u)-.5)*(cm[1][i]*2-1)}
-function startPage(i){if(pg===3&&i!==3&&before){send('mutate',{action:'exit'});before=null}pg=i;detail='';focus=-1;msg=['Drop a sample   /   Drag knobs   /   Click a graph to enlarge','Draw a take, release, then press LOOP   /   host sync','Draw the curve, set mapping depth below   /   Centre = off','Click a card to audition   /   KEEP commits the current variation','Output after the shared drive stage   /   Click CIRCUIT to bypass','Choose trigger behaviour, velocity splits and choke probability'][i];if(i===3&&!before)generate()}
+function startPage(i){if(pg===3&&i!==3&&before){send('mutate',{action:'exit'});before=null}pg=i;detail='';focus=-1;msg=['Drop a sample   /   Drag knobs   /   Click a graph to enlarge','Draw a take, release, then press LOOP   /   host sync','Draw the curve, set mapping depth below   /   Centre = off','Click a card to audition   /   KEEP commits the current variation','Output after the shared drive stage   /   Click CIRCUIT to bypass','Choose trigger behaviour, velocity splits and choke rules'][i];if(i===3&&!before)generate()}
 function shell(){
  areas=[];T=[];ink=pal[pg];box(0,0,640,516,B);for(let i=0;i<640;i+=4)for(let j=0;j<516;j+=4)box(i,j,1,1,'#3333cc')
  panel(8,7,624,499,13);for(let x of [19,620])for(let y of [18,495])screw(x,y)
  dot(41,29,11,ink);dot(41,29,4,G);line(31,38,51,20,G);txt(57,29,'dvd.sampler',16,ink,'left','Arial')
  titles.forEach((s,i)=>key(203+i*69,18,65,21,s,pg===i,()=>startPage(i)))
- key(155,18,44,21,extra.dna?'DNA ON':'DNA OFF',!!extra.dna,()=>{startPage(0);detail='MACHINE DNA';msg='Every hit varies   /   Toggle DNA to compare   /   PLAY returns to sample'},R)
- hintDNA('Machine DNA: open per-hit variation. Separate from MOD, Morph and Master.')
+ key(155,18,44,21,extra.Life>0?'LIFE '+Math.round(100*extra.Life):extra.dna?'DNA ON':'DNA OFF',extra.Life>0||!!extra.dna,()=>{startPage(0);detail='MACHINE DNA';msg='MACHINE = subtle analog   /   GROOVE = accents and drift   /   DNA = previous engine'},R)
+ hintDNA('Open per-hit variation: LIFE follows the song position, DNA is the previous engine.')
  key(25,465,52,17,'OPEN',false,()=>send('load'));key(81,465,52,17,'RANDOM',false,()=>send('randomOne',{mode:'random'}))
  key(137,465,35,17,'▶',run,play,R);key(175,465,30,17,'■',false,stop)
  key(209,465,55,17,'NORM',norm,()=>norm=!norm)
@@ -257,23 +278,33 @@ function shell(){
  txt(33,495,'> '+(c.title||msg).slice(0,105),7,K)
 }
 function hintDNA(s){areas.at(-1).hint=s}
-const dnaHelp=['Strength of hit variation. Use DNA OFF for a full bypass.','Recovery time. Fast repeated hits lose energy until the circuit recovers.','Variation in note length and decay. FIXED locks timing.','Accents MIDI velocity 100 and above.','Slow pitch and decay movement between hits.','Pitch, attack and tone colour per hit. Independent of master drive.']
+const lifeHelp='Amount of the selected mode. Same song position = same hit. 0% = off.'
+const modeHelp=['MACHINE: tiny analog differences in level, pitch, tone and decay. No accents.','GROOVE: adds two-bar accents and slow level drift. Clearly audible.']
+const dnaHelp=['Strength of hit variation. Use DNA OFF for a full bypass.','Recovery time. Fast repeated hits lose energy until the circuit recovers.','Variation in note length and decay. FIXED locks timing.','Accents MIDI velocity 100 and above.','Slow pitch and decay movement. Works with LIFE and DNA.','Pitch, attack and tone colour per hit. Independent of master drive.']
 function dnaScreen(){
  box(128,73,384,112,G)
+ T.find(t=>t[2]==='MACHINE DNA')[2]='LIFE   /   MACHINE DNA'
  const stay=()=>detail='MACHINE DNA'
- key(133,77,66,17,extra.dna?'DNA ON':'DNA OFF',!!extra.dna,()=>{extra.dna=+!extra.dna;stay()},R)
+ ;['MACHINE','GROOVE'].forEach((name,i)=>{
+ key(133+i*53,77,51,17,name,extra.Life>0&&extra.LifeMode===i,()=>{extra.LifeMode=i;if(!(extra.Life>0))extra.Life=.4;stay()})
+ hintDNA(modeHelp[i])
+ })
+ key(243,77,48,17,extra.dna?'DNA ON':'DNA OFF',!!extra.dna,()=>{extra.dna=+!extra.dna;stay()},R)
  hintDNA('Toggle per-hit DNA for new notes. Master and manual modulation stay active.')
  const sets=[[.18,380,.16,.08,.05,.35],[.42,380,.35,.08,.25,.55],[.66,580,.54,.24,.45,.68]]
  ;['ORIGINAL','LIVING','WILD'].forEach((name,i)=>{
  const [d,m,t,a,r,h]=sets[i]
- key(204+i*75,77,71,17,name,!!extra.dna&&[extra.depth-d,extra.memory-(m-20)/980,extra.decay-t,extra.accent-a,v[4]-r,globals.analog-h].every(x=>Math.abs(x)<.0006),()=>{
- Object.assign(extra,{dna:1,depth:d,memory:(m-20)/980,decay:t,accent:a});v[4]=r;globals.analog=h;stay()
+ key(293+i*54,77,52,17,name,!!extra.dna&&[extra.Life,extra.depth-d,extra.memory-(m-20)/980,extra.decay-t,extra.accent-a,v[4]-r,globals.analog-h].every(x=>Math.abs(x)<.0006),()=>{
+ Object.assign(extra,{Life:0,dna:1,depth:d,memory:(m-20)/980,decay:t,accent:a});v[4]=r;globals.analog=h;stay()
  })
- hintDNA(['Original subtle variation','Stronger pitch, tone and decay movement','Extreme hit variation'][i]+' / replaces the six DNA settings only.')
+ hintDNA(['Original subtle variation','Stronger pitch, tone and decay movement','Extreme hit variation'][i]+' / previous DNA engine. Sets LIFE to 0.')
  })
- key(431,77,76,17,'BACK',false,()=>startPage(0));hintDNA('Return to sample view.')
+ key(457,77,50,17,'BACK',false,()=>startPage(0));hintDNA('Return to sample view.')
+ dial(156,117,17,'LIFE',extra,'Life',pct,'MACHINE DNA')
+ hintDNA(lifeHelp)
+ for(let y=100;y<150;y+=4)box(186,y,1,2,D)
  ;['depth','memory','decay','accent','drift','analog'].forEach((s,i)=>{
- dial(160+i*64,118,15,s.toUpperCase(),i===4?v:i===5?globals:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct,'MACHINE DNA')
+ dial(213+i*54,118,15,s.toUpperCase(),i===4?v:i===5?globals:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct,'MACHINE DNA')
  hintDNA(dnaHelp[i])
  })
  box(132,157,376,24,ink)
@@ -283,7 +314,7 @@ function dnaScreen(){
  txt(x,165,['GAIN','DECAY','PITCH'][i]+' '+(n>0?'+':'')+(i===2?n.toFixed(1)+' ct':(n*100).toFixed(1)+'%'),6,W)
  box(x,173,92,2,M);let len=Math.round(bound(n*(i===2?1.2:100),-46,46));box(x+46+Math.min(0,len),172,Math.abs(len),4,W);box(x+46,171,1,6,R)
  })
- zone(132,157,376,24,stay);hintDNA('Last hit: DNA gain, decay factor and pitch before master circuit. Changes apply on the next hit.')
+ zone(132,157,376,24,stay);hintDNA('Last hit: gain, decay factor and pitch before master circuit. Changes apply on the next hit.')
 }
 let quickSource=0,quickTarget=1,quickRec=false,gesture=[],quickRate=3
 const quickLfo=Array(7).fill(.5),quickNames=['DRIFT','CURVE A','CURVE B','LFO']
@@ -346,7 +377,7 @@ function quickKnob(x,i){
 }
 function home(){
  frame(24,48,592,201,'01   READ',file.slice(0,23),R)
- const l=layer();let caption=l===2?'MOD MATRIX  /  '+quickNames[quickSource]:detail||(focus<0?'':focus>=9?modes[slots[(focus-9)>>1]]:names[l][focus]+'   '+value(l,focus))
+ const l=layer();let caption=l===2?'MOD MATRIX  /  '+quickNames[quickSource]:detail||(focus<0?'':focus>=9?modes[slots[(focus-9)>>1]]+'   '+msg:focus===7?msg:names[l][focus]+'   '+value(l,focus))
  txt(320,59,caption||['SAMPLE','SHAPE','DRIFT DEPTH'][l],7,W,'center')
  cut(124,69,392,120,4,K)
  if(l===2)quickMatrix();else if(detail.endsWith('ADSR'))envelopeScreen();else if(detail==='MACHINE DNA')dnaScreen();else if(detail.startsWith('FX ')){
@@ -366,11 +397,10 @@ function home(){
  const w=30+135*sh[0],step=Math.max(9,w*(1-.88*sh[1]))
  for(let x=129;x<510;x+=step)for(let k=0;k<w&&x+k<510;k++)box(Math.round(x+k),Math.round(175-90*Math.sin(Math.PI*k/w)**2),2,2,W)
  }
- else if(detail==='DRIVE')plot(128,73,384,112,t=>.5+.47*Math.tanh((2*t-1)*10**(.9*sh[6])))
  else if(detail==='FILTER')filterPlot(128,73,384,112)
  else if(detail==='SAMPLE MODE')modePlot(128,73,384,112)
  else if(detail==='MAPPING')lcd();else if(detail)envPlot(128,73,384,112)
- else if(focus>=0)graph();else lcd()
+ else if(l===1&&shaped.includes(focus))graph();else lcd()
  if(l!==2&&!detail.endsWith("ADSR")&&detail!=="MACHINE DNA"&&detail!=="CHOOSE MODE"&&!detail.startsWith("FX "))zone(128,73,384,112,(x,y,first)=>{if(first&&wasDetail){detail='';action=null;return}if(kind===1){which=bound(Math.floor((x-192)*extra.slices/256),0,extra.slices-1);if(first)play()}else v[2]=clip((x-192)/256)})
  for(let i=0;i<2;i++){let x=i?523:34;txt(x+41,78,i?'DIRECTION':'PLAYBACK',6,K,'center')
  for(let j=0;j<3;j++)key(x,88+j*33,82,28,(i?['FORWARD','REVERSE','PING PONG']:['TAPE','GRAIN','SLICE'])[j],(i?gate:p)===j,()=>{if(i){gate=j;if(j===2)extra.Fixed=0}else{grain=j===1;kindSet(j===2?1:kind===1?0:kind)}})}
@@ -378,9 +408,8 @@ function home(){
  if(l===2){quickKnob(x,i);return}
  if(!l&&(i===5||grain&&i===4)){
  const k=grain?i-4:2
- dial(x,211,12,['GRAIN','OVERLAP','HOLD'][k],sh,k,t=>value(1,k),k===2?'AMP ADSR':'GRAINS')
- if(k===2){let z=areas.at(-1),fn=z.fn;z.fn=(...args)=>{envIndex=0;fn(...args)}}
- hintDNA(['Grain window in milliseconds.','Overlap of the two grain windows.','One Shot time before release. Click for gate options.'][k]);return}
+ dial(x,211,12,['GRAIN','OVERLAP','HOLD'][k],sh,k,t=>value(1,k),k===2?'':'GRAINS')
+ hintDNA(['Grain window in milliseconds.','Overlap of the two grain windows.','One Shot time before release. Click the ADSR graph for gate options.'][k]);return}
  if(i===focus)cut(x-35,229,70,7,2,R)
  knob(x,211,12,banks[l][i]);txt(x,232,s,6,i===focus?W:K,'center');txt(x,241,value(l,i),6,B,'center')
  zone(x-40,193,80,54,(X,Y,first)=>{if(first){drag=i;edit=l;sv=banks[l][i];sy=Y}focus=i;detail='';banks[l][i]=clip(sv+(sy-Y)/85)})})
@@ -394,14 +423,14 @@ function home(){
  key(30,367,21,19,'<',false,()=>changeMode(-1));key(154,367,21,19,'>',false,()=>changeMode(1))
  key(55,367,95,19,models[model]+' / '+nick[model],!bypass,()=>{detail='CHOOSE MODE';msg='Pick a converter above   /   Arrows step through the nine models'},R)
  badge(31,394,65,54,model,aux[0]);tap(31,394,65,54,()=>detail='SAMPLE MODE')
- dial(117,410,10,'COND',aux,0,pct,'SAMPLE MODE');dial(155,410,10,'INPUT',aux,1,t=>(24*t-9).toFixed(1)+'dB','SAMPLE MODE')
+ dial(117,410,10,'COND',aux,0);dial(155,410,10,'INPUT',aux,1,t=>(24*t-9).toFixed(1)+'dB')
  frame(188,344,137,112,'04   FILTER','ADSR >');tap(190,347,133,16,()=>{envIndex=1;detail='FILTER ADSR'})
  key(195,367,43,33,filt[filter],true,()=>{filter=(filter+1)%7;detail='FILTER'})
  hintDNA('Filter type. DRY and LEGACY bypass the per-voice filter envelope.')
  filterPlot(241,367,77,33);tap(241,367,77,33,()=>detail='FILTER')
  dial(208,418,9,'CUTOFF',v,5,t=>Math.round(20*1000**t)+'Hz','FILTER')
  hintDNA('Base cutoff before VCF envelope, Morph and MOD.')
- dial(240,418,9,'RES',sh,5,pct,'FILTER');dial(272,418,9,'DRIVE',sh,6,pct,'DRIVE')
+ dial(240,418,9,'RES',sh,5,pct,'FILTER');dial(272,418,9,'DRIVE',sh,6)
  dial(304,418,9,'ENV',sh,4,t=>(14*t-7).toFixed(1),'FILTER ADSR')
  {let z=areas.at(-1),fn=z.fn;z.fn=(...args)=>{envIndex=1;fn(...args)}}
  hintDNA('Filter envelope amount in octaves. Selects VCF ADSR on the right.')
@@ -420,7 +449,7 @@ modes=nativeTypes.map(i=>types[i].toUpperCase())
 const destinations=['Wear','Cut','Start','Pitch','Drive','Hold','Vol'],shortNames=['COND','CUTOFF','START','PITCH','DRIVE','HOLD','VOL']
 const motionNames=['RATE','WARP','START','BASE','WIDTH','Q','DEPTH','MEM','DECAY','ACCENT','DRIFT','A AMT','A MIX','B AMT','B MIX','C AMT','C MIX']
 const arcs=[Array(16).fill(0),Array(16).fill(0)],bends=[0,0],barsPer=[2,2],extra={},globals={},nativeMap=[Array(17).fill(.5),Array(17).fill(.5)]
-const controls={length:[25,10000],Choke:[0,1],Short:[3,600],Edge:[1,100],depth:[0,1],memory:[20,1000],decay:[0,1],accent:[0,1],drift:[0,1],Routing:[0,1]}
+const controls={length:[25,10000],Choke:[0,1],Short:[3,600],Edge:[1,100],depth:[0,1],memory:[20,1000],decay:[0,1],accent:[0,1],drift:[0,1],Life:[0,1],Tight:[0,1],Routing:[0,1]}
 const circuits=['power','heat','bleed','fatigue','tolerance','wow','recovery']
 let snap,voice,wait=0,prevValues={},prevGlobal={},bendLock=false,alt=false,kind=0,grain=false,zoneIndex=0,velocity=106,which=0,printBars=1,lastHits=0,hitAt=0,altStart,altY,altIndex,controlPage=0,lastStatus='',takeLengths=Array(8).fill(0)
 takes=Array.from({length:8},()=>[])
@@ -431,7 +460,7 @@ function restore(s){
  if(lastHits!==z.hits){lastHits=z.hits;hitAt=performance.now()}
  run=s.readHead>=0;headTime=run?clip(s.headAge/Math.max(.025,z.length/1000)):0
  phase=run?s.readHead:z.start
- stepPhase=curveBank?z.phaseB:z.phase14;osc=stepPhase
+ stepPhase=curveBank?z.phaseB:z.phase14
  if(s.outputTrace?.some(x=>Math.abs(x)>.0005))meters=s.outputTrace
  takeLengths=z.lengths
  if(z.active||z.writing){let n=(z.active||z.writing)-1;takes[n]=z.trail.map(q=>[Math.floor(q/4096)/4095,(q%4096)/4095]);if(!grab)take=n}
@@ -452,7 +481,7 @@ function restore(s){
  }
  for(let i=0;i<7;i++)mod[i]=(1+z['D'+destinations[i]])/2
  for(let [key,[a,b]] of Object.entries(controls))extra[key]=(z[key]-a)/(b-a)
- for(let key of ['Gate','Fixed','Zones','Split1','Split2','Split3','Period','ChokeRule','dna','perhit','mutationOn','slices','Custom','grit'])extra[key]=z[key]
+ for(let key of ['Gate','Fixed','Zones','Split1','Split2','Split3','Period','ChokeRule','Hat','Turn','HatGroup','LifeMode','dna','perhit','mutationOn','slices','Custom','grit'])extra[key]=z[key]
  for(let i=0;i<16;i++)extra['Z'+i]=z['Z'+i]
  quickRate=z.LfoRate;for(let i=0;i<7;i++)quickLfo[i]=(1+z['Lfo'+i])/2
  globals.analog=s.color.analog
@@ -543,16 +572,31 @@ function triggers(){
  for(let j=1;j<=3;j++){let arr=[bounds[j]/127];dial(61+j*59-59,276,14,'SPLIT '+j,arr,0,t=>Math.round(t*127));let k=areas.at(-1),fn=k.fn;k.fn=(...args)=>{fn(...args);extra['Split'+j]=bound(Math.round(arr[0]*127),bounds[j-1]+1,bounds[j+1]-1)}}
  key(222,260,107,34,['DRY','DUST','PUNCH','LOOP','DROP','REVERSE'][extra['Z'+z]],true,()=>extra['Z'+z]=(extra['Z'+z]+1)%6)
  ;['AMOUNT','HOLD','LEVEL'].forEach((s,i)=>dial(385+87*i,276,14,s,extra,'Z'+(z+1+i)))
- frame(24,342,291,114,'CHOKE',extra.Fixed?'FIXED MONO':kind===3||gate===2?'LOOP MONO':['NO CUT','SAME NOTE','GROUP','LOOP','FIXED','VOICE LIMIT','SHORT HIT'][voice?.cutReason||0])
- ;['OFF','SAME','MONO','SOFT','SHORT'].forEach((label,i)=>{
- key(31+55*i,366,52,18,label,extra.ChokeRule===i,()=>extra.ChokeRule=i,R)
- hintDNA(['No added choke. Loop, Ping Pong and Fixed still retrigger.','Only the same MIDI key and channel fade the previous voice.','Any new note fades the previous voice.','Velocity at or below VEL ends after AFTER. Disabled by Fixed.','All notes end after AFTER. Disabled by Fixed.'][i])})
- ;['Choke','Short','Edge'].forEach((s,i)=>{
- dial(74+i*92,405,11,['VEL <=','AFTER','FADE'][i],extra,s,i?t=>Math.round(controls[s][0]+t*(controls[s][1]-controls[s][0]))+'ms':t=>String(Math.round(127*t)))
- hintDNA(['SOFT velocity threshold. Zero matches no notes.','SOFT and SHORT time before fade.','Fade time for explicit choke rules.'][i])})
- frame(324,342,292,114,'MACHINE DNA',extra.dna?'ON':'OFF')
+ frame(24,342,291,114,'CHOKE',extra.Fixed?'FIXED MONO':kind===3||gate===2?'LOOP MONO':['NO CUT','SAME NOTE','GROUP','LOOP','FIXED','VOICE LIMIT','SHORT HIT','HAT','TIGHT','TURN'][voice?.cutReason||0])
+ ;['OFF','SAME','MONO','SOFT','SHORT','HAT'].forEach((label,i)=>{
+ key(31+46*i,366,44,18,label,i===5?!!extra.Hat:!extra.Hat&&extra.ChokeRule===i,()=>{extra.Hat=+(i===5);extra.ChokeRule=i%5;if(i===5&&!extra.Choke)extra.Choke=.5},R)
+ hintDNA(['No added choke. Loop, Ping Pong and Fixed still retrigger.','Only the same MIDI key and channel fade the previous voice.','Any new note fades the previous voice.','Velocity at or below VEL ends after AFTER. Disabled by Fixed.','All notes end after AFTER. Disabled by Fixed.',kind===1?'Marked slices cut each other. Others ring out.':'Closed hat at or below VEL, open above. Every hit cuts the one before.'][i])})
+ const cuts=extra.Hat&&kind===1
+ if(cuts){
+ for(let i=0;i<16;i++){
+ const x=36+i%8*9,y=393+Math.floor(i/8)*12,set=extra.HatGroup>>i&1
+ box(x,y,8,10,K);box(x+1,y+1,6,8,i>=extra.slices?M:set?R:W)
+ tap(x,y,9,12,()=>{if(i<extra.slices)extra.HatGroup^=1<<i})
+ hintDNA('Slice '+(i+1)+(set?' cuts and is cut by the marked slices.':' rings out. Click to add it to the choke group.'))}
+ txt(72,426,'CUT GROUP',6,K,'center')
+ }
+ ;['Choke','Short','Edge','Tight'].forEach((s,i)=>{
+ if(cuts&&!i)return
+ dial([60,cuts?130:108,cuts?170:156,cuts?210:204][i],405,11,['VEL <=','AFTER','FADE','TIGHT'][i],extra,s,i===3?pct:i?t=>Math.round(controls[s][0]+t*(controls[s][1]-controls[s][0]))+'ms':t=>String(Math.round(127*t)))
+ hintDNA(['SOFT and HAT velocity limit. Zero matches no notes.','SOFT, SHORT, HAT and TURN time before fade.','Fade time for explicit choke rules.','The closer the hits, the shorter the previous one. Starts below an eighth note. Works with every rule.'][i])})
+ key(238,396,68,26,extra.Turn?'TURN '+2**extra.Turn:'TURN OFF',!!extra.Turn,()=>extra.Turn=(extra.Turn+1)%4,R)
+ hintDNA('Last off-beat of every 2, 4 or 8 bars: HAT swaps open and closed, otherwise the hit is cut short. Needs a running host.')
+ frame(324,342,292,114,'LIFE   /   MACHINE DNA',extra.dna?'DNA ON':'DNA OFF')
  tap(325,343,289,20,()=>extra.dna=+!extra.dna);hintDNA('Click to toggle DNA. Open DNA at the top for presets and live hit values.')
- ;['depth','memory','decay','accent','drift'].forEach((s,i)=>dial(355+i*57,395,15,s.toUpperCase(),i===4?v:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct))
+ dial(349,395,15,'LIFE',extra,'Life');hintDNA(lifeHelp)
+ key(330,434,96,16,extra.LifeMode?'GROOVE':'MACHINE',extra.Life>0,()=>extra.LifeMode=+!extra.LifeMode)
+ hintDNA(modeHelp[extra.LifeMode||0]+' Click to switch.')
+ ;['depth','memory','decay','accent','drift'].forEach((s,i)=>dial(400+i*47,395,15,s.toUpperCase(),i===4?v:extra,i===4?4:s,i===1?t=>Math.round(20+t*980)+'ms':pct))
 }
 function master(){
  frame(24,48,361,176,run?'OUTPUT   /   LIVE':'OUTPUT   /   LAST HIT',(20*Math.log10(Math.max(.00001,snap?.peak||0))).toFixed(1)+' dBFS')
@@ -668,16 +712,18 @@ function mutate(){
 function draw(){
  shell();[home,motion,modScreen,mutate,master,triggers][pg]()
  g.imageSmoothingEnabled=false;g.drawImage(b,0,0,1280,1032)
- for(let [x,y,s,z,k,j,f] of T){g.font='bold '+z*2+'px '+f;g.fillStyle=k;g.textAlign=j;g.textBaseline='middle';g.fillText(s,x*2,y*2)}}
+ if(!monoFit){g.font='bold 100px '+MONO;monoFit=Math.min(1,55/g.measureText('0').width)} // the layout is built for Consolas, 0.55 em wide
+ for(let [x,y,s,z,k,j,f] of T){g.font='bold '+z*2*(f===MONO?monoFit:1)+'px '+f;g.fillStyle=k;g.textAlign=j;g.textBaseline='middle';g.fillText(s,x*2,y*2)}}
 function input(e){
  const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*516/r.height,first=e.type==='pointerdown'
  if(!snap)return
- if(!first&&!grab){const help=areas.slice().reverse().find(z=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h)?.hint||''
+ if(!first&&!grab){modifier(e);const help=areas.slice().reverse().find(z=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h)?.hint||''
  if(c.title!==help){c.title=help;draw()}return}
  if(first){c.title='';modifier(e);c.setPointerCapture(e.pointerId);action=areas.slice().reverse().find(z=>x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h);grab=1;wasDetail=!!detail;resetScreen();if(!(detail==='MACHINE DNA'&&y>=465&&x>=137&&x<=205))detail=''}
  if(!grab||!action)return
  alt=e.altKey;let old=valuesNative();action.fn(x,y,first);flushChanges(old);draw()
 }
+c.oncontextmenu=e=>e.preventDefault() // Ctrl+click on a Mac
 c.onpointerdown=c.onpointermove=input;c.onlostpointercapture=()=>{action?.up?.();action=null;grab=0;drag=-1;if(detail==='CHOOSE MODE'||detail.startsWith('FX '))clearTimeout(hide);else linger();draw()}
 
 startPage(0)

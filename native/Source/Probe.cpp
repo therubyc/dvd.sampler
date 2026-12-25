@@ -166,4 +166,13 @@ int main(int argc,char**argv){juce::ScopedJuceInitialiser_GUI gui;try{if(argc<2)
  {Window window;window.setUsingNativeTitleBar(true);auto*editor=p->createEditorIfNeeded();if(!editor)throw std::runtime_error("No plugin editor");window.setContentOwned(editor,true);window.centreWithSize(editor->getWidth(),editor->getHeight());window.setTopLeftPosition(-15000,0);window.setVisible(true);Pump pump(*p);juce::Timer::callAfterDelay(21000,[]{juce::MessageManager::getInstance()->stopDispatchLoop();});juce::MessageManager::getInstance()->runDispatchLoop();}
  if(std::abs(depth->getValue()-.73f)>.005f)throw std::runtime_error("UI did not update actual VST3 depth parameter");std::cout<<"PASS actual VST3 editor -> host parameter roundtrip\n";
  }
+ if(argc>2&&juce::String(argv[2])=="--show"){
+    // Opens the editor on screen so a screenshot can prove that it renders.
+    juce::DocumentWindow window("VST3 editor",juce::Colours::black,0);
+    auto* editor=p->createEditorIfNeeded();if(!editor)throw std::runtime_error("No plugin editor");
+    window.setUsingNativeTitleBar(true);window.setContentOwned(editor,true);window.setTopLeftPosition(20,40);
+    window.setVisible(true);window.toFront(true);
+    juce::Timer::callAfterDelay(20000,[]{juce::MessageManager::getInstance()->stopDispatchLoop();});
+    juce::MessageManager::getInstance()->runDispatchLoop();
+ }
  p->releaseResources();p.reset();std::cout<<"VST3 binary checks passed\n";return 0;}catch(const std::exception&e){std::cerr<<"FAIL "<<e.what()<<"\n";return 1;}}

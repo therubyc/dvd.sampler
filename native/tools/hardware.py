@@ -98,7 +98,7 @@ const params=types.map(()=>['Char','Mix']);""")
         s=s.replace("backend.addEventListener('mdState',sync);",(ui/"strike.js").read_text(encoding="utf8")+"\nbackend.addEventListener('mdState',sync);")
         s=s.replace("latest=s;refresh14(s);","latest=s;strikeDisplay(s);refresh14(s);")
     if name=="sampler":
-        s=s.replace("1.4.2'","1.5.1'")
+        s=s.replace("1.4.2'","1.6.0'")
         s=s.replace("Choke:'Chance'","Choke:'Vel limit'").replace("Wahrscheinlichkeit, dass dieser einzelne Schlag vorzeitig ausklingt. 0 % schaltet das ab.","Velocity-Grenze fuer SOFT unter TRIGGER. Keine Zufallsauswahl.")
         s+="\n"+(ui/"surface15.html").read_text(encoding="utf8")
     (ui/f'{name}.html').write_text(s,encoding='utf8')

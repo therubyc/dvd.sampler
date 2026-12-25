@@ -22,3 +22,15 @@ This binary used MSVC 19.50.35730.0, Release x64, JUCE 8.0.12 at commit `6dd608c
 The separate probe's optional `--ui` argument opens its editor offscreen for 15 seconds and verifies a browser change of Pad 1 depth to 0.73. The automated test in `tools/check_hardware.cjs` requires Node.js and drives the real WebView2 editor via a temporary loopback debugging port; it is not part of the shipped plugin.
 
 0.4 checks also cover conservative filename classification, a complete matched/random fixture kit, distinct file selection, imported-kit state restore, cancellation, audio rendering during background loading, fixed-velocity variation and deterministic seed reset. Optional arguments to `MachineDNACheck.exe`: repeat `--audit C:/path/to/library` for read-only naming/decoding checks; `--audio-dir C:/output` writes three 13-second original-kit MIDI renders for listening. Those examples use fixed velocity 100, no mutations or master color, and three successive blocks of kick, snare and closed hats: DNA off, default DNA, Living Kit settings.
+
+## Build macOS (Universal: Apple Silicon + Intel, macOS 11+)
+
+Requirements: Xcode Command Line Tools, CMake 3.22+, Ninja, Python 3 and JUCE 8.0.12. WebView2 is not used; the editor runs in the system WKWebView.
+
+```sh
+cmake -S native -B build/mac -G Ninja -DCMAKE_BUILD_TYPE=Release -DMACHINE_DNA_JUCE_PATH=/path/to/JUCE
+cmake --build build/mac --target Single_VST3 SamplerCheck MachineDNAProbe
+build/mac/SamplerCheck
+```
+
+`.github/workflows/build.yml` builds Windows and macOS on GitHub for every pull request and uploads both ZIPs. The bundle is ad-hoc signed, not notarized. After copying it to `/Library/Audio/Plug-Ins/VST3`, run `xattr -cr` and `codesign --force --deep --sign -` on it.
