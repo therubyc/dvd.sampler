@@ -1,6 +1,7 @@
 name: Build VST3
 on:
   workflow_dispatch:
+  workflow_call:
   pull_request:
     paths: ['native/**', '.github/workflows/build.yml']
 permissions:
