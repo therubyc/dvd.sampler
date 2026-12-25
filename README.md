@@ -1,17 +1,30 @@
 # dvd.sampler + dvd.machine
 
-Two Windows x64 VST3 instruments with a shared sound engine.
+Two VST3 instruments with a shared sound engine.
 
-| Instrument | Windows VST3 | Source for this build |
+| Instrument | Windows x64 | macOS 11+ (Apple Silicon and Intel) |
 | --- | --- | --- |
-| dvd.sampler | [1.5.1](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.sampler-1.5.1-Windows-x64.zip) | [Source ZIP](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.sampler-1.5.1-Sources.zip) |
-| dvd.machine | [1.4.2](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.machine-1.4.2-Windows-x64.zip) | [Source ZIP](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.machine-1.4.2-Sources.zip) |
+| dvd.sampler | [1.6.0](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.6.0/dvd.sampler-1.6.0-Windows-x64.zip) | [1.6.0](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.6.0/dvd.sampler-1.6.0-macOS.zip) |
+| dvd.machine | [1.4.2](https://github.com/therubyc/dvd.sampler/releases/download/sampler-1.5.1-machine-1.4.2/dvd.machine-1.4.2-Windows-x64.zip) | not available |
 
-Close the DAW, back up any previous plugin outside the plugin directory and copy the entire extracted .vst3 folder into `C:\Program Files\Common Files\VST3`. Restart the DAW and rescan if necessary. The editor requires Microsoft Edge WebView2 Runtime.
+**Windows:** close the DAW, back up any previous plugin outside the plugin directory and copy the entire extracted .vst3 folder into `C:\Program Files\Common Files\VST3`. The editor requires Microsoft Edge WebView2 Runtime.
+
+**macOS:** the plugin is ad-hoc signed, not notarized. Close the DAW, unzip the download and run this in the extracted folder:
+
+```sh
+D=/Library/Audio/Plug-Ins/VST3
+sudo mkdir -p "$D"
+sudo rm -rf "$D/dvd.sampler.vst3"
+sudo ditto dvd.sampler.vst3 "$D/dvd.sampler.vst3"
+sudo xattr -cr "$D/dvd.sampler.vst3"
+sudo codesign --force --deep --sign - "$D/dvd.sampler.vst3"
+```
+
+Then restart the DAW and rescan if necessary.
 
 ## dvd.sampler
 
-Play chromatically from C3 (MIDI 60). Open DNA for per-hit variation, use Ctrl for the modulation matrix and click an envelope control to edit playback and gate settings.
+Play chromatically from C3 (MIDI 60). LIFE varies every hit on its own: MACHINE is subtle, GROOVE is clearly audible. Use Ctrl for the modulation matrix and click an envelope control to edit playback and gate settings.
 
 ![dvd.sampler](native/verification/sampler151/play.png)
 
@@ -25,7 +38,7 @@ Load a 16-pad kit from a folder, edit individual sounds and use Split 16 for sep
 
 [Session guide in German](native/SESSION14-DE.md) | [Build and test](native/BUILD.md)
 
-The native directory contains the latest shared development tree. Use the individual source archives above for the exact release snapshots. Older packages in dist are historical.
+The native directory contains the latest shared development tree. Each release tag holds its exact source. Older packages in dist are historical.
 
 ---
 # Machine DNA v0.2

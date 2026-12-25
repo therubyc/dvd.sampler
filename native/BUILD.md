@@ -33,4 +33,4 @@ cmake --build build/mac --target Single_VST3 SamplerCheck MachineDNAProbe
 build/mac/SamplerCheck
 ```
 
-`.github/workflows/macos.yml` does the same on a GitHub runner and uploads the ZIP. The bundle is ad-hoc signed, not notarized. After copying it to `/Library/Audio/Plug-Ins/VST3`, run `xattr -cr` and `codesign --force --deep --sign -` on it.
+`.github/workflows/build.yml` builds Windows and macOS on GitHub for every pull request and uploads both ZIPs. The bundle is ad-hoc signed, not notarized. After copying it to `/Library/Audio/Plug-Ins/VST3`, run `xattr -cr` and `codesign --force --deep --sign -` on it.
