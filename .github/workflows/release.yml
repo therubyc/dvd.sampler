@@ -1,12 +1,13 @@
 name: Release dvd.sampler
-# Push a tag like sampler-1.6.0 on main. The version in native/CMakeLists.txt must match.
+# Run by hand on main. The version comes from native/CMakeLists.txt, the text from native/releases.
+# Creates the tag sampler-<version> and fails if that release already exists.
 on:
-  push:
-    tags: ['sampler-*']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/build.yml
   publish:
     needs: build
@@ -20,11 +21,10 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
           VERSION=$(sed -n 's/^project(MachineDNA VERSION \([0-9.]*\).*/\1/p' native/CMakeLists.txt)
-          test "$TAG" = "sampler-$VERSION"
+          TAG="sampler-$VERSION"
           test -f "out/dvd.sampler-$VERSION-Windows-x64.zip"
           test -f "out/dvd.sampler-$VERSION-macOS.zip"
           (cd out && sha256sum *.zip)
-          gh release create "$TAG" out/*.zip --verify-tag --title "dvd.sampler $VERSION" --notes-file "native/releases/$TAG.md"
+          gh release create "$TAG" out/*.zip --target "$GITHUB_SHA" --title "dvd.sampler $VERSION" --notes-file "native/releases/$TAG.md"
