@@ -1,0 +1,29 @@
+Quellen der Variationen und Fills in dvd.map
+
+Fills mit dem Namen DRUMMER: Groove MIDI Dataset, Google LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Aenderung: auf das Sechzehntelraster gezogen, auf die zwoelf Stimmen von dvd.drum verteilt.
+
+Kleine Pattern-Abweichungen (einzelne Schlaege, kein Audio) wurden aus diesen Tracks abgeleitet:
+- Igor O Vlasov - Spectral EP (EM9) | 01_Igo_O_Vlasov_Auf_der_Waldwiese.mp3 | http://creativecommons.org/licenses/by/2.5/ | https://archive.org/details/EM8
+- Igor O Vlasov - Spectral EP (EM9) | 02_Igor_O-Vlasov_Planetary.mp3 | http://creativecommons.org/licenses/by/2.5/ | https://archive.org/details/EM8
+- Igor O Vlasov - Spectral EP (EM9) | 03_Igor_O_Vlasov_Visible_Regions.mp3 | http://creativecommons.org/licenses/by/2.5/ | https://archive.org/details/EM8
+- Bindanox, Hfr042-Bindanox - Total Freedom | Life In Pixels.mp3 | http://creativecommons.org/publicdomain/zero/1.0/ | https://archive.org/details/Hfr042-Bindanox-Total-Freedom
+- Bindanox, Hfr042-Bindanox - Total Freedom | Poetry In Sound.mp3 | http://creativecommons.org/publicdomain/zero/1.0/ | https://archive.org/details/Hfr042-Bindanox-Total-Freedom
+- MALA, Velez, MNF035 M.A.L.A. & Velez - Gossip | 03_MALA_Velez_-_Rhythm_Was_Before.mp3 | https://creativecommons.org/licenses/by-sa/4.0/ | https://archive.org/details/MNF035_MALA_Velez--Gossip
+- MALA, Velez, MNF035 M.A.L.A. & Velez - Gossip | 04_MALA_Velez_-_Rhythm_Was_Before_Vox_Mix.mp3 | https://creativecommons.org/licenses/by-sa/4.0/ | https://archive.org/details/MNF035_MALA_Velez--Gossip
+- Callejas, MNF041 Callejas - Páramo | 02_Callejas_-_Páramo_2.mp3 | https://creativecommons.org/licenses/by-sa/4.0/ | https://archive.org/details/MNF041_Callejas--Paramo
+- stroboskop, Reho Remixed | Stroboskop033_REHO_DICTIONARY_4min_sgmaster.mp3 | http://creativecommons.org/licenses/by/4.0/ | https://archive.org/details/Stroboskop033
+- Kiyoshi Tomehara, Sequentialwork - Sequentialwork EP [bump188] | bump188_01-sequentialwork-dove_ink.mp3 | http://creativecommons.org/licenses/by-sa/3.0/ | https://archive.org/details/bump188
+- Kiyoshi Tomehara, Sequentialwork - Sequentialwork EP [bump188] | bump188_03-sequentialwork-split_kick.mp3 | http://creativecommons.org/licenses/by-sa/3.0/ | https://archive.org/details/bump188
+- Acidrain, Acidrain - Maridia [gruen011] | gruen011_maridia_02-acidrain_-_tiefsee.mp3 | http://creativecommons.org/licenses/by-sa/2.5/ | https://archive.org/details/gruen011
+- Acidrain, Acidrain - Maridia [gruen011] | gruen011_maridia_03-acidrain_-_20000.mp3 | http://creativecommons.org/licenses/by-sa/2.5/ | https://archive.org/details/gruen011
+- Mr.DeVo!, Mr.DeVo!-Work in progress 4 [onmp118] | 01Practitune_Peterthepumpkineater.ogg | http://creativecommons.org/licenses/by/3.0/nl/ | https://archive.org/details/onmp118
+- Oilboy's aftersun, Oilboy's aftersun-Let the music speak for itself [onmp122] | 09Oilboysaftersun_Hoise.ogg | http://creativecommons.org/licenses/by-sa/3.0/nl/ | https://archive.org/details/onmp122
+- Boktor, Boktor-Don't fear me [onmp134] | 04Boktor_Analienpukedonmybed.ogg | http://creativecommons.org/licenses/by/3.0/nl/ | https://archive.org/details/onmp134
+- Boktor, Boktor-Don't fear me [onmp134] | 08Boktor_Good2U.ogg | http://creativecommons.org/licenses/by/3.0/nl/ | https://archive.org/details/onmp134
+- Boktor, Boktor-Headfuck [onmp225] | 02_Boktor_Dead_ball_situation.ogg | http://creativecommons.org/licenses/by/3.0/ | https://archive.org/details/onmp225
+- Boktor, Boktor-Headfuck [onmp225] | 07_Boktor_Bass_rebel.ogg | http://creativecommons.org/licenses/by/3.0/ | https://archive.org/details/onmp225
+- Vortex Mechanic, Vortex Mechanic - Fluctuation of Thoughts [USC-WM-2008.0077] | 01.Vortex Mechanic - Fluctuation of Thoughts Part 1.mp3 | https://creativecommons.org/licenses/by-sa/4.0/ | https://archive.org/details/vortex-mechanic-fluctuation-of-thoughts
+- Valya Kan, December / Memories | 01-Valya_Kan-December.mp3 | http://creativecommons.org/licenses/by/4.0/ | https://archive.org/details/yarn020
+
+Schrift Inter: SIL Open Font License, siehe LICENSE-Inter.txt

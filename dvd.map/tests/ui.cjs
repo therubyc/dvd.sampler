@@ -1,0 +1,20 @@
+// UI in Chromium with a stand-in for Max's window.max
+const {chromium}=require('playwright'),A=require('assert/strict'),path=require('path');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1064,height:169},deviceScaleFactor:2}),errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.calls=[];window.inl={};window.max={bindInlet:(n,f)=>inl[n]=f,outlet:(...a)=>calls.push(a)};});
+await p.goto('file://'+path.resolve(__dirname,'../device/dvd.map.html'));await p.waitForTimeout(200);
+const last=()=>p.evaluate(()=>calls.at(-1)),state=k=>p.evaluate(k=>S[k],k);
+A.deepEqual(await last(),['ready']);
+await p.click('#gen button:has-text("IDM")');A.deepEqual(await last(),['control','genre',9]);
+const box=await p.locator('#pad').boundingBox();await p.mouse.click(box.x+200,box.y+135);A.deepEqual(await p.evaluate(()=>[S.x,S.y]),[1,1]);
+await p.mouse.click(box.x+20,box.y+70);A.equal(await state('x'),1);A.equal(Math.round(await state('y')*5),2);
+await p.click('#names button:nth-child(1)');A.equal(await state('m1'),1);await p.click('#names button:nth-child(1)');
+await p.hover('#now');await p.mouse.down();A.deepEqual(await last(),['control','now',1]);await p.mouse.up();A.deepEqual(await last(),['control','now',0]);
+await p.click('[data-seg=every] button:nth-child(2)');A.equal(await state('every'),1);
+const s=await p.locator('.sl[data-k=vary] .tr').boundingBox();await p.mouse.click(s.x+5,s.y+s.height*.25);A(Math.abs(await state('vary')-.75)<.03);
+await p.fill('#seed','123');await p.press('#seed','Enter');A.equal(await state('seed'),123);
+const n=await p.evaluate(()=>calls.length);await p.evaluate(()=>{inl.state('kick',.7);inl.pos(37);});await p.waitForTimeout(100);A.equal(await p.evaluate(()=>calls.length),n);A.equal(await p.textContent('#msg'),'BAR 3/8');
+A(await p.evaluate(()=>document.documentElement.scrollWidth<=1064&&document.documentElement.scrollHeight<=169));
+if(process.argv[2])await p.screenshot({path:process.argv[2]});
+await p.evaluate(()=>{inl.state('genre',7);inl.state('y',.4);inl.state('x',.8);inl.state('m6',1);inl.pos(55);});await p.waitForTimeout(100);if(process.argv[3])await p.screenshot({path:process.argv[3]});
+A.deepEqual(errs,[]);await b.close();console.log('UI ok');})().catch(e=>{console.error(e);process.exit(1);});

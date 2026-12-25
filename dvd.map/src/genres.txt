@@ -1,0 +1,580 @@
+# @GENRE bpm swing(0..1) [WILD = every bar may change, not only bars 4 and 8]
+# = SUBGENRE, then per voice 4 variants (sparse -> busy) separated by "/"
+#   X accent, x hit, o ghost; 2 3 4 6 8 = that many hits inside the sixteenth, getting louder; a b c = 2 3 4 hits, falling away
+#   16 or 32 steps repeat with the bar; other lengths run against it and restart every 8 bars
+# = NAME MONO: only one voice per step
+# - LINE, one token per sixteenth: voice, loudness 1-9, first density column 1-4, repeats a b c (2 3 4)
+#   k BD, b B2, s SD, c CP, t TM, p PC, h CH, o OH, r RD, y CY, w CB, f FX
+# + VOICE pattern: a plain layer that plays in every column
+# ! FILL NAME / voices that keep playing / CY = crash on the next bar start. All other voices rest.
+#   gmd:... = played by a drummer, Groove MIDI Dataset (Google, CC BY 4.0), moved to the sixteenth grid
+@ELECTRO 128 0.05
+= DETROIT
+BD X.....x...x..... / X.....x...x..x.. / X..x..x...x..x.. / X..x..x.x.x..x.x
+SD ....X.......X... / ....X.......X... / ....X..o....X... / ....X..o.o..X..o
+CH x.x.x.x.x.x.x.x. / x.xxx.x.x.xxx.x. / xoxoxoxoxoxoxoxo / xxxoxxxoxxxoxxxo
+OH ................ / ..............x. / ......x.......x. / ..x...x...x...x.
+CB ................ / ..x....x..x..... / ..x....x..x..x.. / x..x..x...x..x..
+= MIAMI BASS
+BD X..x..X......... / X..x..X.x....... / X..x..X...x..x.. / X..x..X.x.x..x..
+B2 X..x..X......... / X..x..X.x....... / X..x..X...x..x.. / X..x..X.x.x..x..
+CP ....X.......X... / ....X.......X... / ....X.......X..x / ....X..x....X.xx
+CH x.x.x.x.x.x.x.x. / x.x.x.x.x.x.xxxx / xxxxx.xxxxxxx.xx / xxxxxxxxxxxxxxxx
+CB ................ / ................ / x..x..x...x.x... / x..x..x.x.x.x.x.
+= BREAK ELECTRO
+BD X.x.......x..... / X.x....x..x..... / X.x....x..xx.... / X.x..x.x..xx..x.
+SD ....X.......X... / ....X..o....X... / ....X..o.o..X... / ....X..o.o..X.ox
+CH x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.xxx.x.x.xxx.x. / x.xxx.xxx.xxx.xx
+OH ................ / ..........x..... / ..........x...x. / ......x...x...x.
+RD ................ / ................ / x...x...x...x... / x.x.x.x.x.x.x.x.
+= DARK ELECTRO
+BD X......x..x..... / X......x..x...x. / X..x...x..x...x. / X..x.x.x..x..xx.
+SD ....X.......X... / ....X.......X... / ....X.......X... / ....X.......X..x
+CP ............X... / ....x.......X... / ....x.......X... / ....x.......X.x.
+CH ..x...x...x...x. / x.x.x.x.x.x.x.x. / x.xox.xox.xox.xo / xxxoxxxoxxxoxxxo
+FX ................ / ...x............ / ...x.....x...... / ...x..x..x..x...
+PC ................ / .........x.....x / ..x......x.....x / ..x..x...x..x..x
+= ELECTRO FUNK
+BD X.....X...x..... / X.....X...x..x.. / X..x..X...x..x.. / X..x..X.x.x..x.x
+SD ....X.......X... / ....X.......X... / ....X.......X..o / ....X..o....X.oo
+CP ................ / ............x... / ....x.......x... / ....x.......x.x.
+CH x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx / xxxxxxxxxxxxxxxx / xx2xxxxxxx2xxxxx
+CB ................ / x.x..x.x..x..... / x.x..x.x..x.x... / x.x.xx.x..x.x.x.
+TM ................ / ................ / .............x.x / .......x.....x.x
+= TECHNO BASS
+BD X...X...X...X... / X...X..xX...X... / X..xX..xX...X.x. / X..xX.x.X..xX.x.
+B2 ..........x..... / ...x......x..... / ...x..x...x..x.. / .x.x..x..xx..x..
+CP ....X.......X... / ....X.......X... / ....X.......X... / ....X..x....X.x.
+CH ..x...x...x...x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx / xxxxxxxxxxxxxxxx
+OH ................ / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+! SNARE 16THS / BD CH
+SD ....X..x..x.xxxX
+! TOM RUN / BD / CY
+TM x.xx..x.xx..x.xX
+SD ....X.......X...
+! 808 STOP
+BD X..x..X.........
+CP ............X.xx
+CB ........x.xx.x..
+! CLAP STUTTER / BD CH
+CP ....X...x.x.x222
+! KICK SYNCOPE / SD CH
+BD X..x..x.X.xx.xx.
+! SNARE ROLL UP / CY
+BD X...X...X.......
+SD oooooooxxxxx2222
+! COWBELL BREAK / SD CH
+BD X.....x.........
+CB x.x..x.xx.x.xx.x
+@UK GARAGE 132 0.55
+= 2-STEP
+BD X.........x..... / X.........x..x.. / X......x..x..... / X..x...x..x..x..
+SD ....X.......X... / ....X.......X... / ....X..o....X... / ....X..o.o..X..o
+CH ..x...x...x...x. / ..x..xx...x..xx. / x.x..xx.x.x..xx. / x.xx.xxxx.xx.xxx
+OH ................ / ......x......... / ......x.......x. / ..x...x.......x.
+PC ................ / .......x........ / ...o...x.o...... / ...x...x.x....x.
+= SPEED GARAGE
+BD X...X...X...X... / X...X...X...X... / X...X...X...X..x / X...X..xX...X.xx
+CP ....X.......X... / ....X.......X... / ....X.......X... / ....X..x....X...
+CH ..x...x...x...x. / ..xx..xx..xx..xx / .xxx.xxx.xxx.xxx / xxxxxxxxxxxxxxxx
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+SD .......o........ / .......o.....o.. / .......o.o.....o / ...o...o.o.....o
+= BASSLINE
+BD X...X...X...X... / X...X...X...X.x. / X..xX...X..xX... / X..xX.x.X..xX.x.
+SD ....X.......X... / ....X.......X... / ....X.......X..x / ....X..x....X..x
+CH ..x...x...x...x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx / xxxxxxxxxxxxxxxx
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CB ................ / ...x..x......... / ...x..x....x..x. / x..x..x..x..x.x.
+= DARK SWING
+BD X............... / X.........x..... / X.....x...x..... / X.....x...x..x..
+CP ............X... / ....x.......X... / ....X.......X... / ....X.......X..x
+PC .......x........ / ...x...x......x. / ...x...x..x...x. / .x.x...x..x..xx.
+CH ..x.......x..... / ..x...x...x...x. / ..x..ox...x..ox. / x.x..xxox.x..xxo
+RD ................ / ................ / ......x.......x. / ..x...x...x...x.
+= 4X4 GARAGE
+BD X...X...X...X... / X...X...X...X... / X...X...X...X.x. / X...X..xX...X.x.
+SD ....X.......X... / ....X.......X... / ....X..o....X..o / ....X..o.o..X..o
+CH ..x...x...x...x. / ..xx..x...xx..x. / .xxx.xx..xxx.xx. / xxxx.xxxxxxx.xxx
+OH ................ / ..........x..... / ..x.......x..... / ..x...x...x...x.
+PC ................ / .......x.....x.. / ...x...x.....x.. / ...x.x.x.x...x..
+= FUTURE GARAGE
+BD X............... / X.........x..... / X......x..x..... / X..x...x..x....x
+SD ....X.......X... / ....X.......X... / ....X.......X..o / ....X..o.o..X..o
+CH ..x.......x..... / ..x..x....x..x.. / ..x..xo.x.x..xo. / x.xo.xo.x.xo.xox
+PC .......o........ / ...o...o.....o.. / ...x...o.o...x.. / .o.x...x.o...x.o
+CB ................ / ..........o..... / ......o...o..... / ..o...o...o..o..
+! SKIPPY SNARES / CH
+BD X.........x.....
+SD ....X..x.x..X.xx
+! KICK DROP / SD CH OH
+BD X...............
+PC ......x..x.xx.x.
+! RIM TRIPS / BD CH
+SD ....X.......X...
+PC ...x..x..x..3.x.
+! DOUBLE SNARE / BD CH OH
+SD ....X..X....X.X.
+! HAT STOP
+BD X......x..x.....
+SD ....X.......X..x
+CH ..x..xx.........
+OH ..............X.
+! SNARE LIFT / BD / CY
+SD ....X...o.xox2X2
+! TOM SKIP / SD
+BD X.........x.....
+TM ...x..x..x.x..xx
+@HOUSE 124 0.2
+= CLASSIC
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X..x
+CP ....X.......X... / ....X.......X... / ....X.......X... / ....X..x....X..x
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CH ................ / x...x...x...x... / xo.xxo.xxo.xxo.x / xx.xxx.xxx.xxx.x
+PC ................ / ................ / ...x..x....x..x. / ..xx..x...xx..x.
+= DEEP
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X..oX...X...
+CP ............x... / ....x.......x... / ....x.......x... / ....x.......x..o
+SD ................ / .......o........ / .......o.o...... / ...o...o.o....o.
+CH ..x...x...x...x. / ..x...x...x...x. / .ox..ox..ox..ox. / xoxoxoxoxoxoxoxo
+RD ................ / ................ / x...x...x...x... / x.x.x.x.x.x.x.x.
+TM ................ / ..........x..... / ...x......x..... / ...x..x...x..x..
+= JACKIN
+BD X...X...X...X.x. / X...X...X...X.x. / X..xX...X...X.x. / X..xX...X.x.X.x.
+CP ....X.......X... / ....X.......X..x / ....X..x....X..x / ....X..x.x..X.xx
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CH ................ / x..xx..xx..xx..x / xx.xxx.xxx.xxx.x / xxxxxxxxxxxxxxxx
+CB ................ / ...x............ / ...x..x......... / ...x..x..x..x...
+= TRIBAL
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X..x
+CP ............x... / ....x.......x... / ....x.......x... / ....x.......x...
+TM ..........x..x.. / ...x......x..x.. / ...x..x...x..x.. / ..xx..x..xx..xx.
+PC ..x..x.......... / ..x..x..x....... / ..x..x..x..x..x. / x.xx.xx.x.xx.xx.
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+= FRENCH FILTER
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X.x.
+CP ....X.......X... / ....X.......X... / ....X.......X... / ....X.......X..x
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CH x..x............ / x..xx..xx..xx..x / xx.xxx.xxx.xxx.x / xxxxxxxxxxxxxxxx
+PC ................ / ................ / x.xxx.xxx.xxx.xx / xoxxxoxxxoxxxoxx
+SD ................ / ................ / ....x.......x... / ....x..o....x..o
+= AFRO
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X..x
+TM ...x..x......... / ...x..x....x..x. / ..xx..x..x.x..x. / x.xx.xx.xx.x.xx.
+PC ......x...x..... / x..x..x...x..... / x..x..x...x.x... / x..xo.x.o.x.xo..
+CH ..x...x...x...x. / ..x...x...x...x. / o.x.o.x.o.x.o.x. / oxxooxxooxxooxxo
+CP ................ / ............x... / ....o.......x... / ....x.......x..o
+CB ................ / ................ / x..x...x..x.x... / x..x..xx..x.x.x.
+! CLASSIC SNARES / BD OH / CY
+SD ....X.......xxxX
+! CLAP EIGHTHS / BD CH
+CP ....X...x.x.x.xx
+! KICK OUT / OH CH
+BD X...X...........
+CP ....X.......X..X
+! TOM CONGA / BD OH
+TM ..x..x..xx.xx.xx
+CP ....X.......X...
+! 909 ROLL / BD / CY
+SD o.o.o.o.xxxxxxXX
+! LAST KICKS / CP OH CH
+BD X...X...X..xX.xx
+! OPEN HAT LIFT / BD CP
+OH ..x...x...x.x.xx
+PC ........x.xx.xxx
+@TECHNO 134 0.0
+= DETROIT
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X..x
+CP ............x... / ....X.......X... / ....X.......X... / ....X.......X.x.
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CH ................ / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx / xxxxxxxxxxxxxxxx
+RD ................ / ................ / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx
+CB ................ / ...x..x......... / ...x..x....x.... / ...x..x..x.x..x.
+= PEAK TIME
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X...
+B2 ..o...o...o...o. / ..x...x...x...x. / .ox..ox..ox..ox. / .xxx.xxx.xxx.xxx
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CP ................ / ............X... / ....X.......X... / ....X.......X...
+RD ................ / ................ / x...x...x...x... / x.x.x.x.x.x.x.x.
+CH ................ / .x.x.x.x.x.x.x.x / xxxxxxxxxxxxxxxx / xxxxxxxxxxxxxxxx
+= DUB
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X.o.
+CP ................ / ............o... / ....o.......x... / ....x.......x...
+CH ..x...x...x...x. / ..x...x...x...x. / ..xo..xo..xo..xo / o.xoo.xoo.xoo.xo
+FX ...x............ / ...x......x..... / ...x..x...x..... / ...x..x..x..x...
+PC ................ / .......o......o. / ..o....o......o. / ..o..o.o..o...o.
+= BROKEN
+BD X..x..x.....x... / X..x..x...x..... / X..x..x...x..x.. / X..x..x.x.x..x..
+CP ....X........... / ....X.......X... / ....X.......X... / ....X..x....X...
+CH ..x...x...x...x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx / xxxxxxxxxxxxxxxx
+OH ................ / ..............x. / ......x.......x. / ..x...x...x...x.
+TM ................ / .....x.......x.. / .....x...x...x.. / .x...x...x...x.x
+= HARD
+BD X...X...X...X... / X...X...X...X... / X..xX...X..xX... / X..xX..xX..xX.xx
+B2 ................ / ..x...x...x...x. / .xx..xx..xx..xx. / .xxx.xxx.xxx.xxx
+CP ................ / ....X.......X... / ....X.......X... / ....X..x....X..x
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+RD ................ / x...x...x...x... / x.x.x.x.x.x.x.x. / xxxxxxxxxxxxxxxx
+SD ................ / ................ / .......x.......x / ..x....x..x..x.x
+= HYPNOTIC
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X...
+CH ..x...x...x...x. / ..x...x...x...x. / o.xoo.xoo.xoo.xo / ooxoooxoooxoooxo
+TM ...x.....x...... / ...x..o..x..o... / ...x..o..x..o..x / .o.x.oo..x.oo.ox
+PC ................ / .....o.....o.... / ..o..o..o..o..o. / ..x..o..x..o..xo
+RD ................ / ................ / ....x.......x... / ..x.x.x...x.x.x.
+! KICK OUT / CH RD / CY
+BD X...X...X.......
+! 909 ROLL / BD
+SD ........ooxxxxXX
+! CLAP PUSH / BD OH CH
+CP ....X......X..X.
+! TOM LINE / BD CH
+TM ..x..x..x..x.xxx
+! HAT ONLY / CY
+BD X...............
+CH xxxxxxxxxxxx2222
+! KICK DOUBLES / CP OH RD
+BD X...X...X.x.x.xx
+! RIDE BREAK / RD
+BD X.......X.......
+SD ....x..x..x..x.X
+@JUNGLE 166 0.1
+= AMEN STYLE
+BD X.x.......xx.... / X.x.......xx....X.x.......x..... / X.x.......xx....X.x..x....x...x. / X.x...x...xx..x.X.x..x..x.x...x.
+SD ....X.......X... / ....X..o.o..X..o....X..o.o....X. / ....X..o.o..X..o....X..o.oo...X. / ....X.oo.o..X.oo.o..X..o.oo.X.Xo
+RD x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x.
+CY ................ / ................ / ..........................x..... / X.........................x.....
+= RAGGA
+BD X.....x...x..... / X.....x...x..x.. / X..x..x...x..x.. / X..x..x.x.x..x..
+SD ....X.......X... / ....X..x....X... / ....X..x.o..X..x / ....X..x.ox.X.ox
+CH x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.xxx.x.x.xxx.x. / xxxxxxxxxxxxxxxx
+TM ................ / ................ / ..........x..x.. / ..x...x...x..x..
+B2 X............... / X.........x..... / X.....x...x..... / X..x..x...x..x..
+= ATMOSPHERIC
+BD X.........x..... / X.........x..... / X.x.......x..... / X.x....x..x..x..
+SD ....X.......X... / ....X..o....X... / ....X..o.o..X... / ....X..o.o..X..o
+RD ..x...x...x...x. / x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx
+OH ................ / ................ / ..............x. / ......x.......x.
+B2 X............... / X............... / X.........x..... / X.........x.....
+= TECHSTEP
+BD X.........x..... / X.........x..... / X.........x..x.. / X.x....x..x..x..
+SD ....X.......X... / ....X.......X... / ....X.......X... / ....X..o....X..o
+CH x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx / xxxxxxxxxxxxxxxx
+PC ................ / ......x......... / ......x..x...... / ..x...x..x....x.
+= HARDCORE
+BD X...X...X...X... / X...X...X...X... / X..xX...X.x.X... / X..xX.x.X.x.X..x
+SD ....X.......X... / ....X..o.o..X... / ....X..o.o..X..o / ....X..x.o..X.xx
+CH x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx / xxxxxxxxxxxxxxxx
+OH ................ / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CP ................ / ................ / ............x... / ....x.......x...
+= CHOPPED
+BD X.x....x..x.....X..x......x..... / X.x....x..x.....X..x..x...x..x.. / X.x..x.x..x..x..X..x..x...xx.x.. / X.xx.x.x..x..x.xX..x..x.x.xx.x.x
+SD ....X.......X.......X..x....X... / ....X..o.o..X..x....X..x.o..X.x. / ....X..o.x..X..x..x.X..x.o..X.xx / ....X.ox.x.oX..x.xx.X..x.x..X.22
+RD x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.xxx.x.x.xxx.x.
+CY ................ / ......................x......... / ......................x......... / x.....................x.........
+! DRUMMER FUNK 125A gmd:drummer1/session1/144
+BD .....x.....x....
+SD Xooxo.Xo.oo..X..
+TM ........x...X...
+CH ......x.o.......
+OH .....x..........
+! DRUMMER FUNK 125B gmd:drummer1/session1/137
+BD .x.......x......
+SD X...Xooxx...X...
+CH ....x.......x...
+OH .X.......X......
+! DRUMMER FUNK 95 gmd:drummer1/session1/125
+BD ..oo.o.....o....
+SD x...X....xx.....
+TM ....X.......XX..
+CH ......x.......x.
+! AMEN ROLL / RD / CY
+BD X.x.......x.....
+SD ....X..x.xx.X2X2
+! SNARE RUSH / CY
+BD X.x.............
+SD ....X..xx.x.2234
+! DRUMMER FUNK 112 gmd:drummer7/session3/54
+BD ..o..o..........
+SD .o.ox.oX.o.oxxX.
+TM ..........X.....
+CH X...............
+! CUT TO SNARE / CY
+BD X.x....x........
+SD ....X.....X..X.X
+RD x.x.x.x.........
+@DUBSTEP 140 0.15
+= DEEP
+BD X............... / X.........x..... / X..x......x..... / X..x...x..x...x.
+SD ........X....... / ........X....... / ........X....... / ........X......o
+CH ..x.....x....... / ..x..x..x..x..x. / x.xx.x..x.xx.x.. / x.xxxxx.x.xxxxx.
+PC ................ / ......o......... / ......o......o.. / ...o..o....o.o..
+= TWO-STEP ROOTS
+BD X.....x......... / X.....x...x..... / X..x..x...x..... / X..x..x...x..x..
+SD ........X....... / ........X....... / ....o...X....... / ....o...X..o..o.
+CH ..x...x...x...x. / ..x..ox...x..ox. / x.x..xx.x.x..xx. / x.xx.xxxx.xx.xxx
+OH ................ / ..............x. / ......x.......x. / ..x...x...x...x.
+= STEPPERS
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X..xX...X...
+SD ........X....... / ........X....... / ........X....... / ........X.....x.
+CH ..x...x...x...x. / ..x...x...x...x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx
+TM ................ / ...........x.... / ...x.......x..x. / ...x..x....x..x.
+= HEAVY
+BD X............... / X.............x. / X.x.......x...x. / X.x..x....x..xx.
+B2 X............... / X.............x. / X.........x...x. / X.........x..xx.
+SD ........X....... / ........X....... / ........X....... / ........X....x..
+CP ................ / ........X....... / ........X....... / ........X.......
+CH ....x.......x... / x...x...x...x... / x.x.x.x.x.x.xxx. / xxx.xxx.xxx.xxxx
+FX ................ / ............x... / ......x.....x... / ..x...x.....x.x.
+= TRIBAL
+BD X.........x..... / X.....x...x..... / X..x..x...x..... / X..x..x...x..x..
+SD ........X....... / ........X....... / ........X....... / ........X.....o.
+TM ......x......x.. / ...x..x......x.. / ...x..x..x...x.x / .x.x..xx.x.x.x.x
+PC ..o.......o..... / ..o..o....o..o.. / ..x..o..o.x..o.. / x.x.ox..o.x.ox.o
+CH ..x...x...x...x. / ..x...x...x...x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx
+= TRIPLET
+BD X............... / X............x.. / X......x.....x.. / X..x...x..x..x..
+SD ........X....... / ........X....... / ........X....... / ........X......o
+CH x.....x...x..... / x..x..x..x..x... / x..x..3..x..x.3. / x.xx..3.x3.xx.3.
+OH ................ / ..............x. / ..............x. / ......x.......x.
+B2 ................ / X............... / X.........x..... / X.........x..x..
+! SPACE
+BD X...............
+SD ........X.....x.
+! TOM DROP / CH
+BD X...............
+SD ........X.......
+TM ......x...x.xx.x
+! SNARE TRIPS / CH
+BD X.....x.........
+SD ........X..x..3.
+! HAT ROLL / BD SD
+CH x...x...x.x.2.34
+! KICK PUSH / CH
+BD X..x..x...x.xx.x
+SD ........X.......
+! RIM DELAY / BD SD
+PC ...x..x..x..o..o
+! SNARE LIFT / CH / CY
+BD X...............
+SD ....o...X.x.xxXX
+@MINIMAL 126 0.12
+= CLICKS
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X..o
+CP ................ / ............x... / ....o.......x... / ....x.......x...
+CH ..x...x...x...x. / ..x...x...x...x. / ..x..ox...x.o.x. / o.xo.ox.o.xo.oxo
+PC .......o........ / ...o...o........ / ...o...o..o..... / ...o.o.o..o..o.o
+FX ................ / ..............o. / .....o........o. / .o...o....o...o.
+= MICROHOUSE
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X...
+SD ............o... / ....o.......o... / ....o..o....o... / ....o..o.o..o..o
+OH ......x.......x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CH x...x...x...x... / x..ox..ox..ox..o / xo.oxo.oxo.oxo.o / xooxxooxxooxxoox
+CB ................ / .........o...... / ...o.....o...... / ...o..o..o..o...
+= ROLLING
+BD X...X...X...X... / X...X...X...X... / X...X...X...X..o / X...X..oX...X.oo
+CP ............x... / ....x.......x... / ....x.......x... / ....x.......x...
+CH ..x...x...x...x. / ..x...x...x...x. / x.x.x.x.x.x.x.x. / xoxoxoxoxoxoxoxo
+TM ...o......o..... / ...o..o...o..... / ...x..o...x..o.. / .o.x..o..ox..o.o
+= REDUCED
+BD X...X...X...X... / X...X...X...X... / X...X.....X.X... / X...X..x..X.X...
+PC .....x.......... / .....x....x..... / .....x....x..x.. / ..x..x....x..x..
+CH ................ / ..x.......x..... / ..x...x...x...x. / ..x..xx...x..xx.
+RD ................ / ................ / ....x.......x... / ..x.x.x...x.x.x.
+= DUB MINIMAL
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X...
+CP ................ / ............x... / ............x..o / ....o.......x..o
+CH ..x...x...x...x. / ..x...x...x...x. / ..xo..xo..xo..xo / o.xoo.xoo.xoo.xo
+FX ...o............ / ...o......o..... / ...x..o...x..... / ...x..o..ox..o..
+OH ................ / ................ / ......x......... / ......x.......x.
+= LATIN MINIMAL
+BD X...X...X...X... / X...X...X...X... / X...X...X...X... / X...X...X...X..o
+TM ......x......x.. / ...o..x......x.. / ...o..x..o...x.o / o..x..x.oo.x.x.o
+PC ................ / x..x...x..x..... / x..x...x..x.x... / x..x.o.x..x.x.o.
+CH ..x...x...x...x. / ..x...x...x...x. / o.x.o.x.o.x.o.x. / oxooxxooxxooxxoo
+SD ................ / ............o... / ....o.......x... / ....o..o....x..o
+! KICK OUT / CH PC
+BD X...X...X.......
+! CLICK RUN / BD
+PC ..o..o.oo.oo2o3o
+CH ..x...x...x...x.
+! RIM ANSWER / BD CH
+PC ......x..x..x.x.
+! HAT GAP / BD CP
+CH ..x...x.........
+OH ..............x.
+! GHOST SNARES / BD CH
+SD ....o..o.oo.o.xo
+! LOW TOMS / BD CH OH
+TM ........x..x..xo
+! LAST KICK / CH OH CP
+BD X...X...X...X.oX
+@HALFSTEP 170 0.06
+= DEEP
+BD X............... / X.....x......... / X..x..x......... / X..x..x......x..
+SD ........X....... / ........X....... / ........X......o / ....o...X..o...o
+CH ....x.......x... / x...x...x...x... / x.x.x.xox.x.x.xo / xoxoxoxoxoxoxoxo
+PC ................ / .............x.. / ...o.........x.. / ...o..o..o...x..
+= HATS
+BD X............... / X..x............ / X..x......x..... / X..x..x...x...x.
+SD ........X....... / ........X....... / ........X....... / ........X.....x.
+CH x.x.x.x.x.x.x.x. / x.x.x.2.x.x.x.x. / x.x.x.2.x.xxx.3. / xxx2x.3.xxxx4.2.
+OH ................ / ................ / ..........x..... / ..x.......x.....
+B2 X............... / X............... / X.........x..... / X.....x...x.....
+= BROKEN
+BD X......x........ / X......x.....x.. / X..x...x.....x.. / X.xx...x..x..x..
+SD ........X....... / ........X....... / ........X..o.... / ...o....X..o..x.
+CH ..x...x...x...x. / ..x..xx...x..xx. / x.x..xx.x.x..xx. / x.xx.xx2x.xx.xx2
+TM ................ / ...x............ / ...x.......x.... / ...x.x.....x..x.
+= MINIMAL
+BD X............... / X..............x / X......x.......x / X..x...x.....x.x
+SD ........X....... / ........X....... / ........X....... / ........X....o..
+PC ....o.......o... / ...o..o.....o... / ...o..o..o..o..o / .o.o..o.oo..o.oo
+CH ..x.......x..... / ..x...x...x...x. / ..x..ox...x..ox. / o.x.oox.o.x.oox.
+= TRIPLET
+BD X............... / X.....x......... / X.....x.....x... / X..x..x.....x..x
+SD ........X....... / ........X....... / ........X....... / ........X..x....
+CH x..x..x..x..x..x / x..x..x.x..x..x. / x..x..3.x..x..3. / x.xx.x3.x.xx.x33
+OH ................ / ..............x. / ..............x. / ......x.......x.
+CB ................ / ................ / ...x.....x...... / ...x..x..x..x...
+= HEAVY
+BD X.........x..... / X..x......x..... / X.xx......xx.... / X.xx..x...xx..x2
+SD ........X....... / ........X....... / ........X....... / ........X...x..x
+CP ........x....... / ........x....... / ........x....... / ........x.......
+CH x...x...x...x... / x.x.x.x.x.x.x.x. / xxx.xxx.xxx.xxx. / xxxxxxxxxxxxxx22
+FX ................ / ......x......... / ......x......x.. / ..x...x...x..x..
+! DRUMMER HIPHOP 100 gmd:drummer7/session1/24
+BD ...............x
+SD oo.oXo.ooXX.....
+TM ......X....xoxx.
+CH ..X.............
+! TRAP ROLL / BD
+SD ........X.......
+CH x.2.x.3.x.2.4.44
+! DROP OUT / CH
+BD X...............
+SD ........X.....X2
+! SNARE TRIPS / CH
+BD X..x............
+SD ........X..X..3.
+! LOW TOMS / CH / CY
+BD X...............
+SD ........X.......
+TM ...x..x...x.xx.x
+! KICK RUSH / CH
+BD X......x..x.x.22
+SD ........X.......
+! HALF TO FULL / CH / CY
+BD X.........x.....
+SD ....X..o.o..X.xx
+@TWOSTEP 174 0.04
+= ROLLER
+BD X.........x..... / X.........x..... / X.........x..x.. / X.x.......x..x..
+SD ....X.......X... / ....X..o....X... / ....X..o.o..X..o / ....X.oo.o..X.oo
+CH x...x...x...x... / x.x.x.x.x.x.x.x. / xoxoxoxoxoxoxoxo / xoxxxoxxxoxxxoxx
+RD ................ / ................ / x...x...x...x... / x.x.x.x.x.x.x.x.
+= LIQUID
+BD X.........x..... / X......x..x..... / X..x...x..x..... / X..x...x..x....x
+SD ....X.......X... / ....X.......X... / ....X..o.o..X... / ....X..o.o..X.oo
+RD ..x...x...x...x. / x.x.x.x.x.x.x.x. / x.x.x.x.x.x.x.x. / x.xxx.xxx.xxx.xx
+OH ................ / ..............x. / ......x.......x. / ..x...x...x...x.
+PC ................ / .......o........ / ...o...o.....o.. / ...o.o.o.o...o.o
+= NEURO
+BD X.........x..... / X..x......x..... / X..x......xx.... / X..x..x...xx..x.
+SD ....X.......X... / ....X.......X... / ....X.......X..x / ....X..x....X..2
+CP ....x.......x... / ....x.......x... / ....x.......x... / ....x.......x...
+CH ..x...x...x...x. / x.xxx.xxx.xxx.xx / xxxxxxxxxxxxxxxx / xxx2xxxxxxx2xxxx
+FX ................ / ......x......... / ......x.......x. / ..x...x..x....x.
+= JUMP UP
+BD X.........x..... / X.x.......x..... / X.x.......x...x. / X.x..x....x.x.x.
+SD ....X.......X... / ....X.......X... / ....X.......X... / ....X.....x.X..x
+OH ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x. / ..x...x...x...x.
+CH ................ / x...x...x...x... / x..xx..xx..xx..x / xx.xxx.xxx.xxx.x
+CB ................ / ................ / .......x.x...... / ...x...x.x....x.
+= BREAKS
+BD X.x.......x..... / X.x.......x..x.. / X.x.......xx....X.x..x....x..x.. / X.xx......xx..x.X.x..x..x.xx.x..
+SD ....X..o....X... / ....X..o.o..X... / ....X..o.o..X..o....X..o.o..X.o. / ....X.oo.o..X.ooo...X..o.ox.X.ox
+CH x.x.x.x.x.x.x.x. / x.xxx.x.x.xxx.x. / x.xxx.x.x.xxx.x. / xxxxx.xxxxxxx.xx
+OH ................ / ..............x. / ......x.......x. / ......x.......x.
+CY ................ / ................ / ................ / X...............................
+= MINIMAL
+BD X.........x..... / X.........x..... / X.....x...x..... / X.....x...x....x
+SD ............X... / ....X.......X... / ....X.......X... / ....X..o....X...
+CH ..x...x...x...x. / ..x...x...x...x. / ..xo..xo..xo..xo / o.xoo.xoo.xoo.xo
+PC ................ / .........o...... / ...o.....o.....o / ...o..o..o..o..o
+RD ................ / ................ / ....x.......x... / ..x.x.x...x.x.x.
+! DRUMMER FUNK 95 gmd:drummer1/session1/120
+BD ..x...x....o.x..
+SD ........xxx.X...
+TM ..x...x.........
+CH ....o.......o...
+OH ..x...x.........
+! SNARE LADDER / CH / CY
+BD X.........x.....
+SD ....X..x.xx.xx22
+! DRUMMER FUNK 92 gmd:drummer1/session2/100
+BD x.x...x.........
+SD ....X.o.XXXX....
+TM ............XXXX
+CH ..........o.o...
+OH X.X.X.x.........
+! TOM TUMBLE / CY
+BD X.........x.....
+SD ....X.......X...
+TM ......x.xx.x.xxx
+! KICK OUT / CH OH RD
+BD X...............
+SD ....X.......X..X
+! DOUBLE SNARE / BD CH
+SD ....X..X..X.X.X.
+! HALFTIME DROP / CH / CY
+BD X.........x..x..
+SD ........X.......
+@IDM 150 0.0 WILD
+= FEATHER MONO
+- k81 .   h31 p23 s61 .   h22 k51 .   h32 k61 .   s71 r23 h31 p24
+- h21 k61 .   c23 s61 h14 r32 .   k51 h31 .   t33 s62 p13 h21 .
+- k71 .   h31 p23 s61 .   h22 w33 k51 h24 .   k52 s71 .   h32 r23
+- h21 .   k61 p23 s51 h23 .   t32 k61 .   p42 h31 s51 f23 t33a o42
+= NEEDLE MONO
+- p51 .   h21 p24 w31 .   k71 .   p23 h31 .   c42 .   p31 h22 t33
+- k61 .   p32 .   c51 h23 p24 w32 .   k52 h21 .   f31 .   p43b h24
+- p51 h23 .   k71 .   w32 h21 .   c51 p13 p24 .   k42 .   h31 b43
+- .   k61 h32 .   c51 .   p32 f33 w41 .   k52 h13 .   r42 p23a y21
+= PATTER MONO
+- k81 h23 k52 .   s71 h22 s23 k41 h31 s22 k61 h23 s71 .   h32 s24
+- k71 h24 s22 k52 h31 .   s61 h23 t32 k51 s23 h22 s71 p24 o41 .
+- k81 h23 .   k52 s71 h22 s23 t33 k61 s22 h31 k43 s71 h24 r32 s24
+- h31 k61 s22 h24 s71 w33 k52 h23 t42 s23 c32 k51 h22 s43b s54a o41
+= TOY BOX
+- k71 .   w41 h23 s51 .   t32 w23 k51 h22 w31 .   s61 p23 h31 w24
+- k61 h22 .   w41 s51 p24 .   k42 w31 .   t43 h22 s61 .   w32 p23
+- k71 .   w41 h23 s51 .   t32 w23 .   k61 w31 h22 s61 p23 .   t44
+- w31 k61 h22 .   s51 r23 w42 .   k51 t33 .   w32 s51 f23 o41 p33a
++ RD ............................o...................................
++ BD ....................................o...........................
++ CP ....o.......o.......o.......o.......o.......o.......o.......o...
+= SLOW BLOOM
+- k61 .   .   h21 .   r22 .   p23 s51 .   h22 .   .   t32 .   h24
+- .   k51 .   h21 w23 .   r22 .   s51 .   p33 .   h22 .   k41 .
+- k61 .   f23 h21 .   r22 .   p23 s51 h24 .   t32 .   .   h22 c23
+- .   h21 k51 .   w32 .   r22 p24 s41 .   h22 k42 .   o31 .   y21
++ CH o.....o.....o.....o.....o.....o.....o.....o.....o.....o.....o...
+= OFF CLOCK MONO
+- k71 .   p31 h23 .   s61 .   h22 t32 .   k51 .   c41 h23 .   r24
+- .   s61 h22 .   k61 .   p33 w32 .   h21 s51 .   t33 k52 .   h24
+- p31 .   k71 h23 .   .   s61 .   r32 k51 .   h22 .   c41 p24 .
+- h21 k61 .   s51 w23 .   t42 .   k51 h32 .   s61 f33 .   b42 h14
+! STEPS DOWN
+- k71 .   s51 .   t51 .   t41 h22 p41 .   p31 h22 w31 .   h21 .
+! BRUSH ROLL
+- k61 .   h31 .   s51 .   h21 .   s21a s31b .   s31 s41b .   s51c o41
+! PASSING ROUND
+- k71 p31 h31 w31 c51 t31 r31 p31 k51 h31 f31 w31 s61 t31 p31 o41
+! TWO CLICKS
+- k71 .   .   .   .   .   .   .   p51 .   .   p31 .   .   .   .
+! LATE SNARE / CY
+- k71 .   h31 p21 .   h21 k51 .   h31 .   p31 .   h21 s61 .   s31b
+! DRIP
+- p51 .   .   p41 .   p41 .   w31 .   p31 w31 .   p21 w21 p21 h11
+! UNEVEN RUN
+- k61 h21 s31 t41 .   s31 k51 p31 h21 .   s51 t31 c31 .   s61a h31

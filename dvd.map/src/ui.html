@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>dvd.map</title><style>
+/*FONTS*/
+:root{--body:#1730e6;--paper:#e8e8e5;--ink:#111;--mut:#6a6963;--red:#c41e12;--line:#c9c9c4}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--body);color:var(--ink);font:500 10px Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.dev{width:1064px;height:169px;padding:8px;display:grid;grid-template-columns:148px 214px 300px 212px 150px;gap:6px}
+.scr{background:var(--paper);border:2px solid var(--ink);min-width:0;position:relative}
+button{font:700 10px Inter,system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
+button.on{background:var(--ink);color:var(--paper)}
+button:focus-visible,.pad:focus-visible,.sl:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.gen{display:flex;flex-direction:column}.logo{color:#fff;font-weight:700;font-size:15px;height:21px;letter-spacing:-.4px;display:flex;justify-content:space-between;align-items:baseline}
+.logo small{font-size:10px;font-weight:500;letter-spacing:0}
+.gl{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}.gl button{text-align:left;padding:0 6px;border-bottom:1px solid var(--line)}.gl button:nth-child(odd){border-right:1px solid var(--line)}
+.pad{height:100%;cursor:crosshair;touch-action:none}.pad svg{display:block;width:100%;height:100%}
+.pad text{font:500 10px Inter,system-ui,sans-serif;fill:var(--mut)}.pad text.on{font-weight:700;fill:var(--ink)}
+.grid canvas{position:absolute;left:34px;top:0;cursor:default}
+.names{position:absolute;left:0;top:0;width:34px;height:100%;display:grid;grid-template-rows:repeat(12,1fr)}.names button{text-align:left;padding-left:5px;line-height:1}.names button.off{color:#a9a9a3;text-decoration:line-through}
+.sls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 2px}
+.sl{display:flex;flex-direction:column;align-items:center;cursor:ns-resize;touch-action:none}.sl b{font-size:9px;line-height:17px;letter-spacing:-.2px}.sl i{font-style:normal;line-height:15px;font-variant-numeric:tabular-nums}
+.tr{flex:1;width:14px;border:1px solid var(--ink);position:relative;background:#fff}.tr div{position:absolute;left:0;right:0;bottom:0;background:var(--ink)}.tr u{position:absolute;left:-3px;right:-3px;height:1px;background:var(--red);bottom:50%}
+.sl.alt .tr div{background:var(--body)}
+.fx{display:grid;grid-template-rows:repeat(3,22px) 1fr 24px;}.row{display:grid;grid-template-columns:42px 1fr;align-items:stretch;border-bottom:1px solid var(--line)}.row>span{align-self:center;padding-left:5px;color:var(--mut)}.seg{display:flex}.seg button{flex:1;font-size:9px;letter-spacing:-.2px}
+.now{background:var(--red);color:#fff;font-size:14px;margin:5px}.now:active,.now.on{background:var(--ink)}
+.seed{display:grid;grid-template-columns:42px 1fr 44px;border-top:1px solid var(--line)}.seed>span{align-self:center;padding-left:5px;color:var(--mut)}
+input{font:700 11px Inter,system-ui,sans-serif;border:0;background:none;width:100%;min-width:0;user-select:text;-webkit-user-select:text}
+</style>
+<div class="dev">
+<div class="gen"><div class="logo"><span>dvd.map</span><small id="msg"></small></div><div class="scr gl" id="gen"></div></div>
+<div class="scr"><div class="pad" id="pad" tabindex="0" role="application" aria-label="Map: up and down picks the subgenre, left and right sparse to busy"><svg id="map"></svg></div></div>
+<div class="scr grid"><div class="names" id="names"></div><canvas id="cv"></canvas></div>
+<div class="scr sls" id="sls"></div>
+<div class="scr fx">
+<div class="row"><span>FILL</span><div class="seg" data-seg="every"><button>OFF</button><button>4</button><button>8</button><button>16</button></div></div>
+<div class="row"><span>SIZE</span><div class="seg" data-seg="size"><button>AUTO</button><button>1/4</button><button>1/2</button><button>BAR</button></div></div>
+<div class="row"><span>MONO</span><div class="seg" data-seg="mono"><button>AUTO</button><button>OFF</button><button>ON</button></div></div>
+<button class="now" id="now">FILL NOW</button>
+<div class="seed"><span>SEED</span><input id="seed" inputmode="numeric" aria-label="Seed"><button id="dice">DICE</button></div>
+</div></div>
+<script>/*ENGINE*/</script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),S={},maps=parse(GENRES),G=Object.keys(maps);G.forEach(g=>maps[g].edits=EDITS[g]||[]);
+for(const k in DEFAULTS)S[k]=DEFAULTS[k][2];
+let bound=false,pos=-1,now=-1,shown='';
+const send=(...a)=>{if(bound)window.max.outlet(...a);else if(a[0]==='control')set(a[1],a[2]);};
+const put=(k,v)=>{const d=DEFAULTS[k];v=Math.max(d[0],Math.min(d[1],v));if(d[3])v=Math.round(v);set(k,v);send('control',k,v);};
+function set(k,v){if(!(k in S)||!isFinite(v))return;if(S[k]===+v)return;S[k]=+v;draw();}
+$('#gen').innerHTML=G.map((g,i)=>`<button data-g="${i}">${g}</button>`).join('');
+$('#gen').onclick=e=>{const b=e.target.closest('button');if(b)put('genre',+b.dataset.g);};
+$('#names').innerHTML=VOICES.map((v,i)=>`<button data-v="${i}" title="Mute ${v}">${v}</button>`).join('');
+$('#names').onclick=e=>{const b=e.target.closest('button');if(b){const k='m'+(+b.dataset.v+1);put(k,S[k]?0:1);}};
+document.querySelectorAll('[data-seg]').forEach(r=>r.onclick=e=>{const b=e.target.closest('button');if(b)put(r.dataset.seg,[...r.children].indexOf(b));});
+$('#now').onpointerdown=()=>{put('now',1);};window.addEventListener('pointerup',()=>{if(S.now)put('now',0);});
+$('#now').onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' '))put('now',1);};$('#now').onkeyup=()=>put('now',0);
+$('#dice').onclick=()=>put('seed',Math.floor(Math.random()*1000));$('#seed').onchange=e=>{const v=parseInt(e.target.value,10);if(isFinite(v))put('seed',v);e.target.value=S.seed;};
+const SL=['kick','snare','hats','perc','top','vary','swing'];
+$('#sls').innerHTML=SL.map(k=>`<div class="sl${k==='vary'||k==='swing'?' alt':''}" data-k="${k}" tabindex="0" role="slider" aria-label="${k}"><b>${k.toUpperCase()}</b><div class="tr"><div></div>${k==='vary'||k==='swing'?'':'<u></u>'}</div><i></i></div>`).join('');
+document.querySelectorAll('.sl').forEach(el=>{const k=el.dataset.k;let y0,v0;
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);y0=e.clientY;const r=el.querySelector('.tr').getBoundingClientRect();if(e.clientY>=r.top&&e.clientY<=r.bottom&&!e.shiftKey)put(k,1-(e.clientY-r.top)/r.height);v0=S[k];};
+ el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))put(k,v0+(y0-e.clientY)/(e.shiftKey?600:110));};
+ el.ondblclick=()=>put(k,k==='swing'?maps[G[S.genre]].swing:DEFAULTS[k][2]);
+ el.onkeydown=e=>{const d={ArrowUp:.01,ArrowDown:-.01}[e.key];if(d){put(k,S[k]+d);e.preventDefault();}};});
+// map: six subgenres down, sparse to busy across
+const W=210,H=149,L=96,R=10,T=14,B=14,px=x=>L+x*(W-L-R),py=y=>T+y*(H-T-B);
+const pad=$('#pad');const drag=e=>{const r=pad.getBoundingClientRect(),x=(e.clientX-r.left-L)/(W-L-R);let y=(e.clientY-r.top-T)/(H-T-B);if(!e.shiftKey)y=Math.round(y*5)/5;if(x>-.12)put('x',x);put('y',y);};
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);drag(e);};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))drag(e);};
+pad.onkeydown=e=>{const d={ArrowLeft:['x',-1/12],ArrowRight:['x',1/12],ArrowUp:['y',-.2],ArrowDown:['y',.2]}[e.key];if(d){put(d[0],S[d[0]]+d[1]);e.preventDefault();}};
+function drawMap(){const m=maps[G[S.genre]],near=Math.round(S.y*5);let s='';
+ m.rows.forEach((r,j)=>{const y=py(j/5);s+=`<text x="6" y="${y+3.5}" class="${j===near?'on':''}">${r.name}</text>`;for(let i=0;i<4;i++)s+=`<circle cx="${px(i/3)}" cy="${y}" r="${1.5+i}" fill="none" stroke="#111" stroke-width="1"/>`;});
+ const X=px(S.x),Y=py(S.y);s+=`<path d="M${X} 0V${H}M${L-6} ${Y}H${W}" stroke="#1730e6"/><rect x="${X-5}" y="${Y-5}" width="10" height="10" fill="#c41e12"/>`;
+ const v=$('#map');v.setAttribute('viewBox',`0 0 ${W} ${H}`);v.innerHTML=s;}
+const cv=$('#cv'),cw=262,ch=149,dpr=Math.max(2,window.devicePixelRatio||1);cv.width=cw*dpr;cv.height=ch*dpr;cv.style.width=cw+'px';cv.style.height=ch+'px';const c=cv.getContext('2d');c.scale(dpr,dpr);
+function drawGrid(){const b=pos<0?0:Math.floor(pos/16),o=bar(maps[G[S.genre]],settings(S,now<0?-1:now+64),b+64),st=pos<0?-1:pos%16,w=cw/16,h=ch/12;
+ c.fillStyle='#e8e8e5';c.fillRect(0,0,cw,ch);
+ for(let t=0;t<16;t++){if(t===st){c.fillStyle='#bfc6f7';c.fillRect(t*w,0,w,ch);}c.fillStyle=t%4?'#d6d6d1':'#8d8d87';c.fillRect(Math.round(t*w),0,1,ch);}
+ c.fillStyle='#d6d6d1';for(let v=1;v<12;v++)c.fillRect(0,Math.round(v*h),cw,1);
+ for(let v=0;v<12;v++)for(let t=0;t<16;t++)if(o[v][t]){const q=.25+.75*o[v][t]/127,n=Math.abs(o.rat[v][t]);c.fillStyle=t===st?'#c41e12':'#111';for(let i=0;i<n;i++){const a=loud(127,o.rat[v][t],i)/127,hh=(h-4)*q*a;c.fillRect(t*w+3+i*(w-5)/n,v*h+h-2-hh,Math.max(1,(w-5)/n-(n>1?1:0)),hh);}}
+ $('#msg').textContent=o.fill?'FILL':pos<0?'':'BAR '+(b%8+1)+'/8';}
+function draw(){if(draw.q)return;draw.q=requestAnimationFrame(()=>{draw.q=0;paint();});}
+function paint(){[...$('#gen').children].forEach((b,i)=>b.classList.toggle('on',i===S.genre));[...$('#names').children].forEach((b,i)=>b.classList.toggle('off',!!S['m'+(i+1)]));
+ document.querySelectorAll('[data-seg]').forEach(r=>[...r.children].forEach((b,i)=>b.classList.toggle('on',i===S[r.dataset.seg])));
+ document.querySelectorAll('.sl').forEach(el=>{const v=Math.round(S[el.dataset.k]*100);el.querySelector('.tr div').style.height=v+'%';el.querySelector('i').textContent=v;el.setAttribute('aria-valuenow',v);});
+ if(document.activeElement!==$('#seed'))$('#seed').value=S.seed;$('#now').classList.toggle('on',!!S.now);drawMap();drawGrid();}
+function bind(){if(bound||!window.max||!window.max.bindInlet)return;bound=true;window.max.bindInlet('state',set);window.max.bindInlet('pos',p=>{pos=p;draw();});window.max.bindInlet('fillnow',b=>{now=b;draw();});window.max.outlet('ready');}
+paint();bind();if(!bound){let n=0;const i=setInterval(()=>{bind();if(bound||++n>100)clearInterval(i);},50);}
+</script></html>
